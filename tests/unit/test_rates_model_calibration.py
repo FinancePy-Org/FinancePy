@@ -11,7 +11,6 @@ from financepy.utils.global_types import CapFloorTypes
 from financepy.products.rates.ibor_swaption import IborSwaption
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
 from financepy.models.bachelier import Bachelier
-from financepy.models.bk_tree import BKTree
 from financepy.models.hw_tree import HWTree
 from financepy.market.volatility.rates_model_calibration import (
     ModelCalibrationSpec,
@@ -130,7 +129,7 @@ def test_bad_inputs_raise():
     market = prices(instruments, HWTree(0.012, 0.08))
 
     with pytest.raises(FinError):
-        RatesModelCalibration(VALUE_DT, CURVE, instruments, market, BKTree)
+        RatesModelCalibration(VALUE_DT, CURVE, instruments, market, Bachelier)
     with pytest.raises(FinError):
         RatesModelCalibration(VALUE_DT, CURVE, instruments, market[:-1], HWTree)
     with pytest.raises(FinError):
