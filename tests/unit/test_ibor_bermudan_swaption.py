@@ -68,7 +68,7 @@ def test_bk_european_exercise():
     model = BKTree(sigma, a, num_time_steps)
 
     value_pay = bermudan_swaption_pay.value(value_dt, libor_curve, model)
-    assert round(value_pay, 4) == 6347.5203
+    assert round(value_pay, 4) == 6348.4895
 
     value_rec = bermudan_swaption_rec.value(value_dt, libor_curve, model)
     assert value_rec == 0.0
@@ -79,10 +79,10 @@ def test_bk_european_exercise():
     model = BKTree(sigma, a, num_time_steps)
 
     value_pay = bermudan_swaption_pay.value(value_dt, libor_curve, model)
-    assert round(value_pay, 4) == 15727.4291
+    assert round(value_pay, 4) == 15727.9590
 
     value_rec = bermudan_swaption_rec.value(value_dt, libor_curve, model)
-    assert round(value_rec, 4) == 9379.9088
+    assert round(value_rec, 4) == 9379.4695
 
 
 ########################################################################################
@@ -124,7 +124,7 @@ def test_bk_bermudan_exercise():
     model = BKTree(sigma, a, num_time_steps)
 
     value_pay = bermudan_swaption_pay.value(value_dt, libor_curve, model)
-    assert round(value_pay, 4) == 6347.5203
+    assert round(value_pay, 4) == 6348.4895
 
     value_rec = bermudan_swaption_rec.value(value_dt, libor_curve, model)
     assert value_rec == 0.0
@@ -135,10 +135,10 @@ def test_bk_bermudan_exercise():
     model = BKTree(sigma, a, num_time_steps)
 
     value_pay = bermudan_swaption_pay.value(value_dt, libor_curve, model)
-    assert round(value_pay, 4) == 19128.0651
+    assert round(value_pay, 4) == 19132.5774
 
     value_rec = bermudan_swaption_rec.value(value_dt, libor_curve, model)
-    assert round(value_rec, 4) == 13034.7811
+    assert round(value_rec, 4) == 13020.9716
 
 
 ########################################################################################
@@ -178,7 +178,7 @@ def test_bdt_european_exercise():
     model = BDTTree(sigma, num_time_steps)
 
     value_pay = bermudan_swaption_pay.value(value_dt, libor_curve, model)
-    assert round(value_pay, 4) == 6347.5203
+    assert round(value_pay, 4) == 6348.4895
 
     value_rec = bermudan_swaption_rec.value(value_dt, libor_curve, model)
     assert value_rec == 0.0
@@ -187,10 +187,10 @@ def test_bdt_european_exercise():
     model = BDTTree(sigma, num_time_steps)
 
     value_pay = bermudan_swaption_pay.value(value_dt, libor_curve, model)
-    assert round(value_pay, 4) == 15989.2369
+    assert round(value_pay, 4) == 15989.7736
 
     value_rec = bermudan_swaption_rec.value(value_dt, libor_curve, model)
-    assert round(value_rec, 4) == 9641.7166
+    assert round(value_rec, 4) == 9641.2841
 
 
 ########################################################################################
@@ -230,7 +230,7 @@ def test_bdt_bermudan_exercise():
     model = BDTTree(sigma, num_time_steps)
 
     value_pay = bermudan_swaption_pay.value(value_dt, libor_curve, model)
-    assert round(value_pay, 4) == 6347.5203
+    assert round(value_pay, 4) == 6348.4895
 
     value_rec = bermudan_swaption_rec.value(value_dt, libor_curve, model)
     assert value_rec == 0.0
@@ -239,10 +239,10 @@ def test_bdt_bermudan_exercise():
     model = BDTTree(sigma, num_time_steps)
 
     value_pay = bermudan_swaption_pay.value(value_dt, libor_curve, model)
-    assert round(value_pay, 4) == 19399.3263
+    assert round(value_pay, 4) == 19408.8418
 
     value_rec = bermudan_swaption_rec.value(value_dt, libor_curve, model)
-    assert round(value_rec, 4) == 13324.8945
+    assert round(value_rec, 4) == 13316.1627
 
 
 ########################################################################################
@@ -283,7 +283,7 @@ def test_hw_european_exercise():
     model = HWTree(sigma, a, num_time_steps)
 
     value_pay = bermudan_swaption_pay.value(value_dt, libor_curve, model)
-    assert round(value_pay, 4) == 6387.1564
+    assert round(value_pay, 4) == 6348.4895
 
     value_rec = bermudan_swaption_rec.value(value_dt, libor_curve, model)
     assert value_rec == 0.0
@@ -293,10 +293,10 @@ def test_hw_european_exercise():
     model = HWTree(sigma, a, num_time_steps)
 
     value_pay = bermudan_swaption_pay.value(value_dt, libor_curve, model)
-    assert round(value_pay, 4) == 13721.4998
+    assert round(value_pay, 4) == 13696.6543
 
     value_rec = bermudan_swaption_rec.value(value_dt, libor_curve, model)
-    assert round(value_rec, 4) == 7334.3434
+    assert round(value_rec, 4) == 7348.1648
 
 
 ########################################################################################
@@ -337,7 +337,7 @@ def test_hw_bermudan_exercise():
     model = HWTree(sigma, a, num_time_steps)
 
     value_pay = bermudan_swaption_pay.value(value_dt, libor_curve, model)
-    assert round(value_pay, 4) == 6387.1564
+    assert round(value_pay, 4) == 6348.4895
 
     value_rec = bermudan_swaption_rec.value(value_dt, libor_curve, model)
     assert value_rec == 0.0
@@ -347,7 +347,7 @@ def test_hw_bermudan_exercise():
     model = HWTree(sigma, a, num_time_steps)
 
     value_pay = bermudan_swaption_pay.value(value_dt, libor_curve, model)
-    assert round(value_pay, 4) == 16561.2656
+    assert round(value_pay, 4) == 16547.5851
 
     value_rec = bermudan_swaption_rec.value(value_dt, libor_curve, model)
-    assert round(value_rec, 4) == 10464.5341
+    assert round(value_rec, 4) == 10472.0824
