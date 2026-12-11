@@ -229,13 +229,15 @@ def value_convertible(
     delta = (tree_convert_bond_value[1, 1] - tree_convert_bond_value[1, 0]) / (
         tree_stock_value[1, 1] - tree_stock_value[1, 0]
     )
-    delta_up = (tree_convert_bond_value[2, 3] - tree_convert_bond_value[2, 2]) / (
-        tree_stock_value[2, 3] - tree_stock_value[2, 2]
-    )
-    delta_dn = (tree_convert_bond_value[2, 2] - tree_convert_bond_value[2, 1]) / (
+    # The second step has three nodes, [2, 0] is the down-down node, [2, 1]
+    # is back at today's stock price and [2, 2] is the up-up node
+    delta_up = (tree_convert_bond_value[2, 2] - tree_convert_bond_value[2, 1]) / (
         tree_stock_value[2, 2] - tree_stock_value[2, 1]
     )
+    delta_dn = (tree_convert_bond_value[2, 1] - tree_convert_bond_value[2, 0]) / (
+        tree_stock_value[2, 1] - tree_stock_value[2, 0]
+    )
     gamma = (delta_up - delta_dn) / (tree_stock_value[1, 1] - tree_stock_value[1, 0])
-    theta = (tree_convert_bond_value[2, 2] - tree_convert_bond_value[0, 0]) / (2.0 * dt)
+    theta = (tree_convert_bond_value[2, 1] - tree_convert_bond_value[0, 0]) / (2.0 * dt)
     results = np.array([price, bullet_pv, delta, gamma, theta])
     return results
