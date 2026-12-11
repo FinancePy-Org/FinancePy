@@ -401,10 +401,9 @@ class FXVanillaOption:
         check_curve_dt(value_dt, domestic_curve, foreign_curve)
 
         s0 = spot_fx_rate
-        t_exp = option_years(value_dt, self.expiry_dt)
-
-        r_d = domestic_curve.zero_rate_cc(self.expiry_dt)
-        r_f = foreign_curve.zero_rate_cc(self.expiry_dt)
+        t_exp, r_d, r_f = self._spot_to_delivery(
+            value_dt, domestic_curve, foreign_curve
+        )
 
         k = self.strike_fx_rate
 
@@ -475,9 +474,9 @@ class FXVanillaOption:
         """This function calculates the FX Option Gamma using spot delta."""
         check_curve_dt(value_dt, domestic_curve, foreign_curve)
 
-        t_exp = option_years(value_dt, self.expiry_dt)
-        r_d = domestic_curve.zero_rate_cc(self.expiry_dt)
-        r_f = foreign_curve.zero_rate_cc(self.expiry_dt)
+        t_exp, r_d, r_f = self._spot_to_delivery(
+            value_dt, domestic_curve, foreign_curve
+        )
 
         k = self.strike_fx_rate
         s0 = spot_fx_rate
@@ -520,10 +519,10 @@ class FXVanillaOption:
 
         s0 = spot_fx_rate
 
-        r_d = domestic_curve.zero_rate_cc(self.expiry_dt)
-        r_f = foreign_curve.zero_rate_cc(self.expiry_dt)
+        t_exp, r_d, r_f = self._spot_to_delivery(
+            value_dt, domestic_curve, foreign_curve
+        )
         k = self.strike_fx_rate
-        t_exp = option_years(value_dt, self.expiry_dt)
 
         if isinstance(model, BlackScholes):
 
@@ -562,10 +561,10 @@ class FXVanillaOption:
 
         s0 = spot_fx_rate
 
-        r_d = domestic_curve.zero_rate_cc(self.expiry_dt)
-        r_f = foreign_curve.zero_rate_cc(self.expiry_dt)
+        t_exp, r_d, r_f = self._spot_to_delivery(
+            value_dt, domestic_curve, foreign_curve
+        )
         k = self.strike_fx_rate
-        t_exp = option_years(value_dt, self.expiry_dt)
 
         if isinstance(model, BlackScholes):
 
@@ -599,6 +598,25 @@ class FXVanillaOption:
             raise FinError("Unknown Model Type")
 
         return v
+
+    ###########################################################################
+
+    def _spot_to_delivery(
+        self,
+        value_dt: Date,
+        domestic_curve: DiscountCurve,
+        foreign_curve: DiscountCurve,
+    ):
+        """Time to expiry and the spot-to-delivery rates that value() grows
+        the forward with, so that the greeks are its spot derivatives."""
+
+        spot_dt = fx_spot_date(self.currency_pair, value_dt)
+        t_exp = option_years(value_dt, self.expiry_dt)
+
+        dom_df = domestic_curve.df(self.delivery_dt) / domestic_curve.df(spot_dt)
+        for_df = foreign_curve.df(self.delivery_dt) / foreign_curve.df(spot_dt)
+
+        return t_exp, -np.log(dom_df) / t_exp, -np.log(for_df) / t_exp
 
     ###########################################################################
 

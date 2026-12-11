@@ -241,10 +241,10 @@ def test_fin_fx_vanilla_option_bloomberg_example():
 
     delta = call_option.delta(value_dt, spot_fx_rate, domestic_curve, foreign_curve, model)
 
-    assert round(delta["pips_spot_delta"], 4) == 0.3671
-    assert round(delta["pips_fwd_delta"], 4) == 0.3858
-    assert round(delta["pct_spot_delta_prem_adj"], 4) == 0.3208
-    assert round(delta["pct_fwd_delta_prem_adj"], 4) == 0.3372
+    assert round(delta["pips_spot_delta"], 4) == 0.3665
+    assert round(delta["pips_fwd_delta"], 4) == 0.3853
+    assert round(delta["pct_spot_delta_prem_adj"], 4) == 0.3203
+    assert round(delta["pct_fwd_delta_prem_adj"], 4) == 0.3368
 
 
 ########################################################################################
