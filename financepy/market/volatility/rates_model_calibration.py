@@ -23,6 +23,9 @@ cheap and expensive options count equally.
 A spec for the Hull-White model (HWTree) is provided in CALIBRATION_SPECS.
 Its swaption prices use Jamshidian's decomposition and its caplet prices
 use zero coupon bond options, both analytic, so each evaluation is cheap.
+Black-Karasinski (BKTree) is also registered for European swaptions.
+Its numerical tree is rebuilt for each swaption; use a fixed step count
+throughout calibration. Caps and floors currently do not accept BKTree.
 Other models are added with a new entry or by passing a spec directly."""
 
 from typing import Sequence, Union
@@ -34,6 +37,7 @@ from ...utils.error import FinError
 from ...utils.date import Date
 from ...utils.helpers import check_argument_types, label_to_string
 from ...market.curves.discount_curve import DiscountCurve
+from ...models.bk_tree import BKTree
 from ...models.hw_tree import HWTree
 
 ########################################################################################
@@ -104,6 +108,16 @@ CALIBRATION_SPECS = {
         lower_bounds=(0.0, 0.0),
         upper_bounds=(np.inf, np.inf),
         initial_values=(0.01, 0.05),
+    ),
+    # BK fits log-short-rate volatility rather than absolute rate volatility.
+    # Restrict the default search to practically sized parameters. Users with
+    # a suitable tree can specify different bounds with ModelCalibrationSpec.
+    BKTree: ModelCalibrationSpec(
+        BKTree,
+        param_names=("sigma", "a"),
+        lower_bounds=(0.0, 0.0),
+        upper_bounds=(2.0, 1.0),
+        initial_values=(0.20, 0.05),
     ),
 }
 

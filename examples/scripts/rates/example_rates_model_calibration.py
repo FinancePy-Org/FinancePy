@@ -11,6 +11,7 @@ from financepy.utils.global_types import SwapTypes
 from financepy.products.rates.ibor_swaption import IborSwaption
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
 from financepy.models.black import Black
+from financepy.models.bk_tree import BKTree
 from financepy.models.hw_tree import HWTree
 from financepy.market.volatility.rates_model_calibration import RatesModelCalibration
 
@@ -50,3 +51,18 @@ print()
 
 fixed_a = RatesModelCalibration(value_dt, discount_curve, swaptions, market_prices, HWTree, fixed_params={"a": 0.05})
 fixed_a.check_calibration(verbose=True)
+
+print()
+
+# BK fits the volatility of log(r + shift). Its tree is rebuilt for
+# each swaption, so use the same grid for quoting, calibration and repricing.
+bk = RatesModelCalibration(
+    value_dt,
+    discount_curve,
+    swaptions,
+    market_prices,
+    BKTree,
+    fixed_params={"a": 0.05},
+    model_kwargs={"num_time_steps": 100, "shift": 0.0},
+)
+bk.check_calibration(verbose=True)
