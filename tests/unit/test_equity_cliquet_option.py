@@ -36,6 +36,63 @@ def test_one_period_cliquet_at_inception_matches_vanilla():
     expected = european_value(100.0, (expiry - start) / 365.0, 100.0, .03, .01, .2, OptionTypes.EUROPEAN_CALL.value)
     assert option.value(start, 100.0, curve, dividend, BlackScholes(.2)) == pytest.approx(expected)
 
+
+def test_cliquet_period_in_progress_uses_reset_price():
+    """Between resets the current period is struck at the stock price fixed on
+    its reset date, not at today's stock price."""
+    value_dt = Date(15, 3, 2024)
+    reset_dt = Date(15, 4, 2024)
+    reset_price = 100.0
+    s0 = 120.0
+    r, q, vol = 0.05, 0.02, 0.25
+    curve = FlatDiscountCurve(value_dt, r)
+    dividend = FlatDiscountCurve(value_dt, q)
+    model = BlackScholes(vol)
+    t = (reset_dt - value_dt) / 365.0
+    call = OptionTypes.EUROPEAN_CALL
+
+    option = EquityCliquetOption(Date(15, 1, 2024), Date(15, 1, 2025), call, FrequencyTypes.QUARTERLY)
+    option.value(value_dt, s0, curve, dividend, model, current_reset_price=reset_price)
+    expected = european_value(s0, t, reset_price, r, q, vol, call.value)
+    assert option.v_options[0] == pytest.approx(expected)
+
+    option = EquityCliquetOption(
+        Date(15, 1, 2024), Date(15, 1, 2025), call, FrequencyTypes.QUARTERLY, payoff_type=CliquetTypes.RETURN
+    )
+    option.value(value_dt, s0, curve, dividend, model, current_reset_price=reset_price)
+    assert option.v_options[0] == pytest.approx(expected / reset_price)
+
+    option = EquityCliquetOption(
+        Date(15, 1, 2024),
+        Date(15, 1, 2025),
+        call,
+        FrequencyTypes.QUARTERLY,
+        payoff_type=CliquetTypes.RETURN,
+        local_cap=0.10,
+    )
+    option.value(value_dt, s0, curve, dividend, model, current_reset_price=reset_price)
+    capped = european_value(s0, t, 1.10 * reset_price, r, q, vol, call.value)
+    assert option.v_options[0] == pytest.approx((expected - capped) / reset_price)
+
+    with pytest.raises(FinError, match="Current reset price is required"):
+        option.value(value_dt, s0, curve, dividend, model)
+
+
+def test_cliquet_theta_on_reset_date():
+    """Theta values the cliquet one day after a reset date, when the period
+    starting on that date is in progress and struck at the stock price."""
+    start = Date(15, 1, 2024)
+    curve = FlatDiscountCurve(start, 0.05)
+    dividend = FlatDiscountCurve(start, 0.02)
+    model = BlackScholes(0.25)
+    option = EquityCliquetOption(
+        start, Date(15, 1, 2025), OptionTypes.EUROPEAN_CALL, FrequencyTypes.QUARTERLY
+    )
+
+    theta = option.theta(start, 100.0, curve, dividend, model)
+    expected = option.theta(start, 100.0, curve, dividend, model, current_reset_price=100.0)
+    assert theta == pytest.approx(expected)
+
 ########################################################################################
 
 
