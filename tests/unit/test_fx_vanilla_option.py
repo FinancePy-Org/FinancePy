@@ -9,6 +9,7 @@ from financepy.utils.calendar import CalendarTypes
 from financepy.products.rates.ibor_deposit import IborDeposit
 from financepy.market.curves.ibor_single_curve import IborSingleCurve
 from financepy.utils.date import Date
+from financepy.utils.fx_conventions import fx_spot_date
 
 ########################################################################################
 
@@ -329,6 +330,42 @@ def test_vega_theta():
     theta = call_option.theta(value_dt, spot_fx_rate, domestic_curve, foreign_curve, model)
 
     assert round(theta, 4) == -0.0504
+
+
+def test_greeks_match_value_with_spot_lag():
+
+    # value() grows the forward from the spot date to the delivery date. The
+    # greeks must use the same rates to be the spot derivatives of the
+    # premium, which is paid on the spot date.
+
+    value_dt = Date(10, 4, 2024)
+    expiry_dt = Date(10, 4, 2025)
+    spot_fx_rate = 1.08
+    domestic_curve = FlatDiscountCurve(value_dt, 0.10)
+    foreign_curve = FlatDiscountCurve(value_dt, 0.0)
+    model = BlackScholes(0.12)
+    spot_df = domestic_curve.df(fx_spot_date("EURUSD", value_dt))
+
+    for opt_type in (OptionTypes.EUROPEAN_CALL, OptionTypes.EUROPEAN_PUT):
+        option = FXVanillaOption(expiry_dt, 1.08, "EURUSD", opt_type, 1.0, "USD")
+
+        def v(s, m=model):
+            return option.value(value_dt, s, domestic_curve, foreign_curve, m)["v"] / spot_df
+
+        h = 1e-4
+        s = spot_fx_rate
+        fd_delta = (v(s + h) - v(s - h)) / (2.0 * h)
+        fd_gamma = (v(s + h) - 2.0 * v(s) + v(s - h)) / h**2
+        fd_vega = (v(s, BlackScholes(0.12 + h)) - v(s, BlackScholes(0.12 - h))) / (2.0 * h)
+
+        delta = option.delta(value_dt, s, domestic_curve, foreign_curve, model)
+        gamma = option.gamma(value_dt, s, domestic_curve, foreign_curve, model)
+        vega = option.vega(value_dt, s, domestic_curve, foreign_curve, model)
+
+        assert abs(delta["pips_spot_delta"] / fd_delta - 1.0) < 1e-4
+        assert abs(delta["pct_spot_delta_prem_adj"] / (fd_delta - v(s) / s) - 1.0) < 1e-4
+        assert abs(gamma / fd_gamma - 1.0) < 1e-4
+        assert abs(vega / fd_vega - 1.0) < 1e-4
 
 
 ########################################################################################
