@@ -1,6 +1,7 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
 import numpy as np
+import pytest
 
 from financepy.products.bonds.bond_convertible import BondConvertible
 from financepy.utils.date import Date
@@ -87,11 +88,11 @@ def test_calls_or_puts():
 
     print(res)
 
-    assert round(res["cbprice"], 4) == 202.4986
+    assert round(res["cbprice"], 4) == 202.6465
     assert round(res["bond"], 4) == 123.5343
-    assert round(res["delta"], 4) == 3.4168
-    assert round(res["gamma"], 4) == 0.2883
-    assert round(res["theta"], 4) == 96.2922
+    assert round(res["delta"], 4) == 3.4270
+    assert round(res["gamma"], 4) == 0.2878
+    assert round(res["theta"], 4) == 96.5967
 
     num_steps_per_year = 20
     res = bond.value(
@@ -107,11 +108,11 @@ def test_calls_or_puts():
     )
 
     print("==>", res)
-    assert round(res["cbprice"], 4) == 202.4948
+    assert round(res["cbprice"], 4) == 202.5659
     assert round(res["bond"], 4) == 123.5343
-    assert round(res["delta"], 4) == 3.4183
-    assert round(res["gamma"], 4) == 0.6678
-    assert round(res["theta"], 4) == 182.1707
+    assert round(res["delta"], 4) == 3.4229
+    assert round(res["gamma"], 4) == 0.6673
+    assert round(res["theta"], 4) == 182.4167
 
 
 ########################################################################################
@@ -162,3 +163,52 @@ def test_dividends():
     assert round(res["delta"], 4) == 2.8329
     assert round(res["gamma"], 4) == 0.6479
     assert round(res["theta"], 4) == 152.3755
+
+
+########################################################################################
+# When the issuer calls, the holder can still convert, so a call caps the value of
+# holding the bond but never the conversion value. With no dividends the discounted
+# stock price is a martingale, so a bond that converts on or after its call date
+# is worth at least its conversion value today.
+
+
+def _callable_convertible(start_convert_dt, call_dt):
+    """Five year zero coupon bond converting into one share and callable at par."""
+
+    return BondConvertible(
+        Date(1, 1, 2030),
+        0.0,
+        FrequencyTypes.ANNUAL,
+        start_convert_dt,
+        1.0,
+        [call_dt],
+        np.array([100.0]),
+        [],
+        np.array([]),
+        DayCountTypes.ACT_365F,
+    )
+
+
+@pytest.mark.parametrize("spot", [120.0, 150.0, 200.0])
+def test_call_does_not_cap_conversion_on_the_call_date(spot):
+
+    today = Date(1, 1, 2025)
+    call_dt = Date(1, 1, 2026)
+    convertible = _callable_convertible(call_dt, call_dt)
+
+    curve = FlatDiscountCurve(today, 0.03)
+    res = convertible.value(today, spot, 0.25, [], [], curve, 0.0, 0.40, 200)
+
+    assert res["cbprice"] >= spot
+
+
+@pytest.mark.parametrize("spot", [120.0, 150.0, 200.0])
+def test_bond_callable_today_is_worth_its_conversion_value(spot):
+
+    today = Date(1, 1, 2025)
+    convertible = _callable_convertible(today, today)
+
+    curve = FlatDiscountCurve(today, 0.03)
+    res = convertible.value(today, spot, 0.25, [], [], curve, 0.0, 0.40, 200)
+
+    assert res["cbprice"] == pytest.approx(spot)
