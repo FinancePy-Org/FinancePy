@@ -216,7 +216,9 @@ def value_convertible(
             hold = p_up * fut_value_up + p_dn * fut_value_dn  # p_up already embeds Q
             hold_pv = df * hold + p_def * df * recovery_rate * face_amount + flow * face_amount
             conv = tree_convert_value[i_time, i_node]
-            value = min(max(hold_pv, conv, put), call)
+            # A call caps the value of holding on, but the holder can still
+            # convert or put instead, so it never caps those.
+            value = max(min(hold_pv, call), conv, put)
             tree_convert_bond_value[i_time, i_node] = value
 
         bullet_pv = df * bullet_pv * survival_prob
