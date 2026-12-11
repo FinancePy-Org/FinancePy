@@ -102,6 +102,34 @@ def test_conversion_factor_month_end_maturity():
     assert future.conversion_factor(bond) == expected
 
 
+def test_conversion_factor_monthly_rounding():
+    """CME rounds down to whole months for the 2, 3 and 5 year contracts. From
+    1 Mar 2024 to 15 May 2028 is 4 years and 2 months, which the quarterly
+    contracts round down to 4 years."""
+
+    bond = Bond(Date(15, 1, 2020), Date(15, 5, 2028), 0.04, freq, basis)
+    quarterly = BondFuture("ZNH4", Date(1, 3, 2024), Date(28, 3, 2024), 100000, 0.06)
+    monthly = BondFuture(
+        "ZFH4", Date(1, 3, 2024), Date(28, 3, 2024), 100000, 0.06, True
+    )
+
+    # CME formula with n = 4 and z = 0, so v = 0 and b is half a coupon
+    c = 1.0 / 1.03**8
+    d = 0.04 / 0.06 * (1.0 - c)
+    assert quarterly.conversion_factor(bond) == round(c + d, 4)
+
+    # CME formula with n = 4 and z = 2, so v = 2. The hypothetical bond accrues
+    # by actual days rather than whole months, which can move the fourth decimal
+    # place, as it already does for the quarterly contracts when z is 3 or 9
+    a = 1.0 / 1.03 ** (2 / 6)
+    b = 0.04 / 2 * (6 - 2) / 6
+    expected = a * (0.04 / 2 + c + d) - b
+
+    assert round(expected, 4) == 0.9272
+    assert monthly.conversion_factor(bond) == pytest.approx(expected, abs=1.5e-4)
+    assert monthly.conversion_factor(bond) != quarterly.conversion_factor(bond)
+
+
 ########################################################################################
 
 
