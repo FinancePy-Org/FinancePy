@@ -10,9 +10,6 @@ from ..utils.error import FinError
 # WE SIMULATE GEOMETRIC BROWNIAN MOTION WITH DIFFERENT CUTS ACROSS 3D SPACE
 # OF ASSETS, PATHS AND TIME STEPS.
 
-# Seed the random generator globally for reproducibility
-np.random.seed(42)
-
 ########################################################################################
 
 
