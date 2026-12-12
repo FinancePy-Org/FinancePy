@@ -9,6 +9,7 @@ from scipy.special import ndtr
 from numba.typed import List
 import math
 import numpy as np
+from ._copula import correlate_normals
 from .default_times import default_times_from_uniforms_numba
 
 from typing import Sequence, Any
@@ -51,12 +52,7 @@ def gauss_default_times(
         x -= np.mean(x, axis=1, keepdims=True)
         x /= np.std(x, axis=1, keepdims=True)
 
-    if np.allclose(corr_matrix, 1.0, rtol=0.0, atol=1e-14):
-        # Perfect positive correlation: one common Gaussian factor
-        y = np.broadcast_to(x[0:1, :], x.shape).copy()
-    else:
-        c = np.linalg.cholesky(corr_matrix)
-        y = c @ x
+    y = correlate_normals(corr_matrix, x)
 
     u1 = ndtr(-y)
     u2 = ndtr(y)
