@@ -62,7 +62,7 @@ def test_equity_variance_swap():
     assert round(k1, 4) == 0.0447
 
     k2 = vol_swap.fair_strike_approx(value_dt, s, strikes, vols)
-    assert round(k2, 4) == 0.0424
+    assert round(k2, 4) == 0.0448
 
 
 ########################################################################################
@@ -155,3 +155,26 @@ def test_realised_variance_of_constant_log_returns():
     assert np.isclose(swap.realised_variance(closes[:2]), 252.0 * daily**2)
     with pytest.raises(FinError):
         swap.realised_variance(closes[:1])
+
+
+def test_fair_strike_approx_matches_demeterfi_table_2():
+    """Demeterfi, Derman, Kamal and Zou (1999) give the fair variance under a skew
+    linear in strike, sigma(K) = sigma_0 - b (K - F) / F, as
+    sigma_0^2 (1 + 3 T b^2) (their eq. 31). Their Table 2 lists it for
+    sigma_0 = 30% at three months and one year, in volatility points."""
+    value_dt = Date(1, 4, 2024)
+    atm_vol = 0.30
+    fwd = 100.0
+    table_2 = {
+        "3M": [(0.1, 30.11), (0.2, 30.44), (0.3, 30.99)],
+        "1Y": [(0.1, 30.45), (0.2, 31.75), (0.3, 33.81)],
+    }
+    for tenor, rows in table_2.items():
+        swap = EquityVarianceSwap(value_dt, tenor, atm_vol**2)
+        t_mat = (swap.maturity_dt - value_dt) / 365.0
+        for b, vol_points in rows:
+            strikes = np.array([0.5 * fwd, 1.5 * fwd])
+            vols = atm_vol - b * (strikes - fwd) / fwd
+            fair_var = swap.fair_strike_approx(value_dt, fwd, strikes, vols)
+            assert np.isclose(fair_var, atm_vol**2 * (1.0 + 3.0 * t_mat * b**2))
+            assert abs(100.0 * np.sqrt(fair_var) - vol_points) < 0.01, (tenor, b)
