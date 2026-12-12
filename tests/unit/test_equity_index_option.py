@@ -134,3 +134,52 @@ def test_implied_volatility_rejects_expiry_below_one_day():
         option.implied_volatility(
             value_dt, 100.0, discount_curve, Black(0.20), 1.0
         )
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize("opt_type", [OptionTypes.EUROPEAN_CALL, OptionTypes.EUROPEAN_PUT])
+def test_european_index_option_greeks_match_finite_differences(opt_type):
+    """delta, gamma, vega and theta used to raise FinError because they passed
+    the integer option type value to Black, which expects the OptionTypes enum."""
+
+    value_dt = Date(1, 1, 2026)
+    expiry_dt = Date(1, 1, 2027)
+    forward = 105.0
+    vol = 0.25
+    discount_curve = FlatDiscountCurve(value_dt, 0.04)
+    option = EquityIndexOption(expiry_dt, 100.0, opt_type)
+    model = Black(vol)
+
+    def value(f=forward, v=vol, dt=value_dt):
+        return option.value(dt, f, FlatDiscountCurve(dt, 0.04), Black(v))
+
+    h = 0.01
+    delta_fd = (value(forward + h) - value(forward - h)) / (2.0 * h)
+    gamma_fd = (value(forward + h) - 2.0 * value() + value(forward - h)) / h**2
+    vega_fd = (value(v=vol + 1e-4) - value(v=vol - 1e-4)) / 2e-4
+    theta_fd = (value(dt=value_dt.add_days(1)) - value()) * G_DAYS_IN_YEAR
+
+    assert option.delta(value_dt, forward, discount_curve, model) == pytest.approx(delta_fd, abs=1e-6)
+    assert option.gamma(value_dt, forward, discount_curve, model) == pytest.approx(gamma_fd, abs=1e-4)
+    assert option.vega(value_dt, forward, discount_curve, model) == pytest.approx(vega_fd, abs=1e-4)
+    assert option.theta(value_dt, forward, discount_curve, model) == pytest.approx(theta_fd, abs=5e-3)
+
+
+########################################################################################
+
+
+def test_european_index_option_greeks_scale_with_num_options():
+    """value() scales with num_options, so the position greeks must too."""
+
+    value_dt = Date(1, 1, 2026)
+    expiry_dt = Date(1, 1, 2027)
+    discount_curve = FlatDiscountCurve(value_dt, 0.04)
+    model = Black(0.25)
+    unit = EquityIndexOption(expiry_dt, 100.0, OptionTypes.EUROPEAN_CALL)
+    position = EquityIndexOption(expiry_dt, 100.0, OptionTypes.EUROPEAN_CALL, 100.0)
+
+    for greek in ("delta", "gamma", "vega", "theta"):
+        expected = 100.0 * getattr(unit, greek)(value_dt, 105.0, discount_curve, model)
+        assert getattr(position, greek)(value_dt, 105.0, discount_curve, model) == pytest.approx(expected), greek

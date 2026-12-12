@@ -117,11 +117,11 @@ class EquityIndexOption:
         k = self.strike_price
 
         if isinstance(model, Black):
-            delta = model.delta(forward_price, k, t_exp, df, self.opt_type_value)
+            delta = model.delta(forward_price, k, t_exp, df, self.opt_type)
         else:
             raise FinError("Unknown Model Type")
 
-        return delta
+        return delta * self.num_options
 
     ###########################################################################
 
@@ -141,10 +141,10 @@ class EquityIndexOption:
         df = discount_curve.df(self.expiry_dt) / discount_curve.df(value_dt)
         k = self.strike_price
         if isinstance(model, Black):
-            gamma = model.gamma(forward_price, k, t_exp, df, self.opt_type_value)
+            gamma = model.gamma(forward_price, k, t_exp, df, self.opt_type)
         else:
             raise FinError("Unknown Model Type")
-        return gamma
+        return gamma * self.num_options
 
     ###########################################################################
 
@@ -169,10 +169,10 @@ class EquityIndexOption:
         df = discount_curve.df(self.expiry_dt) / discount_curve.df(value_dt)
         k = self.strike_price
         if isinstance(model, Black):
-            vega = model.vega(forward_price, k, t_exp, df, self.opt_type_value)
+            vega = model.vega(forward_price, k, t_exp, df, self.opt_type)
         else:
             raise FinError("Unknown Model Type")
-        return vega
+        return vega * self.num_options
 
     ###########################################################################
 
@@ -192,10 +192,10 @@ class EquityIndexOption:
         df = discount_curve.df(self.expiry_dt) / discount_curve.df(value_dt)
         k = self.strike_price
         if isinstance(model, Black):
-            theta = model.theta(forward_price, k, t_exp, df, self.opt_type_value)
+            theta = model.theta(forward_price, k, t_exp, df, self.opt_type)
         else:
             raise FinError("Unknown Model Type")
-        return theta
+        return theta * self.num_options
 
     ###########################################################################
 
