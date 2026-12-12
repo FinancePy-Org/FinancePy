@@ -41,10 +41,23 @@ def default_times_from_uniforms_numba(u1,
     return corr_times
 
 
-@njit(fastmath=True, cache=True)
+@njit(fastmath=True, cache=True, inline="always")
+def _log_ratio(upper, lower):
+    """Log survival ratio, avoiding overflow and cancellation near unity."""
+    if upper - lower < 1e-8 * lower:
+        return np.log1p((upper - lower) / lower)
+    if lower < np.finfo(np.float64).tiny:
+        return np.log(upper) - np.log(lower)
+    return np.log(upper / lower)
+
+
+@njit(fastmath=True, cache=True, inline="always")
 def uniform_to_default_time(u, t, v):
-    """Fast mapping of a uniform random variable to a default time given a
-    survival probability curve."""
+    """Invert positive survival probabilities using flat forward hazards.
+
+    A lone future quote implies a constant hazard from Q(0) = 1. An
+    origin alone or a flat tail implies no further default (99999).
+    """
 
     if u <= 0.0:
         return 99999.0
@@ -53,27 +66,30 @@ def uniform_to_default_time(u, t, v):
         return 0.0
 
     num_points = len(v)
-    index = 0
+    if num_points == 1:
+        if t[0] <= 0.0 or v[0] >= 1.0:
+            return 99999.0
+        return t[0] * np.log(u) / np.log(v[0])
 
-    for i in range(1, num_points):
-        if u <= v[i - 1] and u > v[i]:
-            index = i
-            break
-
-    if index == 0:
+    if u <= v[-1]:
         # Extrapolate beyond the final curve node using its last forward hazard.
         left = num_points - 2
         right = num_points - 1
-        lam = np.log(v[left] / v[right]) / (t[right] - t[left])
+        lam = _log_ratio(v[left], v[right]) / (t[right] - t[left])
         if lam <= 0.0:
             return 99999.0
-        tau = t[right] + np.log(v[right] / u) / lam
+        tau = t[right] + _log_ratio(v[right], u) / lam
     else:
+        # The final node is strictly below u. Skip ties and zero-hazard intervals.
+        index = 1
+        while u <= v[index]:
+            index += 1
+
         t1 = t[index - 1]
         q1 = v[index - 1]
         t2 = t[index]
         q2 = v[index]
-        lam = np.log(q1 / q2) / (t2 - t1)
-        tau = t1 + np.log(q1 / u) / lam
+        lam = _log_ratio(q1, q2) / (t2 - t1)
+        tau = t1 + _log_ratio(q1, u) / lam
 
     return tau
