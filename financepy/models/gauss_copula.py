@@ -9,7 +9,7 @@ from scipy.special import ndtr
 from numba.typed import List
 import math
 import numpy as np
-from ._copula import correlate_normals
+from .copula_correlation import correlate_normals
 from .default_times import default_times_from_uniforms_numba
 
 from typing import Sequence, Any

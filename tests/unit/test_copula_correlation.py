@@ -8,7 +8,7 @@ from scipy.linalg import cholesky
 from scipy.special import ndtri
 from scipy.stats import t as student
 
-from financepy.models._copula import correlate_normals
+from financepy.models.copula_correlation import correlate_normals
 from financepy.models.gauss_copula import gauss_default_times
 from financepy.models.student_t_copula import student_t_default_times
 

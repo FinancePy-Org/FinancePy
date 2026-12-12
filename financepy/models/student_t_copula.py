@@ -7,7 +7,7 @@ from scipy.stats import chi2
 import numpy as np
 from scipy.stats import t as student
 from numba.typed import List
-from ._copula import correlate_normals
+from .copula_correlation import correlate_normals
 from .default_times import default_times_from_uniforms_numba
 
 
