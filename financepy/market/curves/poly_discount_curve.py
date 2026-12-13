@@ -49,8 +49,8 @@ class PolyDiscountCurve(DiscountCurve):
 
         # Set up an annual grid of times and discount factors for insight
         years = np.linspace(0.0, 10.0, 11)
-        self._df_dates = self.anchor_dt.add_years(years)
-        self._times = times_from_dates(self.anchor_dt, self._df_dates, self.curve_dc_type)
+        self._df_dts = self.anchor_dt.add_years(years)
+        self._times = times_from_dates(self.anchor_dt, self._df_dts, self.curve_dc_type)
         self._dfs = self.df_t(self._times)
 
     ###########################################################################

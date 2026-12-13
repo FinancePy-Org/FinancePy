@@ -109,9 +109,12 @@ class EquityCliquetOption(EquityOption):
         discount_curve: DiscountCurve,
         dividend_curve: DiscountCurve,
         model: Model,
+        current_reset_price: float = None,
     ):
         """Value the cliquet option as a sequence of options using the Black-
-        Scholes model."""
+        Scholes model. Between reset dates the period in progress is struck at
+        the stock price fixed on its reset date, which must be passed as
+        current_reset_price."""
 
         if isinstance(value_dt, Date) is False:
             raise FinError("Valuation date is not a Date")
@@ -147,11 +150,24 @@ class EquityCliquetOption(EquityOption):
 
         df_final = discount_curve.df(self.final_expiry_dt)
 
+        # The stock price relative to the strike of the first period valued.
+        # It is 1 unless value_dt falls after the reset date of that period.
+        moneyness = 1.0
+        last_reset_dt = max(dt for dt in self.expiry_dts if dt <= value_dt)
+        if last_reset_dt < value_dt < self.expiry_dts[-1]:
+            if current_reset_price is None:
+                raise FinError("Current reset price is required for an in-progress period")
+            if current_reset_price <= 0.0:
+                raise FinError("Current reset price must be positive")
+            moneyness = s0 / current_reset_price
+
         dt_prev = value_dt
 
         for dt in self.expiry_dts:
 
             if dt > value_dt:
+
+                spot = moneyness if dt_prev == value_dt else 1.0
 
                 t_vol = option_years(dt_prev, dt)
 
@@ -164,7 +180,7 @@ class EquityCliquetOption(EquityOption):
 
                 if self.local_floor is None and self.local_cap is None:
                     v = european_value(
-                        1.0,
+                        spot,
                         t_vol,
                         1.0,
                         fwd_r,
@@ -175,7 +191,7 @@ class EquityCliquetOption(EquityOption):
 
                     # Value today assuming payment at period expiry dt
                     if self.payoff_type == CliquetTypes.PRICE:
-                        period_value = s0 * dq_start * v
+                        period_value = s0 * dq_start * v / spot
                     elif self.payoff_type == CliquetTypes.RETURN:
                         period_value = df_start * v
                     else:
@@ -198,7 +214,7 @@ class EquityCliquetOption(EquityOption):
                         if f is None:
                             f = 0.0
                         c1 = european_value(
-                            1.0,
+                            spot,
                             t_vol,
                             1.0 + f,
                             fwd_r,
@@ -208,7 +224,7 @@ class EquityCliquetOption(EquityOption):
                         )
                         c2 = (
                             european_value(
-                                1.0,
+                                spot,
                                 t_vol,
                                 1.0 + c,
                                 fwd_r,
@@ -224,7 +240,7 @@ class EquityCliquetOption(EquityOption):
                         if f is None:
                             f = 0.0
                         p1 = european_value(
-                            1.0,
+                            spot,
                             t_vol,
                             1.0 - f,
                             fwd_r,
@@ -234,7 +250,7 @@ class EquityCliquetOption(EquityOption):
                         )
                         p2 = (
                             european_value(
-                                1.0,
+                                spot,
                                 t_vol,
                                 1.0 - c,
                                 fwd_r,
@@ -273,6 +289,26 @@ class EquityCliquetOption(EquityOption):
                 dt_prev = dt
 
         return v_cliquet
+
+    ##########################################################################
+
+    def theta(
+        self,
+        value_dt: Date,
+        stock_price: float,
+        discount_curve: DiscountCurve,
+        dividend_curve: DiscountCurve,
+        model: Model,
+        **kwargs,
+    ):
+        """Calculate theta by moving the valuation date one calendar day. On a
+        reset date the period starting today is struck at today's stock price,
+        which is its reset price when it is valued one day later."""
+
+        if "current_reset_price" not in kwargs and value_dt in self.expiry_dts:
+            kwargs["current_reset_price"] = stock_price
+
+        return super().theta(value_dt, stock_price, discount_curve, dividend_curve, model, **kwargs)
 
     ##########################################################################
 

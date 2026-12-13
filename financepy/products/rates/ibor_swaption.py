@@ -151,7 +151,6 @@ class IborSwaption:
         s = swap.swap_rate(value_dt, discount_curve)
 
         t_exp = (self.exercise_dt - value_dt) / G_DAYS_IN_YEAR
-        t_mat = (self.maturity_dt - value_dt) / G_DAYS_IN_YEAR
 
         # Discounting is done via the PV01 annuity so no discounting in Black
         df = 1.0
@@ -182,6 +181,10 @@ class IborSwaption:
 
         cpn_times = np.array(cpn_times)
         cpn_flows = np.array(cpn_flows)
+
+        # The trees end on the last payment date, which is the maturity date
+        # moved to a business day, so it can differ from the maturity date
+        t_mat = cpn_times[-1]
 
         if np.any(cpn_times < 0.0):
             raise FinError("No cpn times can be before the value date.")
@@ -258,7 +261,7 @@ class IborSwaption:
 
         elif isinstance(model, BKTree):
 
-            model.build_tree(t_mat, discount_curve._times, discount_curve._dfs)
+            model.build_tree(t_mat, *discount_curve.tree_dfs(t_mat))
             swaption_px = model.bermudan_swaption(
                 t_exp,
                 t_mat,
@@ -278,7 +281,7 @@ class IborSwaption:
 
         elif isinstance(model, BDTTree):
 
-            model.build_tree(t_mat, discount_curve._times, discount_curve._dfs)
+            model.build_tree(t_mat, *discount_curve.tree_dfs(t_mat))
             swaption_px = model.bermudan_swaption(
                 t_exp,
                 t_mat,

@@ -1,6 +1,7 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
 import numpy as np
+import pytest
 
 from financepy.products.bonds.bond_convertible import BondConvertible
 from financepy.utils.date import Date
@@ -87,11 +88,11 @@ def test_calls_or_puts():
 
     print(res)
 
-    assert round(res["cbprice"], 4) == 202.4986
+    assert round(res["cbprice"], 4) == 202.6465
     assert round(res["bond"], 4) == 123.5343
-    assert round(res["delta"], 4) == 3.4168
-    assert round(res["gamma"], 4) == 0.2883
-    assert round(res["theta"], 4) == 96.2922
+    assert round(res["delta"], 4) == 3.4270
+    assert round(res["gamma"], 4) == 0.0137
+    assert round(res["theta"], 4) == -4.4748
 
     num_steps_per_year = 20
     res = bond.value(
@@ -107,11 +108,11 @@ def test_calls_or_puts():
     )
 
     print("==>", res)
-    assert round(res["cbprice"], 4) == 202.4948
+    assert round(res["cbprice"], 4) == 202.5659
     assert round(res["bond"], 4) == 123.5343
-    assert round(res["delta"], 4) == 3.4183
-    assert round(res["gamma"], 4) == 0.6678
-    assert round(res["theta"], 4) == 182.1707
+    assert round(res["delta"], 4) == 3.4229
+    assert round(res["gamma"], 4) == 0.0135
+    assert round(res["theta"], 4) == 3.4604
 
 
 ########################################################################################
@@ -139,8 +140,8 @@ def test_dividends():
     assert round(res["cbprice"], 4) == 183.3088
     assert round(res["bond"], 4) == 123.5343
     assert round(res["delta"], 4) == 2.8224
-    assert round(res["gamma"], 4) == 0.2777
-    assert round(res["theta"], 4) == 79.5963
+    assert round(res["gamma"], 4) == 0.0245
+    assert round(res["theta"], 4) == -5.1595
 
     num_steps_per_year = 20
     res = bond.value(
@@ -160,5 +161,111 @@ def test_dividends():
     assert round(res["cbprice"], 4) == 183.4629
     assert round(res["bond"], 4) == 123.5343
     assert round(res["delta"], 4) == 2.8329
-    assert round(res["gamma"], 4) == 0.6479
-    assert round(res["theta"], 4) == 152.3755
+    assert round(res["gamma"], 4) == 0.0245
+    assert round(res["theta"], 4) == 2.7554
+
+
+########################################################################################
+# When the issuer calls, the holder can still convert, so a call caps the value of
+# holding the bond but never the conversion value. With no dividends the discounted
+# stock price is a martingale, so a bond that converts on or after its call date
+# is worth at least its conversion value today.
+
+
+def _callable_convertible(start_convert_dt, call_dt):
+    """Five year zero coupon bond converting into one share and callable at par."""
+
+    return BondConvertible(
+        Date(1, 1, 2030),
+        0.0,
+        FrequencyTypes.ANNUAL,
+        start_convert_dt,
+        1.0,
+        [call_dt],
+        np.array([100.0]),
+        [],
+        np.array([]),
+        DayCountTypes.ACT_365F,
+    )
+
+
+@pytest.mark.parametrize("spot", [120.0, 150.0, 200.0])
+def test_call_does_not_cap_conversion_on_the_call_date(spot):
+
+    today = Date(1, 1, 2025)
+    call_dt = Date(1, 1, 2026)
+    convertible = _callable_convertible(call_dt, call_dt)
+
+    curve = FlatDiscountCurve(today, 0.03)
+    res = convertible.value(today, spot, 0.25, [], [], curve, 0.0, 0.40, 200)
+
+    assert res["cbprice"] >= spot
+
+
+@pytest.mark.parametrize("spot", [120.0, 150.0, 200.0])
+def test_bond_callable_today_is_worth_its_conversion_value(spot):
+
+    today = Date(1, 1, 2025)
+    convertible = _callable_convertible(today, today)
+
+    curve = FlatDiscountCurve(today, 0.03)
+    res = convertible.value(today, spot, 0.25, [], [], curve, 0.0, 0.40, 200)
+
+    assert res["cbprice"] == pytest.approx(spot)
+
+
+########################################################################################
+# The tree Greeks come from the nodes of its first two steps. A bond that cannot
+# convert does not depend on the stock price, and a bond so deep in the money that
+# it is worth its conversion value plus its coupons only loses the carry on those
+# coupons as time passes with the stock price held fixed.
+
+
+def _convertible(ratio):
+    """Five year 4% annual coupon bond convertible from today with no calls or puts."""
+
+    return BondConvertible(
+        Date(1, 1, 2030),
+        0.04,
+        FrequencyTypes.ANNUAL,
+        Date(1, 1, 2025),
+        ratio,
+        [],
+        np.array([]),
+        [],
+        np.array([]),
+        DayCountTypes.ACT_365F,
+    )
+
+
+def _value(convertible, spot, num_steps_per_year):
+    today = Date(1, 1, 2025)
+    curve = FlatDiscountCurve(today, 0.03)
+    return convertible.value(today, spot, 0.25, [], [], curve, 0.0, 0.40, num_steps_per_year)
+
+
+def test_bond_that_cannot_convert_has_no_gamma():
+
+    res = _value(_convertible(0.0), 100.0, 50)
+
+    assert res["delta"] == pytest.approx(0.0, abs=1e-12)
+    assert res["gamma"] == pytest.approx(0.0, abs=1e-12)
+
+
+def test_tree_gamma_matches_bumped_prices():
+
+    convertible = _convertible(1.0)
+    res = _value(convertible, 100.0, 100)
+    up = _value(convertible, 105.0, 100)["cbprice"]
+    down = _value(convertible, 95.0, 100)["cbprice"]
+
+    bumped_gamma = (up - 2.0 * res["cbprice"] + down) / 25.0
+
+    assert res["gamma"] == pytest.approx(bumped_gamma, rel=0.02)
+
+
+def test_deep_in_the_money_theta_is_the_carry_on_the_coupons():
+
+    res = _value(_convertible(1.0), 1000.0, 50)
+
+    assert res["theta"] == pytest.approx(0.03 * (res["cbprice"] - 1000.0), abs=0.01)

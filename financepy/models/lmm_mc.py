@@ -94,10 +94,12 @@ def lmm_swaption_vol_approx(a, b, fwd0, taus, zetas, rho):
 
     wts = np.zeros(num_periods)
     pv01ab = 0.0
-    for k in range(a + 1, b):
+    for k in range(a, b):
         pv01ab += taus[k] * p[k]
 
-    sab = (p[a] - p[b - 1]) / pv01ab
+    # p[i] is P(0, T_i+1) so the swap start discount factor P(0, T_a) is p[a-1]
+    p_ta = 1.0 if a == 0 else p[a - 1]
+    sab = (p_ta - p[b - 1]) / pv01ab
 
     for i in range(a, b):
         wts[i] = taus[i] * p[i] / pv01ab
@@ -513,7 +515,7 @@ def lmm_simulate_fwds_1f(
 
                 mu_b = 0.0
                 for i in range(j + 1, k + 1):
-                    fi = fwd_b[k]
+                    fi = fwd_b[i]
                     zij = gammas[i - j]
                     ti = taus[i]
                     mu_b += zkj * fi * ti * zij / (1.0 + fi * ti)
@@ -636,7 +638,7 @@ def lmm_simulate_fwds_mf(
 
                 mu_b = 0.0
                 for i in range(j + 1, k + 1):
-                    fi = fwd_b[k]
+                    fi = fwd_b[i]
                     ti = taus[i]
                     zz = 0.0
                     for q in range(0, num_factors):
@@ -663,7 +665,9 @@ def lmm_simulate_fwds_mf(
 )
 def lmm_cap_flr_pricer(num_fwds, num_paths, k, fwd0, fwds, taus, is_cap):
     """Function to price a strip of cap or floorlets in accordance with the
-    simulated forward curve dynamics."""
+    simulated forward curve dynamics. Caplet j fixes on the forward that
+    resets at T_j and pays at T_j+1. The num_fwds caplet values are returned,
+    the first being the discounted intrinsic value of the caplet that fixes today."""
 
     max_paths = len(fwds)
     max_fwds = len(fwds[0])
@@ -674,39 +678,32 @@ def lmm_cap_flr_pricer(num_fwds, num_paths, k, fwd0, fwds, taus, is_cap):
     if num_paths > max_paths:
         raise FinError("NumPaths > MaxPaths")
 
-    df = np.zeros(num_fwds)
-    cap_flr_lets = np.zeros(num_fwds - 1)
-    cap_flr_let_values = np.zeros(num_fwds - 1)
+    cap_flr_lets = np.zeros(num_fwds)
+    cap_flr_let_values = np.zeros(num_fwds)
     numeraire = np.zeros(num_fwds)
 
     for i_path in range(0, num_paths):
 
-        period_roll = 1.0
-        libor = fwds[i_path, 0, 0]
-        cap_flr_lets[0] = max(k - libor, 0.0) * taus[0]
-
-        # Now loop over the caplets starting with one that fixes immediately
+        # Loop over the caplets starting with the one that fixes immediately
         # but which may have intrinsic value that cannot be ignored.
         for j in range(0, num_fwds):
 
             libor = fwds[i_path, j, j]
-            if j == 1:
-                if is_cap == 0:
-                    cap_flr_lets[j] = max(k - libor, 0.0) * taus[j]
-                else:
-                    cap_flr_lets[j] = max(libor - k, 0.0) * taus[j]
 
-                numeraire[0] = 1.0 / df[0]
+            if is_cap == 1:
+                cap_flr_lets[j] = max(libor - k, 0.0) * taus[j]
+            elif is_cap == 0:
+                cap_flr_lets[j] = max(k - libor, 0.0) * taus[j]
             else:
-                if is_cap == 1:
-                    cap_flr_lets[j] = max(libor - k, 0.0) * taus[j]
-                elif is_cap == 0:
-                    cap_flr_lets[j] = max(k - libor, 0.0) * taus[j]
-                else:
-                    raise FinError("is_cap should be 0 or 1")
+                raise FinError("is_cap should be 0 or 1")
 
+            # Spot measure numeraire at the payment date T_j+1
             period_roll = 1.0 + libor * taus[j]
-            numeraire[j] = numeraire[j - 1] * period_roll
+
+            if j == 0:
+                numeraire[j] = period_roll
+            else:
+                numeraire[j] = numeraire[j - 1] * period_roll
 
         for i_fwd in range(0, num_fwds):
             denom = abs(numeraire[i_fwd]) + 1e-12

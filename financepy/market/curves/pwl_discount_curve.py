@@ -54,7 +54,7 @@ class PWLDiscountCurve(DiscountCurve):
             self._cc_zero_rates = f * np.log(1.0 + np.array(zero_rates) / f)
 
         self._zero_dts = zero_dts
-        self._df_dates = self._zero_dts
+        self._df_dts = self._zero_dts
         self.freq_type = freq_type
 
         if not isinstance(curve_dc_type, DayCountTypes):

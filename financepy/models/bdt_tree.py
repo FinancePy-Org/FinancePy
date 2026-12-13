@@ -158,7 +158,7 @@ def bermudan_swaption_tree_fast(
         df_flow = _uinterpolate(t_cpn, df_times, df_values, INTERP_TYPE)
         df_tree = _uinterpolate(ttree, df_times, df_values, INTERP_TYPE)
         fixed_leg_flows[n] += cpn_flows[i] * 1.0 * df_flow / df_tree
-        float_leg_values[n] = strike_price  # * df_flow / df_tree
+        float_leg_values[n] = strike_price * df_flow / df_tree
 
     # Mapped times stores the mapped times and flows and is used to calculate
     # accrued interest in a consistent manner as using actual flows will
@@ -188,6 +188,15 @@ def bermudan_swaption_tree_fast(
         # full accrued on flow date. Another scheme may work but so does this
         if fixed_leg_flows[m] > G_SMALL:
             accrued[m] = fixed_leg_flows[m] * face_amount
+
+    # The option exercises into a swap that starts on the expiry date, so
+    # nothing has accrued at the expiry step and every flow placed on it is
+    # paid after expiry. The floating leg is worth par on the expiry date,
+    # moved to the time of the expiry step in the same way as the coupons.
+    accrued[expiry_step] = 0.0
+    df_exp = _uinterpolate(t_exp, df_times, df_values, INTERP_TYPE)
+    df_exp_step = _uinterpolate(tree_times[expiry_step], df_times, df_values, INTERP_TYPE)
+    float_leg_values[expiry_step] = strike_price * df_exp / df_exp_step
 
     # The value of the swap at each time and node. Principal is exchanged.
     fixed_leg_values = np.zeros(shape=(num_time_steps, num_nodes))

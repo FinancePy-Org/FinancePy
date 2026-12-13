@@ -2,9 +2,8 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 ########################################################################################
 
-from ...products.bonds.bond import Bond
+from ...products.bonds.bond import Bond, YTMCalcType
 from ...utils.date import Date
-from ...utils.day_count import DayCount, DayCountTypes
 from ...utils.error import FinError
 from ...utils.helpers import label_to_string, check_argument_types
 
@@ -29,6 +28,9 @@ class BondFuture:
         Contract size in currency units (e.g. USD 100,000).
     cpn : float
         Contract standard coupon rate, used for conversion factor calculations.
+    monthly_rounding : bool
+        Whether the conversion factor rounds the time to maturity down to whole
+        months rather than whole quarters.
     """
 
     def __init__(
@@ -38,6 +40,7 @@ class BondFuture:
         last_delivery_dt: Date,
         contract_size: int,
         cpn: float,
+        monthly_rounding: bool = False,
     ) -> None:
         """
         Initialize BondFuture instance.
@@ -54,6 +57,10 @@ class BondFuture:
             Contract size in currency units.
         cpn : float
             Standard coupon rate of the contract (percent).
+        monthly_rounding : bool
+            CME rounds the time to maturity down to whole months for the 2, 3
+            and 5 year note contracts (ZT, Z3N and ZF) and to whole quarters
+            for the others. Set to True for the 2, 3 and 5 year contracts.
         """
 
         check_argument_types(self.__init__, locals())
@@ -63,6 +70,7 @@ class BondFuture:
         self.last_delivery_dt = last_delivery_dt
         self.contract_size = contract_size
         self.cpn = cpn
+        self.monthly_rounding = monthly_rounding
 
     ###########################################################################
 
@@ -75,7 +83,8 @@ class BondFuture:
 
         Steps:
         - Calculate years to maturity from 1st delivery date to bond maturity.
-        - Round this maturity to the nearest 3-month (quarter year) multiple.
+        - Round this maturity down to whole quarters, or to whole months if
+        monthly_rounding is set.
         - Construct a hypothetical bond starting on the first delivery date
         with the standard contract coupon and rounded maturity.
         - Calculate the clean price of this hypothetical bond yielding the
@@ -95,7 +104,10 @@ class BondFuture:
 
         dy = self.delivery_years(bond)
 
-        round_t_in_months = int(dy * 4) * 3  # DO NOT CHANGE
+        if self.monthly_rounding:
+            round_t_in_months = int(round(dy * 12))
+        else:
+            round_t_in_months = int(dy * 4) * 3  # DO NOT CHANGE
 
         new_mat = self.first_delivery_dt.add_months(round_t_in_months)
         ex_div_days = 0
@@ -116,7 +128,9 @@ class BondFuture:
         )
 
         # Calculate clean price of hypothetical bond given coupon yield
-        p = new_bond.clean_price_from_ytm(self.first_delivery_dt, self.cpn)
+        p = new_bond.clean_price_from_ytm(
+            self.first_delivery_dt, self.cpn, YTMCalcType.UK_DMO
+        )
         p = p / 100.0
 
         # Convention is to round the conversion factor to 4dp
@@ -181,10 +195,9 @@ class BondFuture:
 
     def delivery_years(self, bond: Bond) -> float:
         """
-        Calculate the fractional years from the first delivery date to the
-        bond maturity.
-
-        Uses ACT/ACT ISDA day count convention.
+        Calculate the years from the first delivery date to the bond
+        maturity, counted in whole years and whole months as in the CME
+        conversion factor rules.
 
         Parameters
         ----------
@@ -196,14 +209,16 @@ class BondFuture:
         float
             Fractional years (e.g., 5.25 years).
         """
-        dc = DayCount(DayCountTypes.ACT_ACT_ISDA)
+        first_dt = self.first_delivery_dt
+        maturity_dt = bond.maturity_dt
 
-        year_frac, _, _ = dc.year_frac(self.first_delivery_dt, bond.maturity_dt)
+        months = 12 * (maturity_dt.y - first_dt.y) + maturity_dt.m - first_dt.m
 
-        years = int(year_frac)
-        months = int(12 * (year_frac - years))
-        del_years = years + months / 12
-        return del_years
+        # A month is whole once its day of the month has been reached
+        if maturity_dt.d < first_dt.d:
+            months -= 1
+
+        return months / 12
 
     ###########################################################################
 

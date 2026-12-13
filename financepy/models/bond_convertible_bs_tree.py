@@ -216,7 +216,9 @@ def value_convertible(
             hold = p_up * fut_value_up + p_dn * fut_value_dn  # p_up already embeds Q
             hold_pv = df * hold + p_def * df * recovery_rate * face_amount + flow * face_amount
             conv = tree_convert_value[i_time, i_node]
-            value = min(max(hold_pv, conv, put), call)
+            # A call caps the value of holding on, but the holder can still
+            # convert or put instead, so it never caps those.
+            value = max(min(hold_pv, call), conv, put)
             tree_convert_bond_value[i_time, i_node] = value
 
         bullet_pv = df * bullet_pv * survival_prob
@@ -227,13 +229,15 @@ def value_convertible(
     delta = (tree_convert_bond_value[1, 1] - tree_convert_bond_value[1, 0]) / (
         tree_stock_value[1, 1] - tree_stock_value[1, 0]
     )
-    delta_up = (tree_convert_bond_value[2, 3] - tree_convert_bond_value[2, 2]) / (
-        tree_stock_value[2, 3] - tree_stock_value[2, 2]
-    )
-    delta_dn = (tree_convert_bond_value[2, 2] - tree_convert_bond_value[2, 1]) / (
+    # The second step has three nodes, [2, 0] is the down-down node, [2, 1]
+    # is back at today's stock price and [2, 2] is the up-up node
+    delta_up = (tree_convert_bond_value[2, 2] - tree_convert_bond_value[2, 1]) / (
         tree_stock_value[2, 2] - tree_stock_value[2, 1]
     )
+    delta_dn = (tree_convert_bond_value[2, 1] - tree_convert_bond_value[2, 0]) / (
+        tree_stock_value[2, 1] - tree_stock_value[2, 0]
+    )
     gamma = (delta_up - delta_dn) / (tree_stock_value[1, 1] - tree_stock_value[1, 0])
-    theta = (tree_convert_bond_value[2, 2] - tree_convert_bond_value[0, 0]) / (2.0 * dt)
+    theta = (tree_convert_bond_value[2, 1] - tree_convert_bond_value[0, 0]) / (2.0 * dt)
     results = np.array([price, bullet_pv, delta, gamma, theta])
     return results

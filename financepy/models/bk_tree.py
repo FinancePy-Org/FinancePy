@@ -15,8 +15,6 @@ from ..utils.global_vars import G_SMALL
 INTERP = InterpTypes.FLAT_FWD_RATES.value
 
 # TODO : Calculate accrued in bond option according to accrual convention
-# TODO : Convergence is unstable - investigate how to improve it
-# TODO : Write a fallback for gradient based alpha using bisection
 # TODO : Fix treatment of accrued interest on the option expiry date.
 
 # (c) Dominic O'Kane - December-2019
@@ -146,7 +144,7 @@ def search_root(
 ########################################################################################
 
 
-@njit(fastmath=True, cache=True)
+@njit(cache=True)
 def search_root_deriv(
     x0: float,
     nm: int,
@@ -157,28 +155,68 @@ def search_root_deriv(
     n: int,
     shift: float = 0.0,
 ) -> float:
+    """Fit the drift using the strictly decreasing discount equation.
 
-    max_iter = 50
-    max_error = 1e-8
+    Transform to the log of the central one-step rate-times-dt. Extrema
+    of the node offsets give a bracket, even when Newton alone overshoots.
+    """
+    mass = np.sum(qq)
+    max_df = mass * np.exp(shift * dt)
+    if not 0.0 < pp < max_df:
+        raise FinError("Discount factor outside the shifted BK range.")
 
-    for _ in range(0, max_iter):
+    target = pp / max_df
+    loss = (max_df - pp) / max_df
+    near_one = loss < 0.5
+    ell = -np.log1p(-loss) if near_one else -np.log(target)
+    center = np.log(ell)
+    log_dt = np.log(dt)
 
-        fval = f(x0, nm, qq, pp, dx, dt, n, shift)
+    spread = nm * dx
+    if spread == 0.0:
+        return center - log_dt
 
-        if abs(fval) <= max_error:
-            return x0
+    lower = center - spread
+    upper = center + spread
+    x = min(max(x0 + log_dt, lower), upper)
+    if x <= lower or x >= upper:
+        x = center
 
-        fderiv = fprime(x0, nm, qq, pp, dx, dt, n, shift)
+    for _ in range(120):
+        value = loss if near_one else -target
+        deriv = 0.0
+        for j in range(-nm, nm + 1):
+            weight = qq[j + n] / mass
+            u = x + j * dx
+            # Once exp(u) > 1000, both discount and its derivative
+            # are below the smallest representable positive double.
+            if u >= 7.0:
+                if near_one:
+                    value -= weight
+                continue
+            rate_times_dt = np.exp(u)
+            discount = np.exp(-rate_times_dt)
+            if near_one:
+                value += weight * np.expm1(-rate_times_dt)
+            else:
+                value += weight * discount
+            deriv -= weight * rate_times_dt * discount
 
-        if abs(fderiv) == 0.0:
-            print(x0, fval, fderiv)
-            raise FinError("Function derivative is zero.")
-
-        step = fval / fderiv
-        x0 = x0 - step
+        if abs(value) <= 8.0 * np.finfo(np.float64).eps * min(target, loss):
+            return x - log_dt
+        if value > 0.0:
+            lower = x
+        else:
+            upper = x
+        if upper - lower <= 1.0e-13:
+            return (lower + upper) / 2.0 - log_dt
+        newton = x - value / deriv if deriv < 0.0 else x
+        if lower < newton < upper:
+            x = newton
+        else:
+            x = (lower + upper) / 2.0
 
     raise FinError("Search root deriv FAILED to find alpha.")
-
 
 ########################################################################################
 
@@ -208,7 +246,7 @@ def bermudan_swaption_tree_fast(
     cash flows through time."""
 
     num_time_steps, num_nodes = _rt.shape
-    j_max = ceil(J_MAX_COEFFICIENT  / (_a * _dt))
+    j_max = (num_nodes - 1) // 2
     expiry_step = int(t_exp / _dt + 0.50)
     maturity_step = int(t_mat / _dt + 0.50)
 
@@ -233,7 +271,7 @@ def bermudan_swaption_tree_fast(
         df_flow = _uinterpolate(t_cpn, _df_times, _df_values, INTERP)
         df_tree = _uinterpolate(ttree, _df_times, _df_values, INTERP)
         fixed_leg_flows[n] += cpn_flows[i] * 1.0 * df_flow / df_tree
-        float_leg_values[n] = strike_price  # * df_flow / df_tree
+        float_leg_values[n] = strike_price * df_flow / df_tree
 
     ############################## REMOVE START ###############################
 
@@ -299,6 +337,15 @@ def bermudan_swaption_tree_fast(
         # full accrued on flow date. Another scheme may work but so does this
         if fixed_leg_flows[m] > G_SMALL:
             accrued[m] = fixed_leg_flows[m] * face_amount
+
+    # The option exercises into a swap that starts on the expiry date, so
+    # nothing has accrued at the expiry step and every flow placed on it is
+    # paid after expiry. The floating leg is worth par on the expiry date,
+    # moved to the time of the expiry step in the same way as the coupons.
+    accrued[expiry_step] = 0.0
+    df_exp = _uinterpolate(t_exp, _df_times, _df_values, INTERP)
+    df_exp_step = _uinterpolate(_tree_times[expiry_step], _df_times, _df_values, INTERP)
+    float_leg_values[expiry_step] = strike_price * df_exp / df_exp_step
 
     # The value of the swap at each time and node. pprincipal is exchanged.
     fixed_leg_values = np.zeros(shape=(num_time_steps, num_nodes))
@@ -447,7 +494,7 @@ def american_bond_option_tree_fast(
     debug = False
 
     num_time_steps, num_nodes = _rt.shape
-    j_max = ceil(J_MAX_COEFFICIENT  / (_a * _dt))
+    j_max = (num_nodes - 1) // 2
     expiry_step = int(t_exp / _dt + 0.50)
     maturity_step = int(t_mat / _dt + 0.50)
 
@@ -682,7 +729,7 @@ def callable_puttable_bond_tree_fast(
 
     num_time_steps, num_nodes = _rt.shape
     dt = _dt
-    j_max = ceil(J_MAX_COEFFICIENT  / (_a * _dt))
+    j_max = (num_nodes - 1) // 2
     t_mat = cpn_times[-1]
     maturity_step = int(t_mat / dt + 0.50)
 
@@ -845,7 +892,15 @@ def build_tree_fast(
     tree_maturity = tree_times[-1]
     dt = tree_maturity / (num_time_steps + 1)
     dx = sigma * np.sqrt(3.0 * dt)
-    j_max = ceil(J_MAX_COEFFICIENT  / (a * dt))
+    # A node cannot move more than one index per step before meeting
+    # the natural truncation. Do not allocate an unreachable boundary.
+    reachable = num_time_steps + 1
+    if a * dt * reachable < J_MAX_COEFFICIENT:
+        j_max = reachable
+        truncated = False
+    else:
+        j_max = ceil(J_MAX_COEFFICIENT / (a * dt))
+        truncated = True
 
     if j_max > 1000:
         raise FinError("j_max > 1000. Increase a or dt.")
@@ -869,11 +924,11 @@ def build_tree_fast(
         ajdt = a * j * dt
         jn = j + j_max
 
-        if j == j_max:
+        if truncated and j == j_max:
             pu[jn] = 7.0 / 6.0 + 0.50 * (ajdt * ajdt - 3.0 * ajdt)
             pm[jn] = -1.0 / 3.0 - ajdt * ajdt + 2.0 * ajdt
             pd[jn] = 1.0 / 6.0 + 0.50 * (ajdt * ajdt - ajdt)
-        elif j == -j_max:
+        elif truncated and j == -j_max:
             pu[jn] = 1.0 / 6.0 + 0.50 * (ajdt * ajdt + ajdt)
             pm[jn] = -1.0 / 3.0 - ajdt * ajdt - 2.0 * ajdt
             pd[jn] = 7.0 / 6.0 + 0.50 * (ajdt * ajdt + 3.0 * ajdt)
@@ -984,8 +1039,6 @@ class BKTree:
 
         if not isinstance(shift, (float, int)):
             raise FinError("Shift parameter should be float or int.")
-
-        a = max(a, 1e-10)
 
         self.a = a
         self.sigma = sigma

@@ -52,7 +52,7 @@ class PWFONFDiscountCurve(DiscountCurve):
 
         self._knot_dts = [max(d, value_dt) for d in knot_dts]
         self._onfwd_rates = np.atleast_1d(onfwd_rates)
-        self._df_dates = self._knot_dts
+        self._df_dts = self._knot_dts
 
         self.freq_type = FrequencyTypes.CONTINUOUS
 

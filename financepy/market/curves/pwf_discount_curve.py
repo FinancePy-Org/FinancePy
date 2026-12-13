@@ -48,7 +48,7 @@ class PWFDiscountCurve(DiscountCurve):
             raise FinError("Dates vector must have length > 0")
 
         self._zero_dts = zero_dts
-        self._df_dates = zero_dts
+        self._df_dts = zero_dts
 
         if freq_type == FrequencyTypes.CONTINUOUS:
             self._cc_zero_rates = np.array(zero_rates)

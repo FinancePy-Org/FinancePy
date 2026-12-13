@@ -146,8 +146,8 @@ def test_bdt_example_three():
     )
 
     assert round(price, 5) == 100.0003
-    assert round(v[0] * 100, 2) == 0.00
-    assert round(v[1] * 100, 2) == 8883.55
+    assert round(v[0] * 100, 2) == 113.43
+    assert round(v[1] * 100, 2) == 113.55
 
     exercise_type = ExerciseTypes.BERMUDAN
     years_to_maturity = 10.0
@@ -189,8 +189,8 @@ def test_bdt_example_three():
     )
 
     assert round(price, 5) == 100.04429
-    assert round(v[0] * 100, 2) == 263.27
-    assert round(v[1] * 100, 2) == 7437.75
+    assert round(v[0] * 100, 2) == 289.09
+    assert round(v[1] * 100, 2) == 283.76
 
 
 ########################################################################################
