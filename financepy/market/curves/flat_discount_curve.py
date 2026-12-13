@@ -118,7 +118,7 @@ class FlatDiscountCurve(DiscountCurve):
             level=3,
         )
 
-        for dt, t, df in zip(self._df_dates, self._times, self._dfs):
+        for dt, t, df in zip(self._df_dts, self._times, self._dfs):
             log_row(dt, t, df)
 
     ###########################################################################

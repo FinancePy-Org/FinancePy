@@ -136,16 +136,6 @@ class ZeroRatesDiscountCurve(DiscountCurve):
     ):
         """Display discount curve."""
 
-        plt.rcParams.update(
-            {
-                "lines.linewidth": 3,
-                "font.size": 14,
-                "axes.labelsize": 14,
-                "axes.titlesize": 16,
-                "legend.fontsize": 14,
-            }
-        )
-
         plt.figure()
         plt.title(title)
 
@@ -173,19 +163,17 @@ class ZeroRatesDiscountCurve(DiscountCurve):
             self._times,
             self._zero_rates * 100,
             "o",
-            markersize=10,
             label="Input Zero Rates",
         )
 
         plt.xlabel("Time to Maturity (years)")
-        plt.ylabel("Rate (%)")
+        plt.ylabel(r"Rate (\%)")
         plt.legend()
 
         if ymin is not None and ymax is not None:
             plt.ylim(ymin, ymax)
 
         plt.grid(True, alpha=0.3)
-        #        plt.tight_layout()
 
         if filename is not None:
             plt.savefig(filename, bbox_inches="tight", pad_inches=0.02)

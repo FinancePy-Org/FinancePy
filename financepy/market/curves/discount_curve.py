@@ -765,16 +765,6 @@ class DiscountCurve:
     ):
         """Display discount curve."""
 
-        plt.rcParams.update(
-            {
-                "lines.linewidth": 3,
-                "font.size": 14,
-                "axes.labelsize": 14,
-                "axes.titlesize": 16,
-                "legend.fontsize": 14,
-            }
-        )
-
         plt.figure()
         plt.title(title)
 
@@ -799,7 +789,7 @@ class DiscountCurve:
         plt.plot(times, fwds * 100, label="Inst Fwd Rates")
 
         plt.xlabel("Time to Maturity (years)")
-        plt.ylabel("Rate (%)")
+        plt.ylabel(r"Rate (\%)")
         plt.legend()
 
         if ymin is not None and ymax is not None:

@@ -625,8 +625,7 @@ class OISCurve(DiscountCurve):
                 )
 
         for future in self.used_futures:
-            target = future.fwd_rate(self.anchor_dt, future.futures_price,
-                                     future.volatility)
+            target = future.fwd_rate()
             residual = future.fair_rate(self) - target
             if not np.isfinite(residual) or abs(residual) > future_tol:
                 raise FinError(
@@ -670,8 +669,7 @@ class OISCurve(DiscountCurve):
             log_row("DEPOSITS", depo.start_dt, depo.maturity_dt, depo.deposit_rate*100)
 
         for future in self.used_futures:
-            rate = future.fwd_rate(self.anchor_dt, future.futures_price,
-                                   future.volatility)
+            rate = future.fwd_rate()
             log_row("FUTURES", future.start_dt, future.maturity_dt, rate*100)
 
         for swap in self.used_swaps:

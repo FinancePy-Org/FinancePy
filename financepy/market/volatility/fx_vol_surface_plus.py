@@ -2717,7 +2717,7 @@ class FXVolSurfacePlus:
             gaps = self.gaps[tenor_index]
 
             low_k = self.k_10d_p[tenor_index] * 0.90
-            high_k = self.k_10d_c_ms[tenor_index] * 1.10
+            high_k = self.k_10d_c[tenor_index] * 1.10
 
             ks = []
             vols = []
@@ -2728,11 +2728,14 @@ class FXVolSurfacePlus:
             t = self.t_exp[tenor_index]
             f = self.fwd[tenor_index]
 
-            for _ in range(0, num_intervals):
-                sigma = vol_function(vol_type_val, params, strikes, gaps, f, k, t) * 100.0
-                ks.append(k)
-                vols.append(sigma)
-                k = k + dk
+            ks = np.linspace(low_k, high_k, 200)
+
+            vols = [
+                100.0 * vol_function(
+                    vol_type_val, params, strikes, gaps, f, k, t
+                )
+                for k in ks
+            ]
 
             label_str = self.tenors[tenor_index]
             # label_str += " ATM: " + str(atm_vol)[0:6]
@@ -2747,41 +2750,87 @@ class FXVolSurfacePlus:
 
             title = "JNT FIT:" + self.currency_pair + " " + str(self.vol_func_type)
 
-            key_strikes = []
-            key_strikes.append(self.k_atm[tenor_index])
+            # key_strikes = []
+            # key_strikes.append(self.k_atm[tenor_index])
 
-            key_vols = []
-            for kk in key_strikes:
-                sigma = vol_function(vol_type_val, params, strikes, gaps, f, kk, t) * 100.0
-                key_vols.append(sigma)
+            # key_vols = []
+            # for kk in key_strikes:
+            #     sigma = vol_function(vol_type_val, params, strikes, gaps, f, kk, t) * 100.0
+            #     key_vols.append(sigma)
+
+            # plt.plot(key_strikes, key_vols, "ko", markersize=4)
+
+            # key_strikes = []
+            # key_strikes.append(self.k_25d_p[tenor_index])
+            # key_strikes.append(self.k_25d_p_ms[tenor_index])
+            # key_strikes.append(self.k_25d_c[tenor_index])
+            # key_strikes.append(self.k_25d_c_ms[tenor_index])
+
+            # key_vols = []
+            # for kk in key_strikes:
+            #     sigma = vol_function(vol_type_val, params, strikes, gaps, f, kk, t) * 100.0
+            #     key_vols.append(sigma)
+
+            # plt.plot(key_strikes, key_vols, "bo", markersize=4)
+
+            # key_strikes = []
+            # key_strikes.append(self.k_10d_p[tenor_index])
+            # key_strikes.append(self.k_10d_p_ms[tenor_index])
+            # key_strikes.append(self.k_10d_c[tenor_index])
+            # key_strikes.append(self.k_10d_c_ms[tenor_index])
+
+            # key_vols = []
+            # for kk in key_strikes:
+            #     sigma = vol_function(vol_type_val, params, strikes, gaps, f, kk, t) * 100.0
+            #     key_vols.append(sigma)
+
+            # plt.plot(key_strikes, key_vols, "ro", markersize=5)
+
+        # ATM point
+            key_strikes = [self.k_atm[tenor_index]]
+
+            key_vols = [
+                100.0 * vol_function(
+                    vol_type_val, params, strikes, gaps, f, kk, t
+                )
+                for kk in key_strikes
+            ]
 
             plt.plot(key_strikes, key_vols, "ko", markersize=4)
 
-            key_strikes = []
-            key_strikes.append(self.k_25d_p[tenor_index])
-            key_strikes.append(self.k_25d_p_ms[tenor_index])
-            key_strikes.append(self.k_25d_c[tenor_index])
-            key_strikes.append(self.k_25d_c_ms[tenor_index])
+            # 25-delta smile points
+            if self.use_ms_25d_vol:
 
-            key_vols = []
-            for kk in key_strikes:
-                sigma = vol_function(vol_type_val, params, strikes, gaps, f, kk, t) * 100.0
-                key_vols.append(sigma)
+                key_strikes = [
+                    self.k_25d_p[tenor_index],
+                    self.k_25d_c[tenor_index],
+                ]
 
-            plt.plot(key_strikes, key_vols, "bo", markersize=4)
+                key_vols = [
+                    100.0 * vol_function(
+                        vol_type_val, params, strikes, gaps, f, kk, t
+                    )
+                    for kk in key_strikes
+                ]
 
-            key_strikes = []
-            key_strikes.append(self.k_10d_p[tenor_index])
-            key_strikes.append(self.k_10d_p_ms[tenor_index])
-            key_strikes.append(self.k_10d_c[tenor_index])
-            key_strikes.append(self.k_10d_c_ms[tenor_index])
+                plt.plot(key_strikes, key_vols, "bo", markersize=4)
 
-            key_vols = []
-            for kk in key_strikes:
-                sigma = vol_function(vol_type_val, params, strikes, gaps, f, kk, t) * 100.0
-                key_vols.append(sigma)
+            # 10-delta smile points
+            if self.use_ms_10d_vol:
 
-            plt.plot(key_strikes, key_vols, "ro", markersize=5)
+                key_strikes = [
+                    self.k_10d_p[tenor_index],
+                    self.k_10d_c[tenor_index],
+                ]
+
+                key_vols = [
+                    100.0 * vol_function(
+                        vol_type_val, params, strikes, gaps, f, kk, t
+                    )
+                    for kk in key_strikes
+                ]
+
+                plt.plot(key_strikes, key_vols, "ro", markersize=4)
 
 
 # plt.title(title)

@@ -269,16 +269,6 @@ class BondParametricYieldCurve:
     ):
         """Display yield curve."""
 
-        plt.rcParams.update(
-            {
-                "lines.linewidth": 3,
-                "font.size": 14,
-                "axes.labelsize": 14,
-                "axes.titlesize": 16,
-                "legend.fontsize": 14,
-            }
-        )
-
         plt.figure()
 
         plot_title = title + " - " + self.curve_fit.name
