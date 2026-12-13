@@ -6,6 +6,9 @@ from financepy.utils.date import Date
 from financepy.market.curves.cds_curve import CDSCurve
 from financepy.products.credit.cds import CDS
 from financepy.products.credit.cds_index_portfolio import CDSIndexPortfolio
+from financepy.utils.day_count import DayCountTypes
+from financepy.utils.frequency import FrequencyTypes
+from financepy.utils.global_vars import CLEAN
 
 from .helpers import build_ibor_curve
 
@@ -199,3 +202,36 @@ def test_cds_index_portfolio_intrinsic_spread_uses_curve_recovery():
     )
 
     assert round(intrinsic_spd * 10000.0, 4) == 100.0
+
+
+def test_cds_index_portfolio_uses_its_conventions():
+
+    # A portfolio of semi-annual ACT/365F contracts, on curves calibrated to
+    # semi-annual ACT/365F quotes, must reproduce those quotes.
+    trade_dt = Date(1, 8, 2007)
+    step_in_dt = trade_dt.add_days(1)
+    value_dt = step_in_dt
+
+    libor_curve = build_ibor_curve(trade_dt)
+    maturity_5yr = trade_dt.next_cds_date(60)
+
+    freq_type = FrequencyTypes.SEMI_ANNUAL
+    dc_type = DayCountTypes.ACT_365F
+    quote = 100.0 / 10000.0
+
+    cds_5yr = CDS(
+        step_in_dt, maturity_5yr, quote,
+        freq_type=freq_type, accrual_dc_type=dc_type,
+    )
+    issuer_curve = CDSCurve(value_dt, [cds_5yr], libor_curve, 0.40)
+    issuer_curves = [issuer_curve, issuer_curve]
+
+    cds_index = CDSIndexPortfolio(freq_type=freq_type, accrual_dc_type=dc_type)
+    args = (value_dt, step_in_dt, maturity_5yr, issuer_curves)
+
+    rpv01 = cds_5yr.rpv01(value_dt, issuer_curve)[CLEAN]
+    assert abs(cds_index.intrinsic_rpv01(*args) - rpv01) < 1e-12
+    assert round(cds_index.intrinsic_spread(*args) * 10000.0, 4) == 100.0
+    assert round(cds_index.average_spread(*args) * 10000.0, 4) == 100.0
+    assert round(cds_index.min_spread(*args) * 10000.0, 4) == 100.0
+    assert round(cds_index.max_spread(*args) * 10000.0, 4) == 100.0
