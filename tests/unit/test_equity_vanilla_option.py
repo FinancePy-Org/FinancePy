@@ -3,6 +3,7 @@
 import math
 
 import numpy as np
+import pytest
 
 from financepy.utils.global_types import OptionTypes
 from financepy.products.equity.equity_vanilla_option import EquityVanillaOption
@@ -152,3 +153,31 @@ def test_monte_carlo_variants_agree_with_analytic():
             model, num_paths=num_paths, seed=4242, use_sobol=False)
         assert math.isfinite(mc_result.value), name
         assert abs(mc_result.value - analytic) < 0.20, (name, mc_result.value, analytic)
+
+
+########################################################################################
+
+
+def test_greeks_and_monte_carlo_scale_with_num_options():
+    """value() scales with num_options, so the position greeks and the Monte
+    Carlo value must scale with it too (delta times a bump must give the change
+    in value)."""
+    num_options = 100.0
+    unit = EquityVanillaOption(expiry_date, 100.0, OptionTypes.EUROPEAN_CALL)
+    position = EquityVanillaOption(expiry_date, 100.0, OptionTypes.EUROPEAN_CALL, num_options)
+    args = (value_date, stock_price, discount_curve, dividend_curve, model)
+
+    for greek in ("delta", "gamma", "vega", "theta", "rho", "vanna"):
+        expected = num_options * getattr(unit, greek)(*args)
+        assert getattr(position, greek)(*args) == pytest.approx(expected), greek
+
+    bump = 0.01
+    bumped = (value_date, stock_price + bump, discount_curve, dividend_curve, model)
+    down = (value_date, stock_price - bump, discount_curve, dividend_curve, model)
+    fd_delta = (position.value(*bumped) - position.value(*down)) / (2.0 * bump)
+    assert position.delta(*args) == pytest.approx(fd_delta, rel=1e-4)
+
+    mc_unit = unit.value_mc(*args, num_paths=10_000, seed=4242)
+    mc_position = position.value_mc(*args, num_paths=10_000, seed=4242)
+    assert mc_position.value == pytest.approx(num_options * mc_unit.value)
+    assert mc_position.std_err == pytest.approx(num_options * mc_unit.std_err)
