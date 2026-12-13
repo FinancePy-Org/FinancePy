@@ -8,6 +8,9 @@ from numba import njit
 from ..utils.global_types import OptionTypes
 from ..utils.error import FinError
 
+# Fewest steps in a CRR tree used by crr_tree_val_fast
+MIN_NUM_STEPS = 10
+
 
 ########################################################################################
 
@@ -163,7 +166,7 @@ def crr_tree_val_fast(
     strike_price,
 ):
 
-    num_steps = max(total_num_steps, 10)
+    num_steps = max(total_num_steps, MIN_NUM_STEPS)
 
     is_call = (
         opt_type == OptionTypes.EUROPEAN_CALL.value
@@ -280,7 +283,8 @@ def crr_tree_val_avg(
     """Calculate CRR tree values, optionally averaging adjacent
     even and odd trees."""
 
-    num_steps = int(num_steps_per_year * time_to_expiry)
+    # Apply the minimum here so that the second tree has one more step
+    num_steps = max(int(num_steps_per_year * time_to_expiry), MIN_NUM_STEPS)
 
     value1 = crr_tree_val_fast(
         stock_price,
@@ -334,7 +338,8 @@ def crr_richardson(
     strike_price,
 ):
 
-    num_steps = int(num_steps_per_year * time_to_expiry)
+    # Apply the minimum here so that the four trees have N, N+1, 2N, 2N+1 steps
+    num_steps = max(int(num_steps_per_year * time_to_expiry), MIN_NUM_STEPS)
 
     # N and N+1
     v_n = crr_tree_val_fast(

@@ -1,6 +1,7 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
 import numpy as np
+import pytest
 
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
 from financepy.models.black_scholes import BlackScholes
@@ -234,3 +235,29 @@ def test_put():
     diff = value_american - value_european
     assert round(value_american, 4) == 0.0
     assert round(value_european, 4) == 0.0
+
+
+########################################################################################
+
+
+def test_short_expiry_call_without_foreign_rate():
+    """With a zero foreign rate an American FX call is worth the European call.
+    One month is below the 10 step minimum of the tree at 100 steps a year, and
+    the trees must still have N and N+1 steps for the even-odd average to work."""
+
+    short_expiry_dt = value_dt.add_days(30)
+    zero_foreign_curve = FlatDiscountCurve(value_dt, 0.0)
+    values = {}
+
+    for opt_type in (OptionTypes.EUROPEAN_CALL, OptionTypes.AMERICAN_CALL):
+        option = FXVanillaOption(
+            short_expiry_dt, strike_fx_rate, currency_pair, opt_type, 1000000, "USD"
+        )
+        values[opt_type] = option.value(
+            value_dt, strike_fx_rate, domestic_curve, zero_foreign_curve, model
+        )["v"]
+
+    european = values[OptionTypes.EUROPEAN_CALL]
+    american = values[OptionTypes.AMERICAN_CALL]
+
+    assert american == pytest.approx(european, rel=2.5e-3)
