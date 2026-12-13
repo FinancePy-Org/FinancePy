@@ -1,3 +1,27 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_cds_tranche 
+Row#  13  WARNING: Calculation time has changed by 50.65  percent. 
+Row#  22  WARNING: Calculation time has changed by 75.97  percent. 
+Row#  24  WARNING: Calculation time has changed by 61.70  percent. 
+Row#  25  WARNING: Calculation time has changed by 70.10  percent. 
+Row#  26  WARNING: Calculation time has changed by 68.93  percent. 
+Row#  27  WARNING: Calculation time has changed by 93.33  percent. 
+Row#  28  WARNING: Calculation time has changed by 87.81  percent. 
+Row#  29  WARNING: Calculation time has changed by 95.46  percent. 
+Row#  30  WARNING: Calculation time has changed by 83.63  percent. 
+Row#  31  WARNING: Calculation time has changed by 92.34  percent. 
+Row#  32  WARNING: Calculation time has changed by 101.44  percent. 
+Row#  33  WARNING: Calculation time has changed by 75.30  percent. 
+Row#  34  WARNING: Calculation time has changed by 76.80  percent. 
+Row#  37  WARNING: Calculation time has changed by 92.83  percent. 
+Row#  38  WARNING: Calculation time has changed by 75.10  percent. 
+Row#  57  WARNING: Calculation time has changed by 55.66  percent. 
+Row#  58  WARNING: Calculation time has changed by 50.67  percent. 
+Row#  60  WARNING: Calculation time has changed by 79.12  percent. 
+Row#  62  WARNING: Calculation time has changed by 80.10  percent. 
+Row#  64  WARNING: Calculation time has changed by 55.77  percent. 
+Row#  65  WARNING: Calculation time has changed by 54.69  percent. 
+Row#  66  WARNING: Calculation time has changed by 79.70  percent. 
+Row#  68  WARNING: Calculation time has changed by 82.39  percent. 
+Row#  69  WARNING: Calculation time has changed by 51.23  percent. 
 Analysis of  regression_test_cds_tranche  completed with  0  errors and  56  warnings. 
 NUM LINES: 76 ====> ERRORS: 0  WARNINGS: 56 

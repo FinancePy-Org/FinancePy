@@ -1,18 +1,18 @@
-File Created on:20261203_200225
+File Created on:20261213_185204
 BANNER,######################## GBM NORMAL ###############################
 HEADER,PROCESS,TIME,
-RESULTS,GBM NORMAL,0.05910921,
+RESULTS,GBM NORMAL,0.08340144,
 BANNER,######################## GBM ANTITHETIC ###########################
-RESULTS,GBM ANTITHETIC,0.06681180,
+RESULTS,GBM ANTITHETIC,0.09066272,
 BANNER,###################### HESTON euler ###############################
-RESULTS,HESTON EULER,0.10396147,
+RESULTS,HESTON EULER,0.13179111,
 BANNER,###################### HESTON EULERLOG ############################
-RESULTS,HESTON EULERLOG,0.11749363,
+RESULTS,HESTON EULERLOG,0.15254140,
 BANNER,###################### HESTON QUADEXP #############################
-RESULTS,HESTON QUADEXP,0.17455792,
+RESULTS,HESTON QUADEXP,0.22600770,
 BANNER,######################## VASICEK NORMAL ###########################
-RESULTS,VASICEK_NORMAL,0.05911350,
+RESULTS,VASICEK_NORMAL,0.07899094,
 BANNER,####################### VASICEK ANTITHETIC ########################
-RESULTS,VASICEK_NORMAL ANTI,0.06005669,
+RESULTS,VASICEK_NORMAL ANTI,0.08738375,
 BANNER,############################# CIR #################################
-RESULTS,CIR,0.06889749,
+RESULTS,CIR,0.09341216,

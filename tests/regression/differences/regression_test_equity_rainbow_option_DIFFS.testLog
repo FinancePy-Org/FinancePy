@@ -1,5 +1,12 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_equity_rainbow_option 
-Row#  83  WARNING: Calculation time has changed by -51.97  percent. 
-Row#  112  WARNING: Calculation time has changed by -50.33  percent. 
+Row#  5  WARNING: Calculation time has changed by 304.90  percent. 
+Row#  6  WARNING: Calculation time has changed by 50.34  percent. 
+Row#  46  WARNING: Calculation time has changed by 55.02  percent. 
+Row#  50  WARNING: Calculation time has changed by 59.39  percent. 
+Row#  55  WARNING: Calculation time has changed by 87.85  percent. 
+Row#  84  WARNING: Calculation time has changed by 52.35  percent. 
+Row#  99  WARNING: Calculation time has changed by 66.71  percent. 
+Row#  100  WARNING: Calculation time has changed by 71.88  percent. 
+Row#  111  WARNING: Calculation time has changed by 90.45  percent. 
 Analysis of  regression_test_equity_rainbow_option  completed with  0  errors and  96  warnings. 
 NUM LINES: 129 ====> ERRORS: 0  WARNINGS: 96 

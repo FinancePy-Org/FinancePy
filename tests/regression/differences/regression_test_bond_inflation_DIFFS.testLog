@@ -1,3 +1,13 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_bond_inflation 
-Analysis of  regression_test_bond_inflation  completed with  0  errors and  0  warnings. 
-NUM LINES: 24 ====> ERRORS: 0  WARNINGS: 0 
+Row#  15  ERROR -  1  DIFFERENCE(S) IN ROW  15 
+Row#  15  HEADER:  ==> ['HEADER', 'FIELD', 'VALUE'] 
+Row#  15  GOLDEN : ==> RESULTS,Dollar Duration = ,305.92972166 
+Row#  15  COMPARE: ==> RESULTS,Dollar Duration = ,305.92889901 
+ 
+Row#  18  ERROR -  1  DIFFERENCE(S) IN ROW  18 
+Row#  18  HEADER:  ==> ['HEADER', 'FIELD', 'VALUE'] 
+Row#  18  GOLDEN : ==> RESULTS,Convexity = ,10.19546719 
+Row#  18  COMPARE: ==> RESULTS,Convexity = ,10.18751893 
+ 
+Analysis of  regression_test_bond_inflation  completed with  2  errors and  0  warnings. 
+NUM LINES: 24 ====> ERRORS: 2  WARNINGS: 0 

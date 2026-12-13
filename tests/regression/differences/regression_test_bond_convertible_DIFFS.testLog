@@ -1,8 +1,12 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_bond_convertible 
 ERROR: Mismatch in headers. Rerun! 
+Row#  5  WARNING: Calculation time has changed by 91.37  percent. 
 ERROR: Mismatch in headers. Rerun! 
+Row#  6  WARNING: Calculation time has changed by 333.48  percent. 
 ERROR: Mismatch in headers. Rerun! 
+Row#  10  WARNING: Calculation time has changed by 269.98  percent. 
 ERROR: Mismatch in headers. Rerun! 
+Row#  11  WARNING: Calculation time has changed by 476.89  percent. 
 ERROR: Mismatch in headers. Rerun! 
 ERROR: Mismatch in headers. Rerun! 
 Analysis of  regression_test_bond_convertible  completed with  0  errors and  0  warnings. 

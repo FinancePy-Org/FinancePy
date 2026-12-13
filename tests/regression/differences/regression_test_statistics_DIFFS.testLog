@@ -1,3 +1,4 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_statistics 
+Row#  38  WARNING: Calculation time has changed by 60.00  percent. 
 Analysis of  regression_test_statistics  completed with  0  errors and  3  warnings. 
 NUM LINES: 53 ====> ERRORS: 0  WARNINGS: 3 

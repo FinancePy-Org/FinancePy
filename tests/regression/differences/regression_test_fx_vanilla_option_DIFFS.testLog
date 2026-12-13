@@ -1,3 +1,8 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_fx_vanilla_option 
-Analysis of  regression_test_fx_vanilla_option  completed with  0  errors and  0  warnings. 
-NUM LINES: 1070 ====> ERRORS: 0  WARNINGS: 0 
+Row#  6  ERROR -  1  DIFFERENCE(S) IN ROW  6 
+Row#  6  HEADER:  ==> ['HEADER', 'value', 'delta'] 
+Row#  6  GOLDEN : ==> RESULTS,0.06001386,0.36708164 
+Row#  6  COMPARE: ==> RESULTS,0.06001386,0.36649457 
+ 
+Analysis of  regression_test_fx_vanilla_option  completed with  1  errors and  0  warnings. 
+NUM LINES: 1070 ====> ERRORS: 1  WARNINGS: 0 
