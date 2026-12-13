@@ -171,3 +171,36 @@ def test_negative_interest_rate_is_allowed():
     )
 
     assert value > 0.0
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize(
+    "algo_type",
+    [BlackScholesAlgorithmTypes.CRR_TREE, BlackScholesAlgorithmTypes.CRR_RICHARDSON],
+)
+def test_short_expiry_american_call_without_dividends(algo_type):
+    """Without dividends an American call is worth the European call. A two week
+    expiry is below the 10 step minimum of the tree at 200 steps a year, and the
+    trees must still have N and N+1 steps for the even-odd average to work."""
+
+    short_expiry_dt = value_dt.add_days(14)
+    no_dividend_curve = FlatDiscountCurve(value_dt, 0.0)
+
+    european = EquityAmericanOption(
+        short_expiry_dt, strike_price, OptionTypes.EUROPEAN_CALL
+    ).value(value_dt, stock_price, discount_curve, no_dividend_curve, model)
+
+    american = EquityAmericanOption(
+        short_expiry_dt, strike_price, OptionTypes.AMERICAN_CALL
+    ).value(
+        value_dt,
+        stock_price,
+        discount_curve,
+        no_dividend_curve,
+        model,
+        algo_type=algo_type,
+    )
+
+    assert american == pytest.approx(european, rel=2.5e-3)
