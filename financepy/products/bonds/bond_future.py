@@ -28,6 +28,9 @@ class BondFuture:
         Contract size in currency units (e.g. USD 100,000).
     cpn : float
         Contract standard coupon rate, used for conversion factor calculations.
+    monthly_rounding : bool
+        Whether the conversion factor rounds the time to maturity down to whole
+        months rather than whole quarters.
     """
 
     def __init__(
@@ -37,6 +40,7 @@ class BondFuture:
         last_delivery_dt: Date,
         contract_size: int,
         cpn: float,
+        monthly_rounding: bool = False,
     ) -> None:
         """
         Initialize BondFuture instance.
@@ -53,6 +57,10 @@ class BondFuture:
             Contract size in currency units.
         cpn : float
             Standard coupon rate of the contract (percent).
+        monthly_rounding : bool
+            CME rounds the time to maturity down to whole months for the 2, 3
+            and 5 year note contracts (ZT, Z3N and ZF) and to whole quarters
+            for the others. Set to True for the 2, 3 and 5 year contracts.
         """
 
         check_argument_types(self.__init__, locals())
@@ -62,6 +70,7 @@ class BondFuture:
         self.last_delivery_dt = last_delivery_dt
         self.contract_size = contract_size
         self.cpn = cpn
+        self.monthly_rounding = monthly_rounding
 
     ###########################################################################
 
@@ -74,7 +83,8 @@ class BondFuture:
 
         Steps:
         - Calculate years to maturity from 1st delivery date to bond maturity.
-        - Round this maturity to the nearest 3-month (quarter year) multiple.
+        - Round this maturity down to whole quarters, or to whole months if
+        monthly_rounding is set.
         - Construct a hypothetical bond starting on the first delivery date
         with the standard contract coupon and rounded maturity.
         - Calculate the clean price of this hypothetical bond yielding the
@@ -94,7 +104,10 @@ class BondFuture:
 
         dy = self.delivery_years(bond)
 
-        round_t_in_months = int(dy * 4) * 3  # DO NOT CHANGE
+        if self.monthly_rounding:
+            round_t_in_months = int(round(dy * 12))
+        else:
+            round_t_in_months = int(dy * 4) * 3  # DO NOT CHANGE
 
         new_mat = self.first_delivery_dt.add_months(round_t_in_months)
         ex_div_days = 0
