@@ -110,7 +110,8 @@ class FinFXVarianceSwap:
         dvol = volatilities[-1] - volatilities[0]
         dk = strikes[-1] - strikes[0]
         b = f * dvol / dk
-        var = (atm_vol**2) * np.sqrt(1.0 + 3.0 * t_mat * (b**2))
+        # Demeterfi et al. (1999), eq. (31): K_var = sigma(F)^2 (1 + 3 T b^2)
+        var = (atm_vol**2) * (1.0 + 3.0 * t_mat * (b**2))
         return var
 
     ###########################################################################

@@ -67,3 +67,25 @@ def test_realised_variance_of_constant_log_returns():
     daily = 0.01
     closes = spot_fx_rate * np.exp(daily * np.arange(11))
     assert np.isclose(swap.realised_variance(closes), 252.0 * daily**2)
+
+
+def test_fair_strike_approx_matches_demeterfi_table_2():
+    """Under a skew linear in strike, sigma(K) = sigma_0 - b (K - F) / F, the fair
+    variance is approximately sigma_0^2 (1 + 3 T b^2): Demeterfi, Derman, Kamal
+    and Zou (1999), eq. 31 and Table 2 (sigma_0 = 30%, volatility points)."""
+    start_dt = Date(1, 4, 2024)
+    atm_vol = 0.30
+    fwd = 1.10
+    table_2 = {
+        "3M": [(0.1, 30.11), (0.2, 30.44), (0.3, 30.99)],
+        "1Y": [(0.1, 30.45), (0.2, 31.75), (0.3, 33.81)],
+    }
+    for tenor, rows in table_2.items():
+        swap = FinFXVarianceSwap(start_dt, tenor, atm_vol**2)
+        t_mat = (swap.maturity_dt - start_dt) / 365.0
+        for b, vol_points in rows:
+            strikes = np.array([0.5 * fwd, 1.5 * fwd])
+            vols = atm_vol - b * (strikes - fwd) / fwd
+            fair_var = swap.fair_strike_approx(start_dt, fwd, strikes, vols)
+            assert np.isclose(fair_var, atm_vol**2 * (1.0 + 3.0 * t_mat * b**2))
+            assert abs(100.0 * np.sqrt(fair_var) - vol_points) < 0.01, (tenor, b)
