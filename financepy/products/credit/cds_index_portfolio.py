@@ -83,7 +83,7 @@ class CDSIndexPortfolio:
         cds_contract = CDS(step_in_dt, maturity_dt, 0.0, 1.0)
 
         for m in range(0, num_credits):
-            prot_pv = cds_contract.prot_leg_pv(value_dt, issuer_curves[m])
+            prot_pv = cds_contract.prot_leg_pv(value_dt, issuer_curves[m], issuer_curves[m].recovery_rate)
 
             intrinsic_prot_pv += prot_pv
 
