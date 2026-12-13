@@ -161,7 +161,7 @@ class EquityVanillaOption:
         else:
             raise FinError("Unknown Model Type")
 
-        return d
+        return d * self.num_options
 
     ###########################################################################
 
@@ -197,7 +197,7 @@ class EquityVanillaOption:
         else:
             raise FinError("Unknown Model Type")
 
-        return g
+        return g * self.num_options
 
     ###########################################################################
 
@@ -233,7 +233,7 @@ class EquityVanillaOption:
         else:
             raise FinError("Unknown Model Type")
 
-        return veg
+        return veg * self.num_options
 
     ###########################################################################
 
@@ -267,7 +267,7 @@ class EquityVanillaOption:
         else:
             raise FinError("Unknown Model Type")
 
-        return thet
+        return thet * self.num_options
 
     ###########################################################################
 
@@ -301,7 +301,7 @@ class EquityVanillaOption:
         else:
             raise FinError("Unknown Model Type")
 
-        return rh
+        return rh * self.num_options
 
     ###########################################################################
 
@@ -335,7 +335,7 @@ class EquityVanillaOption:
         else:
             raise FinError("Unknown Model Type")
 
-        return van
+        return van * self.num_options
 
     ###########################################################################
 
@@ -412,7 +412,7 @@ class EquityVanillaOption:
             use_sobol,
         )
 
-        return MCResult(v, e)
+        return MCResult(v * self.num_options, e * self.num_options)
 
     ###########################################################################
 
@@ -454,7 +454,7 @@ class EquityVanillaOption:
             use_sobol,
         )
 
-        return MCResult(v, e)
+        return MCResult(v * self.num_options, e * self.num_options)
 
     ###########################################################################
 
@@ -496,7 +496,7 @@ class EquityVanillaOption:
             use_sobol,
         )
 
-        return MCResult(v, e)
+        return MCResult(v * self.num_options, e * self.num_options)
 
     ###########################################################################
 
@@ -538,7 +538,7 @@ class EquityVanillaOption:
             use_sobol,
         )
 
-        return MCResult(v, e)
+        return MCResult(v * self.num_options, e * self.num_options)
 
     ###########################################################################
 
@@ -580,7 +580,7 @@ class EquityVanillaOption:
             use_sobol,
         )
 
-        return MCResult(v, e)
+        return MCResult(v * self.num_options, e * self.num_options)
 
     ###########################################################################
 
@@ -624,7 +624,7 @@ class EquityVanillaOption:
             use_sobol,
         )
 
-        return MCResult(v, e)
+        return MCResult(v * self.num_options, e * self.num_options)
 
     ###########################################################################
 
