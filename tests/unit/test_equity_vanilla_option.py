@@ -181,3 +181,15 @@ def test_greeks_and_monte_carlo_scale_with_num_options():
     mc_position = position.value_mc(*args, num_paths=10_000, seed=4242)
     assert mc_position.value == pytest.approx(num_options * mc_unit.value)
     assert mc_position.std_err == pytest.approx(num_options * mc_unit.std_err)
+
+
+########################################################################################
+
+
+def test_implied_volatility_round_trip_with_num_options():
+    """value() scales with num_options, so implied_volatility() must take the
+    position price and return the model volatility."""
+    position = EquityVanillaOption(expiry_date, 100.0, OptionTypes.EUROPEAN_CALL, 10.0)
+    price = position.value(value_date, stock_price, discount_curve, dividend_curve, model)
+    sigma = position.implied_volatility(value_date, stock_price, discount_curve, dividend_curve, price)
+    assert sigma == pytest.approx(volatility)
