@@ -154,7 +154,7 @@ class FXFixedLookbackOption:
         s0 = spot_fx_rate
         mu = r_d - r_f
 
-        num_time_steps = int(t_exp * num_steps_per_year)
+        num_time_steps = max(1, int(t_exp * num_steps_per_year))
 
         opt_type = self.opt_type
         k = self.option_strike
