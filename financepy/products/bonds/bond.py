@@ -326,11 +326,18 @@ class Bond:
 
             self_dc = DayCount(self.accrual_dc_type)
             prev_dt = self.cpn_dts[0]
+            ref_dt = self._first_ref_dt()
 
             for next_dt in self.cpn_dts[1:]:
 
-                yf, _, _ = self_dc.year_frac(prev_dt, next_dt)
+                if self.accrual_dc_type == DayCountTypes.ACT_ACT_ICMA:
+                    # ICMA Rule 251: a short first period is a fraction of
+                    # the regular period that ends on the first coupon date
+                    yf = (next_dt - prev_dt) / (self.freq * (next_dt - ref_dt))
+                else:
+                    yf, _, _ = self_dc.year_frac(prev_dt, next_dt)
                 prev_dt = next_dt
+                ref_dt = next_dt
                 flow = yf * self.cpn
                 self.flow_amounts.append(flow)
 
@@ -338,6 +345,22 @@ class Bond:
             raise FinError("Error: Unknown Coupon Type")
 
         return
+
+    ###########################################################################
+
+    def _first_ref_dt(self):
+        """Start of the regular coupon period that ends on the first coupon
+        date. It precedes the issue date when the first period is short."""
+
+        ref_dt = self.cpn_dts[0]
+
+        if self.date_gen_rule_type == DateGenRuleTypes.BACKWARD:
+            num_months = int(12 / self.freq) * (len(self.cpn_dts) - 1)
+            ref_dt = self.maturity_dt.add_months(-num_months)
+            if self.end_of_month:
+                ref_dt = ref_dt.eom()
+
+        return min(ref_dt, self.cpn_dts[0])
 
     ###########################################################################
 
@@ -408,7 +431,10 @@ class Bond:
             pay_first_cpn = 0.0
 
         if settle_dt == self.maturity_dt:
-            return self.par * (1.0 + self.cpn * pay_first_cpn / self.freq)
+            last_cpn = self.cpn / self.freq
+            if self.cpn_type == CouponType.ACCRUED:
+                last_cpn = self.flow_amounts[-1]
+            return self.par * (1.0 + last_cpn * pay_first_cpn)
 
         #######################################################################
 
@@ -434,14 +460,26 @@ class Bond:
         if n < 0:
             raise FinError("No coupons left")
 
+        if self.cpn_type == CouponType.ACCRUED:
+            # The coupons are the flow amounts, which differ from c / f in a
+            # short first period and for day counts without equal periods
+            flows = self.flow_amounts[-(n + 1):]
+            term1 = flows[0] * pay_first_cpn
+            term2 = 0.0
+            term3 = sum(flows[k] * v**k for k in range(1, n + 1))
+            last_cpn = flows[-1]
+        else:
+            term1 = (c / f) * pay_first_cpn
+            term2 = (c / f) * v
+            term3 = (c / f) * v * v * (1.0 - v ** (n - 1)) / (1.0 - v)
+            last_cpn = c / f
+
+        term4 = v**n
+
         if convention == YTMCalcType.UK_DMO:
             if n == 0:
-                dp = (v ** (self.alpha)) * (1.0 + pay_first_cpn * c / f)
+                dp = (v ** (self.alpha)) * (1.0 + pay_first_cpn * last_cpn)
             else:
-                term1 = (c / f) * pay_first_cpn
-                term2 = (c / f) * v
-                term3 = (c / f) * v * v * (1.0 - v ** (n - 1)) / (1.0 - v)
-                term4 = v**n
                 dp = (v ** (self.alpha)) * (term1 + term2 + term3 + term4)
         elif convention == YTMCalcType.US_TREASURY:
             if n == 0:
@@ -449,23 +487,15 @@ class Bond:
                 # simple interest, which with no full periods left reduces to
                 # P = (100 + C/f) / (1 + alpha * y / f)
                 vw = 1.0 / (1.0 + self.alpha * ytm / f)
-                dp = vw * (1.0 + pay_first_cpn * c / f)
+                dp = vw * (1.0 + pay_first_cpn * last_cpn)
             else:
-                term1 = (c / f) * pay_first_cpn
-                term2 = (c / f) * v
-                term3 = (c / f) * v * v * (1.0 - v ** (n - 1)) / (1.0 - v)
-                term4 = v**n
                 vw = 1.0 / (1.0 + self.alpha * ytm / f)
                 dp = (vw) * (term1 + term2 + term3 + term4)
         elif convention == YTMCalcType.US_STREET:
             if n == 0:
                 vw = 1.0 / (1.0 + self.alpha * ytm / f)
-                dp = vw * (1.0 + pay_first_cpn * c / f)
+                dp = vw * (1.0 + pay_first_cpn * last_cpn)
             else:
-                term1 = (c / f) * pay_first_cpn
-                term2 = (c / f) * v
-                term3 = (c / f) * v * v * (1.0 - v ** (n - 1)) / (1.0 - v)
-                term4 = v**n
                 dp = (v ** (self.alpha)) * (term1 + term2 + term3 + term4)
         elif convention == YTMCalcType.CFETS:
             if n == 0:
@@ -484,12 +514,8 @@ class Bond:
                 )
 
                 vw = 1.0 / (1.0 + alpha * ytm)
-                dp = vw * (1.0 + pay_first_cpn * c / f)
+                dp = vw * (1.0 + pay_first_cpn * last_cpn)
             else:
-                term1 = (c / f) * pay_first_cpn
-                term2 = (c / f) * v
-                term3 = (c / f) * v * v * (1.0 - v ** (n - 1)) / (1.0 - v)
-                term4 = v**n
                 dp = (v ** (self.alpha)) * (term1 + term2 + term3 + term4)
 
         elif convention == YTMCalcType.CALCULUS:
@@ -500,7 +526,9 @@ class Bond:
             g = 1.0 / np.pow(d, self.alpha)
             # Redemption remains payable even when the next coupon is ex-dividend.
             last_g = g
-            flow = self.cpn / self.freq
+            flows = [self.cpn / self.freq] * len(self.cpn_dts)
+            if self.cpn_type == CouponType.ACCRUED:
+                flows = self.flow_amounts
 
             n_next = 0
             for dt in self.cpn_dts:
@@ -515,7 +543,7 @@ class Bond:
                 g = g / d
 
             # n represents 'periods from today'
-            for dt in self.cpn_dts[n_start:]:
+            for flow in flows[n_start:]:
                 dp += flow * g
                 last_g = g
                 g = g / d
@@ -737,7 +765,9 @@ class Bond:
             # Seed the redemption values before a potentially empty coupon loop.
             last_g = g
             last_t = self.alpha / self.freq
-            flow = self.cpn / self.freq
+            flows = [self.cpn / self.freq] * len(self.cpn_dts)
+            if self.cpn_type == CouponType.ACCRUED:
+                flows = self.flow_amounts
 
             # 1. Find the index of the next coupon date
             n_next = 0
@@ -756,7 +786,7 @@ class Bond:
                 k = 1
 
             # n represents 'periods from today'
-            for dt in self.cpn_dts[n_start:]:
+            for flow in flows[n_start:]:
                 t = (self.alpha + k) / self.freq
 
                 dp += flow * g
@@ -1199,6 +1229,8 @@ class Bond:
                 if is_first_future_cpn and settle_dt > self.ex_div_dt:
                     # Buyer does not receive this coupon
                     flow = 0.0
+                elif self.cpn_type == CouponType.ACCRUED:
+                    flow = self.flow_amounts[i]
                 else:
                     flow = cpn_amount
 
@@ -1345,9 +1377,24 @@ class Bond:
         acc_factor, num, den = dc.year_frac(self._pcd, settle_dt, self._ncd, self.freq_type)
 
         self.alpha = 1.0 - acc_factor * self.freq
+        full_cpn = 1.0 / self.freq
+
+        if self.cpn_type == CouponType.ACCRUED:
+            i_ncd = self.cpn_dts.index(self._ncd)
+            full_cpn = self.flow_amounts[i_ncd] / self.cpn
+            ref_dt = self._first_ref_dt() if i_ncd == 1 else self._pcd
+
+            if ref_dt != self._pcd:
+                # Short first period: measure in the regular period that ends
+                # on the first coupon date (ICMA Rule 251)
+                ref_factor, _, _ = dc.year_frac(ref_dt, settle_dt, self._ncd, self.freq_type)
+                self.alpha = 1.0 - ref_factor * self.freq
+
+                if self.accrual_dc_type == DayCountTypes.ACT_ACT_ICMA:
+                    acc_factor = num / (self.freq * (self._ncd - ref_dt))
 
         if settle_dt > self.ex_div_dt:
-            self.accrued_int = acc_factor - 1.0 / self.freq
+            self.accrued_int = acc_factor - full_cpn
 #            print(cal, dc, self.ex_div_dt, acc_factor, num, den, self.accrued_int)
         else:
             self.accrued_int = acc_factor

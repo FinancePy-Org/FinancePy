@@ -7,12 +7,13 @@ import numpy as np
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
 from financepy.utils.global_vars import ONE_MILLION
 from financepy.utils.date import Date
+from financepy.utils.calendar import CalendarTypes
 from financepy.utils.day_count import DayCountTypes
 from financepy.utils.frequency import FrequencyTypes
 from financepy.utils.bond_market import BondMarkets
 from financepy.utils.bond_market import get_bond_market_conventions
 
-from financepy.products.bonds.bond import YTMCalcType, Bond
+from financepy.products.bonds.bond import YTMCalcType, Bond, CouponType
 from financepy.products.bonds.bond_zero import BondZero
 
 TOL = 3
@@ -557,6 +558,51 @@ def test_bond_us_treasury_final_period_uses_simple_interest():
         settle_dt, treasury - bond.accrued_interest(settle_dt, 100.0), YTMCalcType.US_TREASURY
     )
     assert abs(ytm_back - ytm) < 1e-9
+
+
+########################################################################################
+
+
+def test_accrued_coupon_type_short_first_period():
+    """With CouponType.ACCRUED a short first coupon is the accrued fraction of
+    the coupon and the prices use these flows. Under ACT/ACT ICMA (ICMA Rule
+    251) the fraction is measured in the regular period 15 Nov 2023 to 15 May
+    2024 that ends on the first coupon date, so the first coupon is
+    2.5 * 75 / 182 and the accrued on 1 Apr 2024 is 2.5 * 31 / 182. The
+    reference values are from QuantLib FixedRateBond with the same schedule."""
+    issue_dt = Date(1, 3, 2024)
+    maturity_dt = Date(15, 5, 2029)
+    settle_dt = Date(1, 4, 2024)
+    discount_curve = FlatDiscountCurve(settle_dt, 0.04)
+    ytm = 0.05
+
+    # first coupon, accrued, dirty price from curve, dirty price from yield
+    expected = {
+        DayCountTypes.ACT_ACT_ICMA: (1.03021978, 0.42582418, 104.81795508, 100.42890209),
+        DayCountTypes.THIRTY_360_BOND: (1.02777778, 0.41666667, 104.81552482, 100.41981362),
+    }
+
+    for dc_type, (first_cpn, accrued, curve_price, ytm_price) in expected.items():
+        bond = Bond(
+            issue_dt,
+            maturity_dt,
+            0.05,
+            FrequencyTypes.SEMI_ANNUAL,
+            dc_type,
+            calendar_type=CalendarTypes.NONE,
+            cpn_type=CouponType.ACCRUED,
+        )
+
+        assert abs(bond.flow_amounts[1] * bond.par - first_cpn) < 1e-8
+        assert abs(bond.flow_amounts[2] * bond.par - 2.5) < 1e-12
+        assert abs(bond.accrued_interest(settle_dt, 100.0) - accrued) < 1e-8
+
+        dirty_price = bond.dirty_price_from_discount_curve(settle_dt, discount_curve)
+        assert abs(dirty_price - curve_price) < 1e-7
+
+        for convention in (YTMCalcType.UK_DMO, YTMCalcType.US_STREET, YTMCalcType.CALCULUS):
+            dirty_price = bond.dirty_price_from_ytm(settle_dt, ytm, convention)
+            assert abs(dirty_price - ytm_price) < 1e-7
 
 
 ########################################################################################
