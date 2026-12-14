@@ -1,7 +1,9 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
 import numpy as np
+import pytest
 
+from financepy.utils.error import FinError
 from financepy.utils.global_types import OptionTypes
 from financepy.models.sabr_shifted import SABRShifted
 
@@ -116,3 +118,40 @@ def test_shifted_sabr_alpha_from_black_vol_above_the_forward():
             model = SABRShifted(0.0, beta, rho, 0.6, shift)
             model.set_alpha_from_black_vol(black_vol, f, k, t_exp)
             assert abs(model.black_vol(f, k, t_exp) - black_vol) < 1e-6
+
+
+########################################################################################
+
+
+def test_shifted_sabr_alpha_from_atm_black_vol_reprices_atm_vol():
+    # With rho < 0 the ATM cubic in alpha can have a pair of complex roots
+    # whose real part is positive. Only the real root reprices the ATM vol.
+    shift = 0.02
+
+    for f in [-0.005, 0.01]:
+        for beta, rho, nu in [(0.5, -0.1, 0.3), (0.3, -0.3, 0.4)]:
+            for black_vol in [0.15, 0.20, 0.30]:
+                model = SABRShifted(0.0, beta, rho, nu, shift)
+                model.set_alpha_from_atm_black_vol(black_vol, f, 2.0)
+                assert abs(model.black_vol(f, f, 2.0) - black_vol) < 1e-10
+
+
+########################################################################################
+
+
+def test_shifted_sabr_alpha_from_black_vol_when_no_atm_alpha_exists():
+    # With beta = 1 and rho < 0 no alpha may give the ATM vol. The ATM
+    # setter then raises, and the fit at another strike still converges.
+    shift = 0.02
+    f = 0.01
+    k = 0.007
+    t_exp = 5.0
+    black_vol = 0.20
+
+    model = SABRShifted(0.0, 1.0, -0.9, 1.0, shift)
+
+    with pytest.raises(FinError):
+        model.set_alpha_from_atm_black_vol(black_vol, k, t_exp)
+
+    model.set_alpha_from_black_vol(black_vol, f, k, t_exp)
+    assert abs(model.black_vol(f, k, t_exp) - black_vol) < 1e-6
