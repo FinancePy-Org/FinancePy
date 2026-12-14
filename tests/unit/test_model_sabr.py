@@ -149,3 +149,21 @@ def test_sabr_normal_limit_matches_bachelier():
 def _black_call(f, k, t, v):
     d1 = (np.log(f / k) + 0.5 * v * v * t) / (v * np.sqrt(t))
     return f * norm.cdf(d1) - k * norm.cdf(d1 - v * np.sqrt(t))
+
+
+########################################################################################
+
+
+def test_sabr_alpha_from_black_vol_above_the_forward():
+    # Above the forward z is negative, and the fit tries alphas near zero
+    # where z is very large. x(z) must stay finite there, or the solver
+    # stops at its starting alpha and misses the target vol.
+    f = 0.05
+    k = 0.065
+    t_exp = 1.0
+
+    for beta, rho in [(0.5, 0.1), (0.7, 0.2)]:
+        for black_vol in [0.20, 0.30]:
+            model = SABR(0.0, beta, rho, 0.6)
+            model.set_alpha_from_black_vol(black_vol, f, k, t_exp)
+            assert abs(model.black_vol(f, k, t_exp) - black_vol) < 1e-6

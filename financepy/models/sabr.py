@@ -16,7 +16,15 @@ from ..utils.helpers import label_to_string
 @njit
 def _x(rho, z):
     """Return function x used in Hagan's 2002 SABR lognormal vol expansion."""
-    a = (1.0 - 2.0 * rho * z + z**2) ** 0.5 + z - rho
+    root = (1.0 - 2.0 * rho * z + z**2) ** 0.5
+
+    # Below rho the sum root + z - rho cancels and can round to zero or
+    # less, so use the equal form (1 - rho^2) / (root - z + rho) there
+    if z < rho:
+        a = (1.0 - rho * rho) / (root - z + rho)
+    else:
+        a = root + z - rho
+
     b = 1.0 - rho
     return np.log(a / b)
 

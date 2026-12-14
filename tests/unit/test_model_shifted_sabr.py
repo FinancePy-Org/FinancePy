@@ -97,3 +97,22 @@ def test_shifted_sabr_value_matches_shifted_black():
             value = model.value(f, k, t, df, opt_type)
             expected = black.value(f, k, t, df, opt_type)
             assert abs(value - expected) < 1e-14
+
+
+########################################################################################
+
+
+def test_shifted_sabr_alpha_from_black_vol_above_the_forward():
+    # Above the forward z is negative, and the fit tries alphas near zero
+    # where z is very large. x(z) must stay finite there, or the solver
+    # stops at its starting alpha and misses the target vol.
+    shift = 0.02
+    f = 0.03
+    k = 0.045
+    t_exp = 1.0
+
+    for beta, rho in [(0.5, 0.1), (0.7, 0.2)]:
+        for black_vol in [0.20, 0.30]:
+            model = SABRShifted(0.0, beta, rho, 0.6, shift)
+            model.set_alpha_from_black_vol(black_vol, f, k, t_exp)
+            assert abs(model.black_vol(f, k, t_exp) - black_vol) < 1e-6
