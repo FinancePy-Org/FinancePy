@@ -790,22 +790,25 @@ class SwaptionVolSurface:
         x_init = np.zeros(num_parameters)
 
         # A zero alpha and nu is a degenerate starting point for the fixed
-        # beta SABR smiles (z = nu * log(f/k) / alpha), so start from the
-        # vol nearest the money at the first expiry instead.
+        # beta SABR smiles (z = nu * log(f/k) / alpha), and a zero start
+        # divides by zero in the Bloomberg smile (whose ATM vol it makes
+        # zero), so start from the vol nearest the money at the first expiry
+        # instead.
         if self._vol_func_type in (
             VolFuncTypes.SABR_BETA_ONE,
             VolFuncTypes.SABR_BETA_HALF,
+            VolFuncTypes.BBG,
         ):
             f0 = self._fwd_swap_rates[0]
             atm_index = np.argmin(np.abs(self._strike_grid[:, 0] - f0))
             atm_vol = self._vol_grid[atm_index][0]
 
             if self._vol_func_type == VolFuncTypes.SABR_BETA_ONE:
-                alpha = atm_vol
+                x_init = np.array([atm_vol, 0.0, 0.3])
+            elif self._vol_func_type == VolFuncTypes.SABR_BETA_HALF:
+                x_init = np.array([atm_vol * f0**0.5, 0.0, 0.3])
             else:
-                alpha = atm_vol * f0**0.5
-
-            x_init = np.array([alpha, 0.0, 0.3])
+                x_init = np.array([0.0, 0.0, atm_vol])
 
         x_inits.append(x_init)
 
