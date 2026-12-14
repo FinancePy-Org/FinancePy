@@ -4,6 +4,7 @@ import pytest
 from financepy.utils.date import Date
 from financepy.market.volatility.swaption_vol_surface import SwaptionVolSurface
 from financepy.utils.global_types import VolFuncTypes
+from financepy.models.volatility_fns import vol_function_bloomberg
 
 
 def _surface(vol_func_type=VolFuncTypes.SABR_BETA_HALF):
@@ -74,3 +75,40 @@ def test_repr_reports_forward_rates_and_grid():
     assert text.count("FWD SWAP RATE") == 3
     assert text.count("STRIKE, VOL") == strike_grid.size
     assert "STOCK PRICE" not in text
+
+
+def test_bbg_surface_refits_its_own_smile():
+    """A Bloomberg smile is refitted exactly. Starting the fit from zero
+    divided by zero, so the surface could not be built."""
+    value_dt = Date(1, 1, 2026)
+    expiry_dts = [value_dt.add_years(y) for y in (1, 2, 5)]
+    fwd_swap_rates = np.array([0.030, 0.032, 0.035])
+    offsets = np.array([-0.010, -0.005, 0.0, 0.005, 0.010])
+    strike_grid = offsets[:, None] + fwd_swap_rates[None, :]
+    params = np.array([0.10, -0.12, 0.30])
+
+    vol_grid = np.array(
+        [
+            [
+                vol_function_bloomberg(
+                    params,
+                    fwd_swap_rates[i],
+                    strike_grid[j][i],
+                    (expiry_dts[i] - value_dt) / 365.0,
+                )
+                for i in range(len(expiry_dts))
+            ]
+            for j in range(len(offsets))
+        ]
+    )
+
+    surface = SwaptionVolSurface(
+        value_dt,
+        expiry_dts,
+        fwd_swap_rates,
+        strike_grid,
+        vol_grid,
+        VolFuncTypes.BBG,
+    )
+
+    assert surface.check_calibration(False) < 1e-4

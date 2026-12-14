@@ -706,6 +706,21 @@ class EquityVolSurface:
 
         x_inits = []
         x_init = np.zeros(num_parameters)
+
+        # A zero start divides by zero in the beta-one SABR smile
+        # (z = nu * log(f/k) / alpha) and in the Bloomberg smile (whose ATM
+        # vol it makes zero), so start these from the vol nearest the money
+        # at the first expiry instead.
+        if self._vol_func_type in (VolFuncTypes.SABR_BETA_ONE, VolFuncTypes.BBG):
+            f0 = self._fwd_0_t[0]
+            atm_index = np.argmin(np.abs(self._strikes - f0))
+            atm_vol = self._volatility_grid[0][atm_index]
+
+            if self._vol_func_type == VolFuncTypes.SABR_BETA_ONE:
+                x_init = np.array([atm_vol, 0.0, 0.3])
+            else:
+                x_init = np.array([0.0, 0.0, atm_vol])
+
         x_inits.append(x_init)
 
         for i in range(0, num_expiry_dts):
