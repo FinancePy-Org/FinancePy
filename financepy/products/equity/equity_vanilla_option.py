@@ -368,7 +368,8 @@ class EquityVanillaOption:
         if np.ndim(k) != 0:
             raise FinError("Strike price must be scalar for implied volatility.")
 
-        sigma = implied_volatility(s0, t_exp, k, r, q, price, self.opt_type_value)
+        # value() is scaled by num_options, so invert the per-option price
+        sigma = implied_volatility(s0, t_exp, k, r, q, price / self.num_options, self.opt_type_value)
 
         return sigma
 

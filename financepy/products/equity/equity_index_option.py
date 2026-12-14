@@ -224,7 +224,7 @@ class EquityIndexOption:
                 t_exp,
                 r,
                 self.strike_price,
-                price,
+                price / self.num_options,  # value() is scaled by num_options
                 self.opt_type,
             )
         else:
