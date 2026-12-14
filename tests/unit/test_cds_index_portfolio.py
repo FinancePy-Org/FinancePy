@@ -169,3 +169,33 @@ def test_cds_index_portfolio_spreads_use_curve_recovery():
     assert round(total_spd * 10000.0, 4) == 300.0
     assert round(min_spd * 10000.0, 4) == 100.0
     assert round(max_spd * 10000.0, 4) == 100.0
+
+
+def test_cds_index_portfolio_intrinsic_spread_uses_curve_recovery():
+
+    # For identical issuer curves each protection leg over its risky PV01 is
+    # that issuer's par spread, so the intrinsic spread must reproduce the
+    # quote the curves were calibrated to, whatever their recovery rate.
+    trade_dt = Date(1, 8, 2007)
+    step_in_dt = trade_dt.add_days(1)
+    value_dt = step_in_dt
+
+    libor_curve = build_ibor_curve(trade_dt)
+    maturity_5yr = trade_dt.next_cds_date(60)
+
+    quote = 100.0 / 10000.0
+    recovery_rate = 0.30
+
+    cds_5yr = CDS(step_in_dt, maturity_5yr, quote)
+    issuer_curve = CDSCurve(
+        value_dt, [cds_5yr], libor_curve, recovery_rate
+    )
+    issuer_curves = [issuer_curve, issuer_curve, issuer_curve]
+
+    cds_index = CDSIndexPortfolio()
+
+    intrinsic_spd = cds_index.intrinsic_spread(
+        value_dt, step_in_dt, maturity_5yr, issuer_curves
+    )
+
+    assert round(intrinsic_spd * 10000.0, 4) == 100.0
