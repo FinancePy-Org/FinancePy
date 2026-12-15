@@ -53,6 +53,54 @@ def _f(q, *args):
 ########################################################################################
 
 
+def _solve_last_q(q_prev, argtuple):
+    """Find the survival probability at the last curve node that reprices the
+    CDS, subject to 0 < q <= q_prev. With q = q_prev the forward hazard rate
+    over the last interval is zero, so it can never be negative. The CDS value
+    is monotonic in q, so the root in this interval is unique if it exists."""
+
+    cds = argtuple[2]
+
+    # Lower end of the search: default is almost certain in the interval.
+
+    q_min = q_prev * 1e-12
+
+    f_max = _f(q_prev, *argtuple)
+
+    # The CDS reprices with a zero forward hazard rate, up to rounding.
+
+    if abs(f_max) <= 1e-10 * abs(cds.notional):
+        return q_prev
+
+    f_min = _f(q_min, *argtuple)
+
+    if f_max * f_min > 0.0:
+
+        quote = (
+            f"CDS maturing {cds.maturity_dt} with spread "
+            f"{cds.running_cpn * 10000.0:.2f} bp"
+        )
+
+        # f is monotonic, so the root lies beyond the end where |f| is smaller.
+
+        if abs(f_max) < abs(f_min):
+            raise FinError(
+                f"{quote} cannot be calibrated: it needs a survival probability "
+                f"above {q_prev:.8f}, its value at the previous maturity, which "
+                "implies a negative forward hazard rate."
+            )
+
+        raise FinError(
+            f"{quote} cannot be calibrated: the spread is too high for any "
+            "positive survival probability."
+        )
+
+    return optimize.brentq(_f, q_min, q_prev, args=argtuple, xtol=1e-12, maxiter=100)
+
+
+########################################################################################
+
+
 class CDSCurve:
     """Generate a survival probability curve implied by the value of CDS
     contracts given a Ibor curve and an assumed recovery rate. The recovery
@@ -219,7 +267,12 @@ class CDSCurve:
     ###########################################################################
 
     def build_curve(self):
-        """Construct the CDS survival curve from a set of CDS contracts"""
+        """Construct the CDS survival curve from a set of CDS contracts.
+
+        Each survival probability is solved in the interval (0, Q(t_{i-1})],
+        so the curve never increases and the forward hazard rate is never
+        negative. A FinError is raised if a CDS cannot be repriced exactly
+        within that interval."""
 
         self._validate(self.cds_contracts)
         num_times = len(self.cds_contracts)
@@ -247,37 +300,13 @@ class CDSCurve:
 
             t_mat = times_from_dates(self.anchor_dt, maturity_dt, self.dc_type)
 
-            # Estimate the initial hazard rate using the credit triangle.
+            # Append the new curve node. Its value is set by the solver.
 
-            kappa = 365.0 / 360.0
-
-            s_par = self.cds_contracts[i].running_cpn
-
-            hazard_guess = kappa * s_par / (1.0 - self.recovery_rate)
-
-            # Extrapolate the survival probability to the new maturity.
-
-            dt = t_mat - self._times[-1]
-
-            q_guess = self._qs[-1] * np.exp(-hazard_guess * dt)
-
-            # Append the new curve node.
-
+            q_prev = self._qs[-1]
             self._times = np.append(self._times, t_mat)
-            self._qs = np.append(self._qs, q_guess)
+            self._qs = np.append(self._qs, q_prev)
 
-            q_star = optimize.newton(
-                _f,
-                x0=q_guess,
-                fprime=None,
-                args=argtuple,
-                tol=1e-7,
-                maxiter=50,
-                fprime2=None,
-            )
-
-            if q_star < 0.0 or q_star > 1.0:
-                raise FinError("Calibrated survival probability out of bounds")
+            q_star = _solve_last_q(q_prev, argtuple)
 
             self.set_last_q(q_star)
 
