@@ -735,6 +735,7 @@ class DiscountCurve:
         elif freq_type in {
             FrequencyTypes.ANNUAL,
             FrequencyTypes.SEMI_ANNUAL,
+            FrequencyTypes.TRI_ANNUAL,
             FrequencyTypes.QUARTERLY,
             FrequencyTypes.MONTHLY,
         }:
