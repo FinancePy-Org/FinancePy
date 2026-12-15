@@ -156,5 +156,15 @@ def test_fin_flat_curve():
     dfs = flat_curve.df(dates)
     assert np.allclose(dfs, results[4], atol=1e-3)
 
+
+def test_fin_flat_curve_tri_annual():
+
+    curve_dt = Date(1, 1, 2019)
+    flat_curve = FlatDiscountCurve(curve_dt, 0.05, FrequencyTypes.TRI_ANNUAL)
+
+    assert np.isclose(flat_curve.df_t(1.0), (1.0 + 0.05 / 3.0) ** -3.0)
+    assert np.isclose(flat_curve.zero_rate_t(2.0, FrequencyTypes.TRI_ANNUAL), 0.05)
+
+
 if __name__ == "__main__":
     test_fin_flat_curve()
