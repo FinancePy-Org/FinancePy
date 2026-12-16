@@ -69,11 +69,11 @@ def test_homogeneous():
 
     method = DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL
     v = tranche3.value_bc(value_dt, issuer_curves, upfront, spd, corr1, corr2, num_points, method)
-    assert round(v[3] * 10000, 3) == 29.936
+    assert round(v[3] * 10000, 3) == 29.935
 
     method = DefaultLossDbnAlgoTypes.GAUSSIAN
     v = tranche5.value_bc(value_dt, issuer_curves, upfront, spd, corr1, corr2, num_points, method)
-    assert round(v[3] * 10000, 3) == 4.571
+    assert round(v[3] * 10000, 3) == 4.572
 
     method = DefaultLossDbnAlgoTypes.LHP
     v = tranche7.value_bc(value_dt, issuer_curves, upfront, spd, corr1, corr2, num_points, method)

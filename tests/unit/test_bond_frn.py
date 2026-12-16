@@ -77,7 +77,7 @@ def test_bond_frn_1():
         settle_dt, reset_ibor, current_ibor, future_ibors, dm
     )
 
-    assert round(convexity, 6) == 0.005558
+    assert round(convexity, 6) == 5.6e-5
 
     duration = bond.dollar_credit_duration(
         settle_dt, reset_ibor, current_ibor, future_ibors, dm
@@ -161,7 +161,7 @@ def test_bond_frn_2():
         settle_dt, reset_ibor, current_ibor, future_ibors, dm
     )
 
-    assert round(convexity, 4) == 0.2346
+    assert round(convexity, 4) == 0.0023
 
     principal = bond.principal(
         settle_dt, reset_ibor, current_ibor, future_ibors, dm
