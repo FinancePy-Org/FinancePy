@@ -1744,15 +1744,21 @@ class Calendar:
         add(11, 23)
 
         # --------------------------------------------------------------
-        # 2019 Imperial one-offs
+        # Imperial one-offs
         # --------------------------------------------------------------
 
-        if y == 2019:
+        if y == 1989:
+            add(2, 24)  # State funeral of Emperor Showa
+        elif y == 1990:
+            add(11, 12)  # Enthronement ceremony
+        elif y == 1993:
+            add(6, 9)  # Wedding of the Crown Prince
+        elif y == 2019:
             add(5, 1)
             add(10, 22)
 
         # --------------------------------------------------------------
-        # Citizens' holidays
+        # Citizens' holidays (from 1986)
         #
         # A weekday between two national holidays becomes a holiday.
         # Example: 22-Sep-2026.
@@ -1766,7 +1772,7 @@ class Calendar:
         while day < end:
             key = (day.month, day.day)
 
-            if key not in national:
+            if y >= 1986 and key not in national:
                 prev_day = day - datetime.timedelta(days=1)
                 next_day = day + datetime.timedelta(days=1)
 
@@ -1784,7 +1790,8 @@ class Calendar:
         # Substitute holidays
         #
         # For a Sunday national holiday, move forward to the first
-        # non-national-holiday date.
+        # non-national-holiday date. Before 2007 only the following
+        # day could become the substitute.
         #
         # Example: 3-May-2026 -> 6-May-2026.
         # --------------------------------------------------------------
@@ -1801,6 +1808,10 @@ class Calendar:
                 continue
 
             substitute = holiday + datetime.timedelta(days=1)
+
+            if y < 2007:
+                substitutes.add((substitute.month, substitute.day))
+                continue
 
             while (
                 substitute.year == y
