@@ -339,7 +339,7 @@ class BondFRN:
             settle_dt, next_cpn, current_ibor + dy, future_ibor, dm
         )
 
-        conv = ((p2 + p0) - 2.0 * p1) / dy / dy / p1 / self.par
+        conv = ((p2 + p0) - 2.0 * p1) / dy / dy / p1
         return conv
 
     ###########################################################################
