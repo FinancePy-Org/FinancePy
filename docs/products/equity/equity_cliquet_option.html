@@ -336,6 +336,7 @@ value(
     discount_curve: DiscountCurve,
     dividend_curve: DiscountCurve,
     model: Model,
+    current_reset_price: float = None,
 )
 </code>
 
@@ -343,7 +344,37 @@ value(
 
 
 <div class="docstring">Value the cliquet option as a sequence of options using the Black-
-Scholes model.</div>
+Scholes model. Between reset dates the period in progress is struck at
+the stock price fixed on its reset date, which must be passed as
+current_reset_price.</div>
+
+</div>
+
+<div class="member">
+
+<h4>theta</h4>
+
+
+<div class="signature">
+
+<code>
+theta(
+    self,
+    value_dt: Date,
+    stock_price: float,
+    discount_curve: DiscountCurve,
+    dividend_curve: DiscountCurve,
+    model: Model,
+    **kwargs,
+)
+</code>
+
+</div>
+
+
+<div class="docstring">Calculate theta by moving the valuation date one calendar day. On a
+reset date the period starting today is struck at today&#x27;s stock price,
+which is its reset price when it is valued one day later.</div>
 
 </div>
 

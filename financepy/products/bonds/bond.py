@@ -830,27 +830,13 @@ class Bond:
         key_rate_tenors: list = None,
         shift: float = None,
     ):
-        """
-        Calculate key-rate durations using the textbook zero-rate tent formulation.
+        """Calculate key-rate durations by applying piecewise-linear
+        perturbations to settlement-relative continuously compounded
+        zero rates.
 
-        This method perturbs the zero curve directly with piecewise-linear
-        tent functions:
-            - interior key rates have triangular weights
-            - the first key rate is flat to the left
-            - the last key rate is flat to the right
-
-        Parameters
-        ----------
-        settle_dt : Date
-            Settlement date.
-        zero_curve : DiscountCurve
-            Base zero/discount curve used for valuation. It must provide
-            discount factors through df(date).
-        key_rate_tenors : list of float, optional
-            Key-rate maturities in years. If None, defaults to
-            [0.5, 1, 2, 3, 5, 7, 10, 20, 30].
-        shift : float, optional
-            Size of the zero-rate bump. If None, defaults to 1 bp = 0.0001.
+        The first key-rate weight is constant before the first
+        key rate, and the final weight is constant after the last
+        key rate.
 
         Returns
         -------
@@ -859,126 +845,126 @@ class Bond:
 
         Notes
         -----
-        The bumped zero curve is defined by
+        Key-rate tenors are measured from the settlement date
+        using an ACT/365F time basis.
 
-            z_i^{up/down}(t) = z(t) +/- shift * w_i(t)
-
-        where w_i(t) is the tent weight for key node i.
-
-        This implementation assumes continuously-compounded zero rates:
-            z(t) = -log(df(t))/t
-
-        For t = 0, the bump is taken to be zero.
+        The base discount curve is not recalibrated.
         """
 
         if settle_dt < self.issue_dt:
             raise FinError("Settlement date falls before issue date")
 
-        if key_rate_tenors is None:
-            key_rate_tenors = np.array([0.5, 1, 2, 3, 5, 7, 10, 20, 30], dtype=float)
-        else:
-            key_rate_tenors = np.array(key_rate_tenors, dtype=float)
+        if settle_dt > self.maturity_dt:
+            raise FinError("Settlement date falls after maturity")
 
-        if np.any(np.diff(key_rate_tenors) <= 0.0):
-            raise FinError("key_rate_tenors must be strictly increasing")
+        if settle_dt < zero_curve.anchor_dt:
+            raise FinError("Settlement falls before curve anchor date")
+
+        if key_rate_tenors is None:
+            key_rate_tenors = [
+                0.5, 1, 2, 3, 5, 7, 10, 20, 30
+            ]
+
+        tenors = np.asarray(key_rate_tenors, dtype=float)
+
+        if tenors.ndim != 1 or len(tenors) == 0:
+            raise FinError("Invalid key-rate tenors")
+
+        if not np.all(np.isfinite(tenors)):
+            raise FinError("Key-rate tenors must be finite")
+
+        if np.any(tenors <= 0.0):
+            raise FinError("Key-rate tenors must be positive")
+
+        if np.any(np.diff(tenors) <= 0.0):
+            raise FinError("Key-rate tenors must be strictly increasing")
 
         if shift is None:
-            shift = 1.0e-4
+            shift = 0.0001
 
-        if shift <= 0.0:
-            raise FinError("shift must be positive")
+        if not np.isfinite(shift) or shift <= 0.0:
+            raise FinError("Shift must be finite and positive")
 
-        # ------------------------------------------------------------------
-        # Helper: textbook key-rate tent weights
-        # ------------------------------------------------------------------
-        def tent_weight(t, i, tenors):
-            n = len(tenors)
-
-            # first node: flat to the left, linearly down to next node
-            if i == 0:
-                t1 = tenors[0]
-                t2 = tenors[1]
-                if t <= t1:
-                    return 1.0
-                elif t1 < t < t2:
-                    return (t2 - t) / (t2 - t1)
-                else:
-                    return 0.0
-
-            # last node: linearly up from previous node, flat to the right
-            elif i == n - 1:
-                tnm1 = tenors[n - 2]
-                tn = tenors[n - 1]
-                if t <= tnm1:
-                    return 0.0
-                elif tnm1 < t < tn:
-                    return (t - tnm1) / (tn - tnm1)
-                else:
-                    return 1.0
-
-            # interior nodes: standard triangular tent
-            else:
-                tL = tenors[i - 1]
-                tC = tenors[i]
-                tR = tenors[i + 1]
-
-                if t <= tL or t >= tR:
-                    return 0.0
-                elif tL < t <= tC:
-                    return (t - tL) / (tC - tL)
-                else:
-                    return (tR - t) / (tR - tC)
-
-        # ------------------------------------------------------------------
-        # Helper: convert discount factor to continuous zero rate
-        # ------------------------------------------------------------------
-        def zero_rate_from_df(df, t):
-            if t <= 0.0:
-                return 0.0
-            if df <= 0.0:
-                raise FinError("Discount factor must be positive")
-            return -np.log(df) / t
-
-        # ------------------------------------------------------------------
-        # Helper: build a bumped discount curve wrapper
-        # ------------------------------------------------------------------
         class BumpedZeroTentCurve:
-            def __init__(self, base_curve: DiscountCurve, settle_dt: Date, tenors, node_index: int, bump: float) -> None:
+
+            def __init__(self, base_curve, weights, bump):
                 self.base_curve = base_curve
-                self.settle_dt = settle_dt
-                self.tenors = tenors
-                self.node_index = node_index
+                self.anchor_dt = base_curve.anchor_dt
+                self.weights = weights
                 self.bump = bump
 
-            def df(self, dt):
-                t = (dt - self.settle_dt) / G_DAYS_IN_YEAR
-                if t <= 0.0:
-                    return 1.0
+            def df(self, dts):
 
-                base_df = self.base_curve.df(dt)
-                z = zero_rate_from_df(base_df, t)
-                w = tent_weight(t, self.node_index, self.tenors)
-                z_bumped = z + self.bump * w
-                return np.exp(-z_bumped * t)
+                scalar = isinstance(dts, Date)
 
-        # ------------------------------------------------------------------
-        # Base price
-        # ------------------------------------------------------------------
-        p0 = self.dirty_price_from_discount_curve(settle_dt, zero_curve)
+                if scalar:
+                    dts = [dts]
+                else:
+                    dts = list(dts)
 
-        krds = []
+                times = np.array([
+                    (dt - settle_dt) / G_DAYS_IN_YEAR
+                    for dt in dts
+                ])
 
-        for i in range(len(key_rate_tenors)):
-            curve_up = BumpedZeroTentCurve(zero_curve, settle_dt, key_rate_tenors, i, +shift)
-            curve_dn = BumpedZeroTentCurve(zero_curve, settle_dt, key_rate_tenors, i, -shift)
+                # No perturbation on or before settlement
+                times = np.maximum(times, 0.0)
 
-            p_up = self.dirty_price_from_discount_curve(settle_dt, curve_up)
-            p_dn = self.dirty_price_from_discount_curve(settle_dt, curve_dn)
+                weights = np.interp(
+                    times, tenors, self.weights
+                )
 
-            krd = (p_dn - p_up) / (2.0 * shift * p0)
-            krds.append(krd)
+                base_dfs = np.asarray(
+                    self.base_curve.df(dts),
+                    dtype=float
+                ).reshape(-1)
 
-        return key_rate_tenors, np.array(krds, dtype=float)
+                bumped_dfs = base_dfs * np.exp(
+                    -self.bump * times * weights
+                )
+
+                if scalar:
+                    return float(bumped_dfs[0])
+
+                return bumped_dfs
+
+        # Calculate unperturbed dirty price
+        p0 = self.dirty_price_from_discount_curve(
+            settle_dt, zero_curve
+        )
+
+        if not np.isfinite(p0) or p0 <= 0.0:
+            raise FinError("Base bond price must be positive")
+
+        num_keys = len(tenors)
+        krds = np.zeros(num_keys)
+
+        for i in range(num_keys):
+
+            weights = np.zeros(num_keys)
+            weights[i] = 1.0
+
+            curve_up = BumpedZeroTentCurve(
+                zero_curve, weights, shift
+            )
+
+            curve_down = BumpedZeroTentCurve(
+                zero_curve, weights, -shift
+            )
+
+            p_up = self.dirty_price_from_discount_curve(
+                settle_dt, curve_up
+            )
+
+            p_down = self.dirty_price_from_discount_curve(
+                settle_dt, curve_down
+            )
+
+            krds[i] = (
+                (p_down - p_up) / (2.0 * shift * p0)
+            )
+
+        return tenors, krds
 
     ###########################################################################
 

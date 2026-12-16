@@ -2,9 +2,6 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 ##############################################################################
 
-# TODO  Add Japan
-
-
 from enum import Enum
 
 from .frequency import FrequencyTypes
@@ -50,104 +47,86 @@ class BondMarkets(Enum):
     NEW_ZEALAND = 35
     NORWAY = 36
     SOUTH_AFRICA = 37
+    CANADA = 38
 
 
 ########################################################################################
 
+_ANNUAL = FrequencyTypes.ANNUAL
+_SEMI = FrequencyTypes.SEMI_ANNUAL
+_ACT_ACT = DayCountTypes.ACT_ACT_ICMA
+_ACT_365F = DayCountTypes.ACT_365F
+_30E_360 = DayCountTypes.THIRTY_E_360
+_30_360 = DayCountTypes.THIRTY_360_BOND
+
+# (accrual convention, coupon frequency, settlement days,
+#  ex-dividend days, calendar)
+#
+# Conventions are for fixed-rate nominal bonds in the domestic secondary
+# market, checked December 2026. EU and UK markets move from T+2 to T+1
+# settlement on 11 October 2027 (UK gilts are already T+1).
+#
+# Ex-dividend days are counted in different units by market:
+#   business days: United Kingdom, Norway, Sweden
+#   calendar days: Australia, New Zealand, South Africa
+# The single integer below does not record the unit; callers that roll the
+# ex-dividend date must use the matching day type.
+
+_CONVENTIONS = {
+    # Euro area: annual Act/Act (ICMA), T+2, no ex-coupon period
+    BondMarkets.AUSTRIA: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.BELGIUM: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.CROATIA: (_ACT_ACT, _ANNUAL, 2, 0, None),  # legacy HRK issues semi-annual
+    BondMarkets.CYPRUS: (_ACT_ACT, _ANNUAL, 2, 0, None),  # benchmark EMTNs annual
+    BondMarkets.ESTONIA: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.FINLAND: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.FRANCE: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.GERMANY: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.GREECE: (_ACT_ACT, _ANNUAL, 2, 0, None),  # BOGS settles T+2
+    BondMarkets.IRELAND: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.ITALY: (_ACT_ACT, _SEMI, 2, 0, None),
+    BondMarkets.LATVIA: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.LITHUANIA: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.LUXEMBOURG: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.MALTA: (_ACT_ACT, _SEMI, 2, 0, None),
+    BondMarkets.NETHERLANDS: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.PORTUGAL: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.SLOVAKIA: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.SLOVENIA: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.SPAIN: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.ESM: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.EFSF: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    # Other EU
+    BondMarkets.BULGARIA: (_ACT_ACT, _SEMI, 2, 0, None),  # OTC free-of-payment may be T+0
+    BondMarkets.CZECH_REPUBLIC: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.DENMARK: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.HUNGARY: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.POLAND: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.ROMANIA: (_ACT_ACT, _ANNUAL, 2, 0, None),
+    BondMarkets.SWEDEN: (_30E_360, _ANNUAL, 2, 5, None),  # ~5 business days
+    # Rest of Europe
+    BondMarkets.NORWAY: (_30_360, _ANNUAL, 2, 2, None),  # 2 business days
+    BondMarkets.SWITZERLAND: (_30E_360, _ANNUAL, 2, 0, None),
+    BondMarkets.UNITED_KINGDOM: (_ACT_ACT, _SEMI, 1, 7, CalendarTypes.LONDON),  # 7 business days
+    # Americas
+    BondMarkets.CANADA: (_ACT_365F, _SEMI, 1, 0, None),
+    BondMarkets.UNITED_STATES: (_ACT_ACT, _SEMI, 1, 0, None),
+    # Asia-Pacific
+    BondMarkets.AUSTRALIA: (_ACT_ACT, _SEMI, 2, 7, CalendarTypes.NONE),  # 7 calendar days
+    BondMarkets.JAPAN: (_ACT_365F, _SEMI, 1, 0, None),
+    BondMarkets.NEW_ZEALAND: (_ACT_ACT, _SEMI, 2, 10, None),  # 10 calendar days
+    # Africa
+    BondMarkets.SOUTH_AFRICA: (_ACT_365F, _SEMI, 3, 10, CalendarTypes.NONE),  # 10 calendar days
+}
+
 
 def get_bond_market_conventions(country):
-    """Returns the day count convention for accrued interest, the frequency
-    and the number of days from trade date to settlement date.
-    This is for Treasury markets. And for secondary bond markets."""
+    """Return the conventions for fixed-rate government bonds in the domestic
+    secondary market of a given country as a tuple:
+    (accrual day count, coupon frequency, settlement days,
+     ex-dividend days, calendar type)."""
 
-    annual = FrequencyTypes.ANNUAL
-    semi_annual = FrequencyTypes.SEMI_ANNUAL
-    act_act = DayCountTypes.ACT_ACT_ICMA
-    thirtye360 = DayCountTypes.THIRTY_E_360
-    thirty360 = DayCountTypes.THIRTY_360_BOND
-
-    # RETURNS
-    # - ACCRUAL CONVENTION
-    # - COUPON FREQUENCY
-    # - SETTLEMENT DAYS
-    # - NUM EX DIVIDEND DAYS
-    # - CALENDAR TYPER TO USE
-
-    if country == BondMarkets.AUSTRIA:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.AUSTRALIA:
-        return (act_act, semi_annual, 2, 7, CalendarTypes.NONE)
-    if country == BondMarkets.BELGIUM:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.CYPRUS:
-        return (act_act, semi_annual, 2, 0, None)
-    if country == BondMarkets.ESTONIA:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.FINLAND:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.FRANCE:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.GERMANY:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.GREECE:
-        return (act_act, annual, 3, 0, None)
-    if country == BondMarkets.IRELAND:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.ITALY:
-        return (act_act, semi_annual, 2, 0, None)
-    if country == BondMarkets.LATVIA:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.LITHUANIA:
-        return (act_act, annual, 1, 0, None)
-    if country == BondMarkets.LUXEMBOURG:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.MALTA:
-        return (act_act, semi_annual, 2, 0, None)
-    if country == BondMarkets.NETHERLANDS:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.NEW_ZEALAND:
-        return (act_act, semi_annual, 2, 0, None)
-    if country == BondMarkets.NORWAY:
-        return (thirty360, annual, 2, 2, None)
-    if country == BondMarkets.PORTUGAL:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.SLOVAKIA:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.SLOVENIA:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.SPAIN:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.ESM:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.EFSF:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.BULGARIA:
-        return (act_act, semi_annual, 0, 0, None)
-    if country == BondMarkets.CROATIA:
-        return (act_act, semi_annual, 3, 0, None)
-    if country == BondMarkets.CZECH_REPUBLIC:
-        return (act_act, semi_annual, 2, 0, None)
-    if country == BondMarkets.DENMARK:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.HUNGARY:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.POLAND:
-        return (act_act, semi_annual, 2, 0, None)
-    if country == BondMarkets.ROMANIA:
-        return (act_act, semi_annual, 2, 0, None)
-    if country == BondMarkets.SOUTH_AFRICA:
-        return (act_act, annual, 2, 10, CalendarTypes.NONE)  # CHECK
-    if country == BondMarkets.SWEDEN:
-        return (thirtye360, annual, 2, 0, None)
-    if country == BondMarkets.JAPAN:
-        return (act_act, semi_annual, 2, 0, None)
-    if country == BondMarkets.SWITZERLAND:
-        return (act_act, annual, 2, 0, None)
-    if country == BondMarkets.UNITED_STATES:
-        return (act_act, semi_annual, 2, 0, None)
-    if country == BondMarkets.UNITED_KINGDOM:
-        # OR 7 DAYS ?
-        return (act_act, semi_annual, 1, 6, CalendarTypes.LONDON)
-
-    print("Unknown Country:", country)
-    return (None, None, None, None, None)
+    try:
+        return _CONVENTIONS[country]
+    except KeyError:
+        raise ValueError(f"Unknown bond market: {country}") from None

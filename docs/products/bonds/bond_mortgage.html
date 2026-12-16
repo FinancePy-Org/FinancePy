@@ -374,6 +374,39 @@ generate_flows(
 
 <div class="member">
 
+<h4>prepayment_schedule</h4>
+
+
+<div class="signature">
+
+<code>
+prepayment_schedule(
+    self,
+    zero_rate: float,
+    cpr: float | collections.abc.Sequence[float],
+) -&gt; pandas.core.frame.DataFrame
+</code>
+
+</div>
+
+
+<div class="docstring">Project cash flows from a homogeneous pool of level-payment loans.
+
+Supply an annual conditional prepayment rate in [0, 1], either constant
+or one value per payment period. In each period, first collect contractual
+interest and scheduled principal, and then apply prepayments to the
+surviving balance. Each surviving loan keeps its original payment schedule.
+This is a pool projection, not a recast of a single loan.
+
+For monthly payments, single monthly mortality equals 1-(1-CPR)**(1/12)
+(SIFMA Uniform Practices, Standard Formulas, chapter SF, section B).
+Other payment frequencies use the corresponding periodic rate.
+The result has one row per payment date and does not change mortgage state.</div>
+
+</div>
+
+<div class="member">
+
 <h4>print_leg</h4>
 
 

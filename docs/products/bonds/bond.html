@@ -428,7 +428,7 @@ dirty_price_from_ytm(
     self,
     settle_dt: Date,
     ytm: float,
-    convention: YTMCalcType = &lt;YTMCalcType.UK_DMO: 1&gt;,
+    convention: YTMCalcType = &lt;YTMCalcType.US_TREASURY: 3&gt;,
 )
 </code>
 
@@ -453,7 +453,7 @@ dirty_price_from_ytm_vector(
     self,
     settle_dts: (&lt;class &#x27;financepy.utils.date.Date&#x27;&gt;, &lt;class &#x27;list&#x27;&gt;),
     ytms: (&lt;class &#x27;float&#x27;&gt;, &lt;class &#x27;list&#x27;&gt;, &lt;class &#x27;numpy.ndarray&#x27;&gt;),
-    convention: YTMCalcType = &lt;YTMCalcType.UK_DMO: 1&gt;,
+    convention: YTMCalcType = &lt;YTMCalcType.US_TREASURY: 3&gt;,
 )
 </code>
 
@@ -527,7 +527,7 @@ dollar_duration(
     self,
     settle_dt: (&lt;class &#x27;financepy.utils.date.Date&#x27;&gt;, typing.List),
     ytm: (&lt;class &#x27;float&#x27;&gt;, typing.List),
-    convention: YTMCalcType = &lt;YTMCalcType.UK_DMO: 1&gt;,
+    convention: YTMCalcType = &lt;YTMCalcType.US_TREASURY: 3&gt;,
 )
 </code>
 
@@ -557,7 +557,7 @@ dv01(
     self,
     settle_dt: Date,
     ytm: float,
-    convention: YTMCalcType = &lt;YTMCalcType.UK_DMO: 1&gt;,
+    convention: YTMCalcType = &lt;YTMCalcType.US_TREASURY: 3&gt;,
 )
 </code>
 
@@ -581,7 +581,7 @@ macaulay_duration(
     self,
     settle_dt: Date,
     ytm: float,
-    convention: YTMCalcType = &lt;YTMCalcType.UK_DMO: 1&gt;,
+    convention: YTMCalcType = &lt;YTMCalcType.US_TREASURY: 3&gt;,
 )
 </code>
 
@@ -605,7 +605,7 @@ modified_duration(
     self,
     settle_dt: Date,
     ytm: float,
-    convention: YTMCalcType = &lt;YTMCalcType.UK_DMO: 1&gt;,
+    convention: YTMCalcType = &lt;YTMCalcType.US_TREASURY: 3&gt;,
 )
 </code>
 
@@ -629,7 +629,7 @@ theta(
     self,
     settle_dt: Date,
     ytm: float,
-    convention: YTMCalcType = &lt;YTMCalcType.UK_DMO: 1&gt;,
+    convention: YTMCalcType = &lt;YTMCalcType.US_TREASURY: 3&gt;,
     day_step: int = 1,
 )
 </code>
@@ -761,7 +761,7 @@ convexity_from_ytm(
     self,
     settle_dt: Date,
     ytm: float,
-    convention: YTMCalcType = &lt;YTMCalcType.UK_DMO: 1&gt;,
+    convention: YTMCalcType = &lt;YTMCalcType.US_TREASURY: 3&gt;,
 )
 </code>
 
@@ -786,7 +786,7 @@ clean_price_from_ytm(
     self,
     settle_dt: Date,
     ytm: float,
-    convention: YTMCalcType = &lt;YTMCalcType.UK_DMO: 1&gt;,
+    convention: YTMCalcType = &lt;YTMCalcType.US_TREASURY: 3&gt;,
 )
 </code>
 

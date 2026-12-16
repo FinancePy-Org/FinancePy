@@ -360,7 +360,9 @@ value(
 
 <div class="docstring">Determine mark to market value of a FRA contract based on the
 market FRA rate. We allow the pricing to have a different curve for
-the Libor index and the discounting of promised cash flows.</div>
+the Libor index and the discounting of promised cash flows. If pv_only
+is False, a (value, cashflow report) tuple is returned, as for the
+swap legs.</div>
 
 </div>
 

@@ -300,6 +300,7 @@ financepy.products.bonds.bond_future
     last_delivery_dt: Date,
     contract_size: int,
     cpn: float,
+    monthly_rounding: bool = False,
 ) -&gt; None</code>
 
 </div>
@@ -321,7 +322,10 @@ last_delivery_dt : Date
 contract_size : int
     Contract size in currency units (e.g. USD 100,000).
 cpn : float
-    Contract standard coupon rate, used for conversion factor calculations.</div>
+    Contract standard coupon rate, used for conversion factor calculations.
+monthly_rounding : bool
+    Whether the conversion factor rounds the time to maturity down to whole
+    months rather than whole quarters.</div>
 
 <h3>Methods</h3>
 <div class="member">
@@ -348,7 +352,8 @@ maturities to a standard contract coupon and maturity schedule.
 
 Steps:
 - Calculate years to maturity from 1st delivery date to bond maturity.
-- Round this maturity to the nearest 3-month (quarter year) multiple.
+- Round this maturity down to whole quarters, or to whole months if
+monthly_rounding is set.
 - Construct a hypothetical bond starting on the first delivery date
 with the standard contract coupon and rounded maturity.
 - Calculate the clean price of this hypothetical bond yielding the
@@ -458,10 +463,9 @@ delivery_years(
 </div>
 
 
-<div class="docstring">Calculate the fractional years from the first delivery date to the
-bond maturity.
-
-Uses ACT/ACT ISDA day count convention.
+<div class="docstring">Calculate the years from the first delivery date to the bond
+maturity, counted in whole years and whole months as in the CME
+conversion factor rules.
 
 Parameters
 ----------

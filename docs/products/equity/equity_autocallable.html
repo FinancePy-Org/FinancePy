@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="utf-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+>
+
+<title>equity autocallable - FinancePy</title>
+
+
+<style>
+
+:root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #172033;
+    --muted: #667085;
+    --border: #e3e8ef;
+    --primary: #3157a4;
+    --primary-dark: #243f78;
+    --primary-soft: #eef3ff;
+    --accent: #0f766e;
+    --code-bg: #f4f7fb;
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.05);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+}
+
+header {
+    background: linear-gradient(135deg, #172554 0%, #274690 100%);
+    color: white;
+    padding: 26px max(32px, calc((100vw - 1180px) / 2));
+    border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+}
+
+header p {
+    margin: 5px 0 0;
+    color: #dbe5ff;
+    font-size: 14px;
+}
+
+main {
+    max-width: 1180px;
+    margin: 28px auto 56px;
+    padding: 38px 48px 72px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+nav {
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 14px;
+}
+
+nav a, a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+a:hover { text-decoration: underline; }
+
+h1, h2, h3, h4 {
+    color: var(--text);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+}
+
+main > h1 {
+    margin: 0 0 14px;
+    font-size: 30px;
+}
+
+main > h1:not(:first-of-type) {
+    margin-top: 64px;
+    padding: 12px 0 10px;
+    color: var(--primary-dark);
+    font-size: 23px;
+    border-bottom: 2px solid #d9e3f7;
+}
+
+h2 {
+    margin: 38px 0 14px;
+    padding-bottom: 8px;
+    font-size: 21px;
+    border-bottom: 1px solid var(--border);
+}
+
+h3 {
+    margin: 28px 0 12px;
+    font-size: 17px;
+    color: var(--primary-dark);
+}
+
+h4 {
+    margin: 28px 0 9px;
+    font-size: 16px;
+}
+
+code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: .94em;
+}
+
+pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    line-height: 1.5;
+}
+
+.signature {
+    background: var(--code-bg);
+    border: 1px solid #dce4f0;
+    border-left: 4px solid var(--primary);
+    border-radius: 7px;
+    padding: 14px 16px;
+    margin: 10px 0 18px;
+    overflow-x: auto;
+    color: #24324a;
+}
+
+.signature code {
+    white-space: pre;
+    font-size: 13.5px;
+}
+
+.docstring {
+    white-space: pre-wrap;
+    line-height: 1.68;
+    color: #344054;
+    max-width: 92ch;
+}
+
+.member {
+    margin: 0 0 26px;
+    padding: 2px 0 22px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.member:last-child { border-bottom: 0; }
+
+.inheritance {
+    display: inline-block;
+    color: var(--muted);
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 10px;
+    margin: 0 0 16px;
+    font-size: 13px;
+}
+
+.source-name {
+    display: inline-block;
+    margin: 0 0 24px;
+    padding: 5px 9px;
+    color: #475467;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: "SFMono-Regular", Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+}
+
+.enum-members {
+    display: grid;
+    gap: 7px;
+    margin: 12px 0 26px;
+}
+
+.enum-members > div {
+    padding: 8px 11px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+.enum-members code:first-child {
+    color: var(--primary-dark);
+    font-weight: 650;
+}
+
+.package-list,
+.module-list { line-height: 1.9; }
+
+.module-list ul {
+    columns: 2;
+    column-gap: 32px;
+    padding-left: 22px;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.card {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 17px 18px;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .03);
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+
+.card:hover {
+    transform: translateY(-1px);
+    border-color: #cbd7eb;
+    box-shadow: 0 5px 16px rgba(16, 24, 40, .06);
+}
+
+.card h3 { margin: 0 0 6px; }
+.card p { margin: 0; color: var(--muted); font-size: 13px; }
+
+.generated {
+    margin-top: 64px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    color: #98a2b3;
+    font-size: 12.5px;
+}
+
+@media (max-width: 760px) {
+    header { padding: 22px 20px; }
+    main {
+        margin: 0;
+        padding: 28px 20px 56px;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    .module-list ul { columns: 1; }
+}
+
+</style>
+
+
+</head>
+
+<body>
+
+<header>
+
+<h1>FinancePy</h1>
+
+<p>FinancePy API Reference</p>
+
+</header>
+
+<main>
+<nav><a href="../../index.html">FinancePy</a> &rsaquo; <a href="../index.html">products</a> &rsaquo; <a href="index.html">equity</a> &rsaquo; equity autocallable</nav>
+<h1>equity autocallable</h1>
+
+<p class="source-name">
+financepy.products.equity.equity_autocallable
+</p>
+<h1>Class</h1>
+<section>
+
+<h2>EquityAutocallable</h2>
+
+
+<div class="signature">
+
+<code>EquityAutocallable(
+    start_dt: Date,
+    maturity_dt: Date,
+    freq_type: FrequencyTypes,
+    coupon: float,
+    autocall_barrier: float | list = 1.0,
+    coupon_barrier: float | None = None,
+    memory: bool = False,
+    knock_in_barrier: float | None = None,
+    knock_in_type: KnockInTypes = &lt;KnockInTypes.CONTINUOUS: 1&gt;,
+    notional: float = 1.0,
+    calendar_type: CalendarTypes = &lt;CalendarTypes.WEEKEND: 2&gt;,
+    bus_day_adjust_type: BusDayAdjustTypes = &lt;BusDayAdjustTypes.FOLLOWING: 2&gt;,
+    date_gen_rule_type: DateGenRuleTypes = &lt;DateGenRuleTypes.BACKWARD: 2&gt;,
+) -&gt; None</code>
+
+</div>
+
+
+<div class="inheritance">Inherits from: EquityOption</div>
+
+<div class="docstring">An equity autocallable note on a single stock. On each observation date
+the note is called, paying back the notional plus the coupon, if the stock
+is at or above the autocall barrier. Otherwise the coupon is paid if the
+stock is at or above the coupon barrier. With memory, a paid coupon also
+pays the coupons missed on earlier dates. A note that is never called
+repays the notional at maturity, unless the knock-in barrier was breached
+and the stock ends below its initial price, in which case the repayment is
+notional x final price / initial price.
+
+All barriers are fractions of the stock price on the start date. A Phoenix
+has a coupon barrier below the autocall barrier. A classic autocall, which
+pays the accumulated coupons only when called, has the coupon barrier equal
+to the autocall barrier and memory.</div>
+
+<h3>Methods</h3>
+<div class="member">
+
+<h4>value</h4>
+
+
+<div class="signature">
+
+<code>
+value(
+    self,
+    value_dt: Date,
+    stock_price: float,
+    discount_curve: DiscountCurve,
+    dividend_curve: DiscountCurve,
+    model: Model,
+    num_paths: int = 200000,
+    seed: int = 4242,
+)
+</code>
+
+</div>
+
+
+<div class="docstring">Value of the note by Monte Carlo, see value_mc. A fixed seed gives
+the same paths for bumped inputs, so the perturbation Greeks of
+EquityOption are stable.</div>
+
+</div>
+
+<div class="member">
+
+<h4>value_mc</h4>
+
+
+<div class="signature">
+
+<code>
+value_mc(
+    self,
+    value_dt: Date,
+    stock_price: float,
+    discount_curve: DiscountCurve,
+    dividend_curve: DiscountCurve,
+    model: Model,
+    num_paths: int = 200000,
+    seed: int = 4242,
+) -&gt; MCResult
+</code>
+
+</div>
+
+
+<div class="docstring">Value the note by Monte Carlo under the Black-Scholes model.
+
+The stock is simulated exactly from one observation date to the next,
+with the drift taken from the discount and dividend curves over each
+period, so there is no time-discretisation error. Antithetic paths are
+used and the standard error is estimated from the pair averages.
+
+A continuously monitored knock-in is handled with the Brownian bridge:
+given the stock on two consecutive observation dates, the probability
+that it crossed the barrier in between is
+
+    exp(-2 ln(S_1 / B) ln(S_2 / B) / (sigma^2 t)),
+
+so each path carries the probability that it never knocked in, instead
+of the result of a daily grid. This is exact for geometric Brownian
+motion.
+
+The note is valued on its start date, so value_dt must equal start_dt
+and stock_price is the initial price that the barriers refer to.</div>
+
+</div>
+
+
+</section>
+
+<div class="generated">
+
+Generated automatically from the FinancePy source code.
+Do not edit this file manually.
+
+</div>
+
+</main>
+
+</body>
+
+</html>

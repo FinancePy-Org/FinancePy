@@ -368,10 +368,19 @@ value(
 an index curve and an [optional] dividend curve. Discounting is based
 on a supplied discount curve as of the valuation date supplied.
 
-Each reset period is treated as an independent forward contract:
+Each reset period is treated as an independent forward contract on a
+fixed quantity Q whose notional is reset to Q * S at the start of the
+period. Period i pays Q * (S(t_i) - S(t_{i-1})) at its payment date:
 
-    PV_i = Q * S_0 * df_idx(0, t_{i-1}) * df_div(0, t_{i-1}) * df(0, t_i)
-            * [1 / (df_idx(0, t_i) * df_div(0, t_i)) - 1]
+    PV_i = Q * [F(t_i) - F(t_{i-1})] * df(t_pay_i) / df(value_dt)
+
+where F(t) is the forward equity price implied by S_0 = current_price:
+
+    F(t) = S_0 * [df_idx(value_dt) * df_div(value_dt)]
+               / [df_idx(t) * df_div(t)]
+
+Q * F(t_{i-1}) is the notional reported in last_notionals, which the
+rate leg of an EquitySwap accrues on.
 
 For the current (in-progress) period, current_price is the equity level
 at value_dt and current_reset_price is the fixing at the period start.
