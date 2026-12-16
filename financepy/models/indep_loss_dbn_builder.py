@@ -1,90 +1,119 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
+from typing import Sequence
+
 from numba import njit, float64, int64
 import numpy as np
 
 from ..utils.math import pair_gcd
 
+
 ########################################################################################
-
-
-from typing import Sequence
 
 
 @njit(float64[:](int64, float64[:], float64[:]), fastmath=True, cache=True)
 def indep_loss_dbn_hetero_adj_binomial(
     num_credits: int, cond_probs: Sequence[float], loss_ratio: Sequence[float]
 ) -> np.ndarray:
+    """Adjusted binomial on an average-loss grid (D. O'Kane).
 
-    # Algorithm due to D. O'Kane.
+    Loss ratios must be non-negative and sum to num_credits. Match the
+    conditional mean and, where admissible, the variance. Otherwise use
+    the closest variance attainable within this particular adjustment
+    family while retaining non-negative probabilities and the mean.
+    """
+    if num_credits < 0 or len(cond_probs) != num_credits or len(loss_ratio) != num_credits:
+        raise ValueError("Inconsistent credit array sizes")
 
-    num_losses = num_credits + 1
-    indep_dbn = np.zeros(num_losses)
+    indep_dbn = np.zeros(num_credits + 1)
+    if num_credits == 0:
+        indep_dbn[0] = 1.0
+        return indep_dbn
 
-    p = 0.0
-    for i_credit in range(0, num_credits):
-        p += loss_ratio[i_credit] * cond_probs[i_credit]
-    p = p / num_credits
+    # Compute mean and exact variance in a single pass.
+    mean_loss = 0.0
+    v_exact = 0.0
+    total_ratio = 0.0
+    for i in range(num_credits):
+        pi = cond_probs[i]
+        ri = loss_ratio[i]
+        if pi < 0.0 or pi > 1.0 or ri < 0.0:
+            raise ValueError("Invalid probability or loss ratio")
+        total_ratio += ri
+        mean_loss += ri * pi
+        v_exact += ri * ri * pi * (1.0 - pi)
 
+    if abs(total_ratio - num_credits) > 1e-8 * num_credits:
+        raise ValueError("Loss ratios must sum to num_credits")
+
+    p = mean_loss / num_credits
+    if p <= 0.0:
+        indep_dbn[0] = 1.0
+        return indep_dbn
+    if p >= 1.0:
+        indep_dbn[num_credits] = 1.0
+        return indep_dbn
+
+    # Endpoint recursion is fast for typical index portfolios.
+    # If its starting mass underflows or is subnormal, use a recurrence
+    # centred on the mode, followed by normalisation.
     if p < 0.5:
+        seed = (1.0 - p) ** num_credits
+    else:
+        seed = p ** num_credits
+
+    if seed < 1e-280:
+        mode = min(int((num_credits + 1) * p), num_credits)
+        indep_dbn[mode] = 1.0
         ratio = p / (1.0 - p)
-        indep_dbn[0] = (1.0 - p) ** num_credits
-        for i in range(1, num_losses):
+        for i in range(mode + 1, num_credits + 1):
+            indep_dbn[i] = indep_dbn[i - 1] * ratio * (num_credits - i + 1.0) / i
+        ratio = (1.0 - p) / p
+        for i in range(mode - 1, -1, -1):
+            indep_dbn[i] = indep_dbn[i + 1] * ratio * (i + 1.0) / (num_credits - i)
+        indep_dbn /= np.sum(indep_dbn)
+    elif p < 0.5:
+        ratio = p / (1.0 - p)
+        indep_dbn[0] = seed
+        for i in range(1, num_credits + 1):
             indep_dbn[i] = indep_dbn[i - 1] * ratio * (num_credits - i + 1.0) / i
     else:
         ratio = (1.0 - p) / p
-        indep_dbn[num_credits] = p**num_credits
+        indep_dbn[num_credits] = seed
         for i in range(num_credits - 1, -1, -1):
             indep_dbn[i] = indep_dbn[i + 1] * ratio * (i + 1.0) / (num_credits - i)
 
-    v_approx = 0.0
-    v_exact = 0.0
-
-    for i_credit in range(0, num_credits):
-        loss_ratio2 = loss_ratio[i_credit] ** 2
-        v_approx += loss_ratio2 * p * (1.0 - p)
-        v_exact += loss_ratio2 * cond_probs[i_credit] * (1.0 - cond_probs[i_credit])
-
-    ####################################################################
-    # mean_loss = p * num_credits
-    # mean_above = round(mean_loss + 1)
-    # mean_below = round(mean_loss)
-
-    # See https://github.com/domokane/FinancePy/issues/265#issuecomment-5710467642
-
-    mean_loss = p * num_credits
-    mean_below = min(
-        int(np.floor(mean_loss)),
-        num_credits - 1,
-    )
+    v_approx = num_credits * p * (1.0 - p)
+    mean_below = min(int(np.floor(mean_loss)), num_credits - 1)
     mean_above = mean_below + 1
+    theta = mean_loss - mean_below
+    v_min = theta * (1.0 - theta)
+    denom = v_approx - v_min
 
-    #####################################################################
+    if denom <= 1e-14:
+        return indep_dbn
 
-    if mean_above > num_credits:
-        mean_above = num_credits
+    alpha = (v_exact - v_min) / denom
 
-    diff_above = mean_above - mean_loss
-    diff_below = mean_below - mean_loss
+    # The adjustment is a mixture of the binomial and a two-point
+    # distribution. Alpha may exceed 1, but only until one of the two
+    # modified probabilities becomes zero. Bound alpha to this interval.
+    alpha = max(alpha, 0.0)
+    w_below = 1.0 - theta
+    w_above = theta
+    b_below = indep_dbn[mean_below]
+    b_above = indep_dbn[mean_above]
+    if w_below > b_below:
+        alpha = min(alpha, w_below / (w_below - b_below))
+    if w_above > b_above:
+        alpha = min(alpha, w_above / (w_above - b_above))
 
-    # DOK - TO DO - SIMPLIFY THIS CODE AS PER JOD PAPER
-    term = diff_above * diff_above + (diff_below * diff_below - diff_above * diff_above) * diff_above
+    for i in range(num_credits + 1):
+        indep_dbn[i] *= alpha
 
-    numer = v_exact - term
-    denom = v_approx - term
-
-    if abs(denom) < 1e-30:
-        denom = 1e-30
-
-    alpha = numer / denom
-    epsilon_below = (1.0 - alpha) * diff_above
-    epsilon_above = (1.0 - alpha) - epsilon_below
-
-    for i_loss_unit in range(0, num_losses):
-        indep_dbn[i_loss_unit] *= alpha
-
-    indep_dbn[int(mean_below)] += epsilon_below
-    indep_dbn[int(mean_above)] += epsilon_above
+    # max guards against tiny negative round-off at the admissible limit.
+    indep_dbn[mean_below] = max(0.0, alpha * b_below + (1.0 - alpha) * w_below)
+    indep_dbn[mean_above] = max(0.0, alpha * b_above + (1.0 - alpha) * w_above)
     return indep_dbn
 
 
@@ -93,22 +122,17 @@ def indep_loss_dbn_hetero_adj_binomial(
 
 @njit(float64(float64[:]), fastmath=True, cache=True)
 def portfolio_gcd(actual_losses: Sequence[float]) -> float:
-
-    num_credits = len(actual_losses)
+    """GCD of loss amounts rounded to a grid of 1e-6."""
     scaling = 1000000
-
     temp = 0
-
-    for i_credit in range(0, num_credits):
-        num2 = int(abs(actual_losses[i_credit]) * scaling)
+    for i in range(len(actual_losses)):
+        num2 = int(round(abs(actual_losses[i]) * scaling))
         if num2 != 0:
             if temp == 0:
                 temp = num2
             else:
                 temp = pair_gcd(temp, num2)
-
-    portfolio_gcd = float(temp / scaling)
-    return portfolio_gcd
+    return float(temp / scaling)
 
 
 ########################################################################################
@@ -118,29 +142,45 @@ def portfolio_gcd(actual_losses: Sequence[float]) -> float:
 def indep_loss_dbn_recursion_gcd(
     num_credits: int, cond_default_probs: Sequence[float], loss_units: Sequence[float]
 ) -> np.ndarray:
+    """Exact independent loss recursion on a non-negative integer grid."""
+    if num_credits < 0 or len(cond_default_probs) != num_credits or len(loss_units) != num_credits:
+        raise ValueError("Inconsistent credit array sizes")
 
     num_loss_units = 1
-    for i in range(0, len(loss_units)):
-        num_loss_units += int(loss_units[i])
+    for i in range(num_credits):
+        loss = int(round(loss_units[i]))
+        if loss < 0 or abs(loss_units[i] - loss) > 1e-8:
+            raise ValueError("Loss units must be non-negative integers")
+        num_loss_units += loss
 
-    prev_dbn = np.zeros(num_loss_units)
-    prev_dbn[0] = 1.0
+    dbn = np.zeros(num_loss_units)
+    dbn[0] = 1.0
+    max_loss = 0
 
-    small = 1e-10
-    next_dbn = np.zeros(num_loss_units)
-
-    for i_credit in range(0, num_credits):
-
+    for i_credit in range(num_credits):
         p = cond_default_probs[i_credit]
-        loss = (int)(loss_units[i_credit] + small)
+        if p < 0.0 or p > 1.0:
+            raise ValueError("Invalid conditional default probability")
+        loss = int(round(loss_units[i_credit]))
+        if loss == 0 or p == 0.0:
+            continue
 
-        for i_loss_unit in range(0, loss):
-            next_dbn[i_loss_unit] = prev_dbn[i_loss_unit] * (1.0 - p)
+        q = 1.0 - p
+        new_max = max_loss + loss
 
-        for i_loss_unit in range(loss, num_loss_units):
-            next_dbn[i_loss_unit] = prev_dbn[i_loss_unit - loss] * p + prev_dbn[i_loss_unit] * (1.0 - p)
+        # Newly reachable loss levels (no old mass at these levels).
+        for k in range(new_max, max(max_loss, loss - 1), -1):
+            dbn[k] = p * dbn[k - loss]
 
-        for i_loss_unit in range(0, num_loss_units):
-            prev_dbn[i_loss_unit] = next_dbn[i_loss_unit]
+        # Levels accessible with and without default. Descending order
+        # preserves the old value of dbn[k-loss].
+        for k in range(max_loss, loss - 1, -1):
+            dbn[k] = q * dbn[k] + p * dbn[k - loss]
 
-    return next_dbn
+        # Levels below this credit's loss can only occur without default.
+        for k in range(min(loss, max_loss + 1)):
+            dbn[k] *= q
+
+        max_loss = new_max
+
+    return dbn

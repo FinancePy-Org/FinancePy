@@ -1,15 +1,6 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_model_cir 
-Row#  4  WARNING: Calculation time has changed by -56.10  percent. 
-Row#  5  WARNING: Calculation time has changed by -60.54  percent. 
-Row#  8  WARNING: Calculation time has changed by -53.72  percent. 
-Row#  9  WARNING: Calculation time has changed by -56.66  percent. 
-Row#  12  WARNING: Calculation time has changed by -54.45  percent. 
-Row#  13  WARNING: Calculation time has changed by -53.88  percent. 
-Row#  15  WARNING: Calculation time has changed by -51.57  percent. 
-Row#  17  WARNING: Calculation time has changed by -54.02  percent. 
-Row#  19  WARNING: Calculation time has changed by -55.62  percent. 
-Row#  20  WARNING: Calculation time has changed by -57.18  percent. 
-Row#  21  WARNING: Calculation time has changed by -55.60  percent. 
-Row#  22  WARNING: Calculation time has changed by -58.53  percent. 
+Row#  3  WARNING: Calculation time has changed by -51.99  percent. 
+Row#  8  WARNING: Calculation time has changed by -51.61  percent. 
+Row#  15  WARNING: Calculation time has changed by -50.41  percent. 
 Analysis of  regression_test_model_cir  completed with  0  errors and  21  warnings. 
 NUM LINES: 23 ====> ERRORS: 0  WARNINGS: 21 

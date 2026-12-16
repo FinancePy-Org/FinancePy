@@ -272,8 +272,8 @@ def normpdf(x: float):
 
 @njit(float64(float64), fastmath=True, cache=True)
 def normcdf(x):
-    """Fast Normal CDF function based on Hull OFAODS  4th Edition Page 252.
-    This function is accurate to 6 decimal places."""
+    """Fast normal CDF based on Hull OFAODS,
+    4th Edition, page 252."""
 
     a1 = 0.319381530
     a2 = -0.356563782
@@ -282,20 +282,17 @@ def normcdf(x):
     a5 = 1.330274429
     g = 0.2316419
 
-    k = 1.0 / (1.0 + g * np.abs(x))
-    k2 = k * k
-    k3 = k2 * k
-    k4 = k3 * k
-    k5 = k4 * k
+    k = 1.0 / (1.0 + g * abs(x))
+
+    # Evaluate polynomial using Horner's method.
+    c = k * (a1 + k * (a2 + k * (a3 + k * (a4 + k * a5))))
+
+    tail = c * np.exp(-0.5 * x * x) * INV_ROOT_2_PI
 
     if x >= 0.0:
-        c = a1 * k + a2 * k2 + a3 * k3 + a4 * k4 + a5 * k5
-        phi = 1.0 - c * np.exp(-x * x / 2.0) * INV_ROOT_2_PI
-    else:
-        phi = 1.0 - normcdf(-x)
+        return 1.0 - tail
 
-    return phi
-
+    return tail
 
 ########################################################################################
 

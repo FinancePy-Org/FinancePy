@@ -21,6 +21,39 @@ MIN_Z = -7.0
 
 
 @njit(fastmath=True, cache=True)
+def _prepare_conditional_parameters(num_credits, default_probs, beta_vector):
+    """Precompute the affine arguments of the conditional normal CDF."""
+    if num_credits <= 0 or len(default_probs) != num_credits or len(beta_vector) != num_credits:
+        raise FinError("Inconsistent credit array sizes.")
+    thresholds = np.zeros(num_credits)
+    a = np.zeros(num_credits)
+    b = np.zeros(num_credits)
+    for i in range(num_credits):
+        p = default_probs[i]
+        beta = beta_vector[i]
+        if p < 0.0 or p > 1.0 or abs(beta) > 1.0:
+            raise FinError("Invalid default probability or beta.")
+        if 0.0 < p < 1.0 and beta != 0.0:
+            thresholds[i] = norminvcdf(p)
+            if abs(beta) < 1.0:
+                inv_denom = 1.0 / np.sqrt(1.0 - beta * beta)
+                a[i] = thresholds[i] * inv_denom
+                b[i] = beta * inv_denom
+    return thresholds, a, b
+
+
+@njit(fastmath=True, cache=True, inline="always")
+def _conditional_probability(p, beta, threshold, a, b, z):
+    if p == 0.0 or p == 1.0 or beta == 0.0:
+        return p
+    if beta == 1.0:
+        return 1.0 if z < threshold else 0.0
+    if beta == -1.0:
+        return 1.0 if z > -threshold else 0.0
+    return normcdf(a - b * z)
+
+
+@njit(fastmath=True, cache=True)
 def gauss_loss_dbn_recursion_gcd(
     num_credits: int,
     default_probs: Sequence[float],
@@ -40,9 +73,12 @@ def gauss_loss_dbn_recursion_gcd(
     if len(beta_vector) != num_credits:
         raise FinError("Beta vector length must equal num credits.")
 
+    if num_integration_steps <= 0:
+        raise FinError("Number of integration steps must be positive.")
+
     num_loss_units = 1
     for lu in loss_units:
-        num_loss_units += int(lu)
+        num_loss_units += int(round(lu))
 
     uncond_loss_dbn = np.zeros(num_loss_units)
 
@@ -51,26 +87,15 @@ def gauss_loss_dbn_recursion_gcd(
 
     cond_default_probs = np.zeros(num_credits)
 
-    thresholds = np.zeros(num_credits)
-    for i_credit in range(0, int(num_credits)):
-        thresholds[i_credit] = norminvcdf(default_probs[i_credit])
+    thresholds, a, b = _prepare_conditional_parameters(
+        num_credits, default_probs, beta_vector
+    )
 
-    for _ in range(0, num_integration_steps):
-        for i_credit in range(0, num_credits):
-            beta = beta_vector[i_credit]
-
-            if beta == 1.0:
-                cond_default_probs[i_credit] = (
-                    1.0 if z < thresholds[i_credit] else 0.0
-                )
-            elif beta == -1.0:
-                cond_default_probs[i_credit] = (
-                    1.0 if z > -thresholds[i_credit] else 0.0
-                )
-            else:
-                denom = np.sqrt(1.0 - beta * beta)
-                argz = (thresholds[i_credit] - beta * z) / denom
-                cond_default_probs[i_credit] = normcdf(argz)
+    for _ in range(num_integration_steps):
+        for i in range(num_credits):
+            cond_default_probs[i] = _conditional_probability(
+                default_probs[i], beta_vector[i], thresholds[i], a[i], b[i], z
+            )
 
         indep_dbn = indep_loss_dbn_recursion_gcd(
             num_credits, cond_default_probs, loss_units
@@ -99,6 +124,8 @@ def gauss_homog_basket_loss_dbn_adaptive(
     tol=1e-8,
     max_steps=12800,
 ):
+    if initial_steps <= 0 or max_steps < 2 * initial_steps or tol <= 0.0:
+        raise FinError("Invalid adaptive integration parameters.")
     num_steps = initial_steps
 
     prev = gauss_homog_basket_loss_dbn(
@@ -127,8 +154,6 @@ def gauss_homog_basket_loss_dbn_adaptive(
         )
 
         err = max(err_pmf, err_cdf)
-
-#        print(num_steps, err, tol)
 
         if err < tol:
             return curr
@@ -159,6 +184,9 @@ def gauss_homog_basket_loss_dbn(
 
     if len(beta_vector) != num_credits:
         raise FinError("Number of beta values must equal number of credits")
+
+    if len(recovery_rates) != num_credits:
+        raise FinError("Number of recovery rates must equal number of credits")
 
     for i_credit in range(1, num_credits):
         if recovery_rates[i_credit] != recovery_rates[0]:
@@ -206,8 +234,8 @@ def gauss_homog_basket_loss_dbn(
 
 
 @njit(
-    float64(float64, float64, int64, float64[:], float64[:], float64[:], int64),
     fastmath=True,
+    cache=True,
 )
 def gauss_tranche_surv_prob_recursion(
     k1: float,
@@ -227,6 +255,10 @@ def gauss_tranche_surv_prob_recursion(
 
     if k1 >= k2:
         raise FinError("k_1 >= k_2")
+    if num_credits <= 0 or len(survival_probs) != num_credits or len(recovery_rates) != num_credits or len(beta_vector) != num_credits:
+        raise FinError("Inconsistent credit array sizes.")
+    if num_integration_steps <= 0:
+        raise FinError("Number of integration steps must be positive.")
 
     common_recovery_flag = 1
 
@@ -238,11 +270,6 @@ def gauss_tranche_surv_prob_recursion(
 
     gcd = 0.0
 
-    m = 0.0
-    for i in range(0, len(beta_vector)):
-        m += beta_vector[i]
-    m /= len(beta_vector)
-
     if common_recovery_flag == 1:
         gcd = loss_amounts[0]
     else:
@@ -252,11 +279,12 @@ def gauss_tranche_surv_prob_recursion(
         return 1.0
 
     loss_units = np.zeros(num_credits)
-    num_loss_units = 1  # this is the zero loss
-
-    for i_credit in range(0, num_credits):
-        loss_units[i_credit] = loss_amounts[i_credit] / gcd
-        num_loss_units = num_loss_units + loss_units[i_credit]
+    for i_credit in range(num_credits):
+        if common_recovery_flag == 1:
+            loss_units[i_credit] = 1.0
+        else:
+            # Use the same 1e-6 grid as portfolio_gcd.
+            loss_units[i_credit] = round(loss_amounts[i_credit] * 1e6) / round(gcd * 1e6)
 
     default_probs = np.zeros(num_credits)
 
@@ -272,7 +300,7 @@ def gauss_tranche_surv_prob_recursion(
     )
 
     tranche_el = 0.0
-    for i_loss_unit in range(0, int(num_loss_units)):
+    for i_loss_unit in range(len(loss_dbn)):
         loss = i_loss_unit * gcd
         tranche_loss = min(loss, k2) - min(loss, k1)
         tranche_el = tranche_el + tranche_loss * loss_dbn[i_loss_unit]
@@ -284,7 +312,7 @@ def gauss_tranche_surv_prob_recursion(
 ########################################################################################
 
 
-@njit(float64(float64, float64, float64, float64), fastmath=True, cache=True)
+@njit(fastmath=True, cache=True)
 def gauss_approx_tranche_loss(
     k1: float,
     k2: float,
@@ -293,12 +321,11 @@ def gauss_approx_tranche_loss(
 ) -> float:
 
     if abs(sigma) < 1e-6:
-        tranche_loss = 0.0
-        if mu > k1:
-            tranche_loss += mu - k1
+        tranche_loss = (
+            max(mu - k1, 0.0)
+            - max(mu - k2, 0.0)
+        )
 
-        if mu > k2:
-            tranche_loss -= mu - k2
     else:
 
         d1 = (mu - k1) / sigma
@@ -321,7 +348,6 @@ def gauss_approx_tranche_loss(
 
 
 @njit(
-    float64(float64, float64, int64, float64[:], float64[:], float64[:], int64),
     fastmath=True,
     cache=True,
 )
@@ -344,21 +370,19 @@ def gauss_tranch_surv_prob_gauss_fit(
 
     if k1 >= k2:
         raise FinError("k_1 >= k_2")
+    if num_credits <= 0 or len(survival_probs) != num_credits or len(recovery_rates) != num_credits or len(beta_vector) != num_credits:
+        raise FinError("Inconsistent credit array sizes.")
+    if num_integration_steps <= 0:
+        raise FinError("Number of integration steps must be positive.")
 
-    default_probs = [0.0] * num_credits
-    for i_credit in range(0, num_credits):
-        default_probs[i_credit] = 1.0 - survival_probs[i_credit]
-
+    default_probs = 1.0 - survival_probs
+    thresholds, a, b = _prepare_conditional_parameters(
+        num_credits, default_probs, beta_vector
+    )
     dz = 2.0 * abs(MIN_Z) / num_integration_steps
-    z = MIN_Z
-
-    thresholds = np.zeros(num_credits)
-    losses = np.zeros(num_credits)
-
-    for i_credit in range(0, num_credits):
-        pd = 1.0 - survival_probs[i_credit]
-        thresholds[i_credit] = norminvcdf(pd)
-        losses[i_credit] = (1.0 - recovery_rates[i_credit]) / num_credits
+    z = MIN_Z + 0.5 * dz
+    losses = (1.0 - recovery_rates) / num_credits
+    losses_squared = losses * losses
 
     v = 0.0
     for _ in range(0, num_integration_steps):
@@ -368,12 +392,12 @@ def gauss_tranch_surv_prob_gauss_fit(
 
         # calculate the mean and variance of the conditional loss distribution
         for i_credit in range(0, num_credits):
-            beta = beta_vector[i_credit]
-            denom = np.sqrt(1.0 - beta * beta)
-            argz = (thresholds[i_credit] - beta * z) / denom
-            condprob = normcdf(argz)
+            condprob = _conditional_probability(
+                default_probs[i_credit], beta_vector[i_credit],
+                thresholds[i_credit], a[i_credit], b[i_credit], z
+            )
             mu += condprob * losses[i_credit]
-            var += (losses[i_credit] ** 2) * condprob * (1.0 - condprob)
+            var += losses_squared[i_credit] * condprob * (1.0 - condprob)
 
         sigma = np.sqrt(var)
         el = gauss_approx_tranche_loss(k1, k2, mu, sigma)
@@ -391,7 +415,6 @@ def gauss_tranch_surv_prob_gauss_fit(
 
 
 @njit(
-    float64[:](int64, float64[:], float64[:], float64[:], int64),
     fastmath=True,
     cache=True,
 )
@@ -405,26 +428,23 @@ def gauss_loss_dbn_hetero_adj_binomial(
     """Get the portfolio loss distribution using the adjusted binomial
     approximation to the conditional loss distribution."""
 
+    if num_integration_steps <= 0 or len(loss_ratio) != num_credits:
+        raise FinError("Invalid integration steps or loss ratio size.")
     num_loss_units = num_credits + 1
     cond_default_probs = np.zeros(num_credits)
     uncond_loss_dbn = np.zeros(num_loss_units)
-    indep_dbn = np.zeros(num_loss_units)
-
-    # Determine default threshold for each credit
-    thresholds = np.zeros(num_credits)
-    for i_credit in range(0, num_credits):
-        thresholds[i_credit] = norminvcdf(default_probs[i_credit])
+    thresholds, a, b = _prepare_conditional_parameters(
+        num_credits, default_probs, beta_vector
+    )
 
     dz = 2.0 * abs(MIN_Z) / num_integration_steps
-    z = MIN_Z
+    z = MIN_Z + 0.5 * dz
 
-    for _ in range(0, num_integration_steps):
-
-        for i_credit in range(0, num_credits):
-            beta = beta_vector[i_credit]
-            denom = np.sqrt(1.0 - beta * beta)
-            argz = (thresholds[i_credit] - beta * z) / denom
-            cond_default_probs[i_credit] = normcdf(argz)
+    for _ in range(num_integration_steps):
+        for i in range(num_credits):
+            cond_default_probs[i] = _conditional_probability(
+                default_probs[i], beta_vector[i], thresholds[i], a[i], b[i], z
+            )
 
         indep_dbn = indep_loss_dbn_hetero_adj_binomial(
             num_credits, cond_default_probs, loss_ratio
@@ -447,7 +467,6 @@ def gauss_loss_dbn_hetero_adj_binomial(
 
 
 @njit(
-    float64(float64, float64, int64, float64[:], float64[:], float64[:], int64),
     fastmath=True,
     cache=True,
 )
@@ -470,6 +489,10 @@ def gauss_tranche_surv_prob_adj_binomial(
 
     if k1 >= k2:
         raise FinError("k_1 >= k_2")
+    if num_credits <= 0 or len(survival_probs) != num_credits or len(recovery_rates) != num_credits or len(beta_vector) != num_credits:
+        raise FinError("Inconsistent credit array sizes.")
+    if num_integration_steps <= 0:
+        raise FinError("Number of integration steps must be positive.")
 
     default_probs = np.zeros(num_credits)
     for i_credit in range(0, num_credits):
@@ -479,6 +502,8 @@ def gauss_tranche_surv_prob_adj_binomial(
     for i_credit in range(0, num_credits):
         total_loss += 1.0 - recovery_rates[i_credit]
     total_loss /= num_credits
+    if total_loss == 0.0:
+        return 1.0
 
     avg_loss = total_loss / num_credits
 
@@ -503,3 +528,5 @@ def gauss_tranche_surv_prob_adj_binomial(
 
     q = 1.0 - tranche_el / (k2 - k1)
     return q
+
+

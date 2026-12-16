@@ -49,11 +49,6 @@ Row#  353  HEADER:  ==> ['HEADER', 'FIELD', 'VALUE']
 Row#  353  GOLDEN : ==> RESULTS,Convexity = ,9.67020893 
 Row#  353  COMPARE: ==> RESULTS,Convexity = ,9.63383918 
  
-Row#  356  ERROR -  1  DIFFERENCE(S) IN ROW  356 
-Row#  356  HEADER:  ==> ['HEADER', 'FIELD', 'VALUE'] 
-Row#  356  GOLDEN : ==> RESULTS,Discounted on LIBOR Curve ASW:,115.29027264 
-Row#  356  COMPARE: ==> RESULTS,Discounted on LIBOR Curve ASW:,116.07308723 
- 
 Row#  357  ERROR -  1  DIFFERENCE(S) IN ROW  357 
 Row#  357  HEADER:  ==> ['HEADER', 'FIELD', 'VALUE'] 
 Row#  357  GOLDEN : ==> RESULTS,Discounted on LIBOR Curve OAS:,119.04690567 
@@ -174,5 +169,5 @@ Row#  411  HEADER:  ==> ['HEADER', 'SETTLEMENT', 'DIRTY PRICE', 'ACCRUED', 'CLEA
 Row#  411  GOLDEN : ==> RESULTS,WED 01 APR 2020,101.22047654,1.24316940,99.97730714 
 Row#  411  COMPARE: ==> RESULTS,WED 01 APR 2020,101.19815668,1.24316940,99.95498728 
  
-Analysis of  regression_test_bond  completed with  49  errors and  0  warnings. 
-NUM LINES: 429 ====> ERRORS: 49  WARNINGS: 0 
+Analysis of  regression_test_bond  completed with  48  errors and  0  warnings. 
+NUM LINES: 429 ====> ERRORS: 48  WARNINGS: 0 

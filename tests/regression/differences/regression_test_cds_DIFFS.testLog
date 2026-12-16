@@ -1,3 +1,4 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_cds 
+Row#  2  WARNING: Calculation time has changed by 61.12  percent. 
 Analysis of  regression_test_cds  completed with  0  errors and  1  warnings. 
 NUM LINES: 135 ====> ERRORS: 0  WARNINGS: 1 

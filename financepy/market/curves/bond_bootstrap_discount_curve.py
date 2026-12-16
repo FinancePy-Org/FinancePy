@@ -178,8 +178,16 @@ class BondBootstrapDiscountCurve(DiscountCurve):
                 bond.payment_dts,
                 bond.flow_amounts,
             ):
+
                 if cpn_dt > self.anchor_dt:
+
                     amt = flow
+
+                    # Exclude the next coupon if trading ex-dividend
+                    if cpn_dt == bond._ncd and self.anchor_dt > bond.ex_div_dt:
+                        amt = 0.0
+
+                    # Always include redemption at maturity
                     if pmt_dt == bond.payment_dts[-1]:
                         amt += 1.0
 
