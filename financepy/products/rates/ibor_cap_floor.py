@@ -135,15 +135,15 @@ class IborCapFloor:
 
     def value(self, value_dt: Date, libor_curve: DiscountCurve, model: Model):
         """Value the cap or floor using the chosen model which specifies
-        the volatility of the Ibor rate to the cap start date. Bachelier and
-        NormalSABR permit negative strikes."""
+        the volatility of the Ibor rate to the cap start date. Bachelier,
+        NormalSABR and the shifted models permit negative strikes."""
 
         check_curve_dt(value_dt, libor_curve)
 
         num_options = len(self.caplet_floorlet_dates)
         strike_rate = self.strike_rate
 
-        if strike_rate < 0.0 and not isinstance(model, (Bachelier, NormalSABR)):
+        if strike_rate < 0.0 and not isinstance(model, (Bachelier, NormalSABR, BlackShifted, SABRShifted)):
             raise FinError("Strike < 0.0")
 
         if num_options <= 1:

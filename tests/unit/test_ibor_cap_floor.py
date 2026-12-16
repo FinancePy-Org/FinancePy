@@ -1,5 +1,7 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
+import pytest
+
 from financepy.models.hw_tree import HWTree
 from financepy.models.sabr_shifted import SABRShifted
 from financepy.models.sabr import SABR
@@ -8,7 +10,7 @@ from financepy.models.bachelier import Bachelier
 from financepy.models.black import Black
 from financepy.utils.global_types import SwapTypes
 from financepy.utils.date import Date
-from financepy.utils.day_count import DayCountTypes
+from financepy.utils.day_count import DayCount, DayCountTypes
 from financepy.utils.frequency import FrequencyTypes
 from financepy.market.curves.ibor_single_curve import IborSingleCurve
 from financepy.products.rates.ibor_deposit import IborDeposit
@@ -181,3 +183,28 @@ def test_floor():
     assert round(cvalue4, 0) == 29258
     assert round(cvalue5, 0) == 80997
     assert round(cvalue6, 0) == 29258
+
+
+@pytest.mark.parametrize(
+    "model",
+    [BlackShifted(0.25, 0.02), SABRShifted(0.013, 0.5, 0.5, 0.5, 0.02)],
+    ids=["black_shifted", "sabr_shifted"],
+)
+def test_shifted_models_value_negative_strike(model):
+    # Cap minus floor must equal the strip of forward payoffs fwd - k
+    k = -0.005
+    cap = IborCapFloor(start_dt, maturity_dt, CapFloorTypes.CAP, k)
+    floor = IborCapFloor(start_dt, maturity_dt, CapFloorTypes.FLOOR, k)
+    cap_minus_floor = cap.value(value_dt, libor_curve, model) - floor.value(
+        value_dt, libor_curve, model
+    )
+
+    dc = DayCount(cap.accrual_dc_type)
+    dts = cap.caplet_floorlet_dates
+    strip = sum(
+        libor_curve.df(e)
+        * dc.year_frac(s, e)[0]
+        * (libor_curve.fwd_rate(s, e, cap.accrual_dc_type) - k)
+        for s, e in zip(dts[:-1], dts[1:])
+    )
+    assert cap_minus_floor == pytest.approx(strip * cap.notional, rel=1e-9)
