@@ -183,3 +183,20 @@ def test_european_index_option_greeks_scale_with_num_options():
     for greek in ("delta", "gamma", "vega", "theta"):
         expected = 100.0 * getattr(unit, greek)(value_dt, 105.0, discount_curve, model)
         assert getattr(position, greek)(value_dt, 105.0, discount_curve, model) == pytest.approx(expected), greek
+
+
+########################################################################################
+
+
+def test_implied_volatility_round_trip_with_num_options():
+    """value() scales with num_options, so implied_volatility() must take the
+    position price and return the model volatility."""
+
+    value_dt = Date(1, 1, 2026)
+    expiry_dt = Date(1, 1, 2027)
+    discount_curve = FlatDiscountCurve(value_dt, 0.04)
+    model = Black(0.25)
+    position = EquityIndexOption(expiry_dt, 100.0, OptionTypes.EUROPEAN_CALL, 10.0)
+    price = position.value(value_dt, 105.0, discount_curve, model)
+    sigma = position.implied_volatility(value_dt, 105.0, discount_curve, model, price)
+    assert sigma == pytest.approx(0.25)

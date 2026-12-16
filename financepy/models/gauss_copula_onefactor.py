@@ -298,7 +298,7 @@ def gauss_approx_tranche_loss(
             tranche_loss += mu - k1
 
         if mu > k2:
-            tranche_loss += mu - k2
+            tranche_loss -= mu - k2
     else:
 
         d1 = (mu - k1) / sigma

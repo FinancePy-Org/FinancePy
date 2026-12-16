@@ -302,6 +302,30 @@ def test_italy_st_francis_national_holiday_from_2026():
     assert cal.is_business_day(Date(4, 10, 2024))
 
 
+def test_japan_holiday_rules_before_2007():
+    cal = Calendar(CalendarTypes.JAPAN)
+
+    # Until 2007 a Sunday holiday moved only to the Monday after it, and
+    # a citizens' holiday (4 May) was not a national holiday, so it had
+    # no substitute. These were working days.
+    for dt in [Date(6, 5, 1992), Date(6, 5, 1997), Date(6, 5, 1998), Date(6, 5, 2003)]:
+        assert cal.is_business_day(dt), dt
+
+    # 5 May 2002 was a Sunday, so the Monday was a substitute holiday
+    assert not cal.is_business_day(Date(6, 5, 2002))
+
+    # Citizens' holidays start in 1986
+    assert cal.is_business_day(Date(4, 5, 1983))
+    assert not cal.is_business_day(Date(4, 5, 1988))
+
+    # Imperial one-off holidays
+    for dt in [Date(24, 2, 1989), Date(12, 11, 1990), Date(9, 6, 1993)]:
+        assert not cal.is_business_day(dt), dt
+
+    # The 2007 rule is unchanged: 3 May 2026 is a Sunday, so 6 May is off
+    assert not cal.is_business_day(Date(6, 5, 2026))
+
+
 @pytest.mark.parametrize(
     "calendar_type", [CalendarTypes.UNITED_KINGDOM, CalendarTypes.LONDON]
 )

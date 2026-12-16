@@ -185,7 +185,7 @@ class EquityFixedLookbackOption(EquityOption):
         volatility = model.volatility
 
         mu = r - q
-        num_time_steps = int(t_exp * num_steps_per_year)
+        num_time_steps = max(1, int(t_exp * num_steps_per_year))
 
         opt_type = self.opt_type
         k = self.strike_price

@@ -89,6 +89,23 @@ class CDSIndexOption:
 
     ###########################################################################
 
+    def _cds(self, step_in_dt: Date, running_cpn: float):
+        """Create a CDS to the maturity date with the conventions of this option."""
+        return CDS(
+            step_in_dt,
+            self.maturity_dt,
+            running_cpn,
+            1.0,
+            True,
+            self.freq_type,
+            self.accrual_dc_type,
+            self.calendar_type,
+            self.bus_day_adjust_type,
+            self.date_gen_rule_type,
+        )
+
+    ###########################################################################
+
     def value_adjusted_black(self, value_dt: Date, index_curve: DiscountCurve, index_recovery: float, libor_curve: DiscountCurve, sigma: float):
         """This approach uses two adjustments to black's option pricing
         model to value an option on a CDS index."""
@@ -106,7 +123,7 @@ class CDSIndexOption:
         df = libor_curve.df(self.expiry_dt)
         q_expiry_index = index_curve.survival_prob(t_exp)
 
-        cds = CDS(value_dt, self.maturity_dt, k)
+        cds = self._cds(value_dt, k)
         strike_curve = CDSCurve(value_dt, [cds], libor_curve, index_recovery)
         #        qExpiryStrike = strike_curve.surv_prob(time_to_expiry)
 
@@ -162,7 +179,7 @@ class CDSIndexOption:
         k = self.strike_cpn
         c = self.index_cpn
 
-        strike_cds = CDS(self.expiry_dt, self.maturity_dt, self.strike_cpn, 1.0)
+        strike_cds = self._cds(self.expiry_dt, self.strike_cpn)
 
         strike_curve = CDSCurve(value_dt, [strike_cds], libor_curve, index_recovery)
         strike_rpv01s = strike_cds.rpv01(value_dt, strike_curve)

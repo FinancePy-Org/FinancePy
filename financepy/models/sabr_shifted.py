@@ -18,7 +18,15 @@ from ..utils.helpers import label_to_string
 @njit(fastmath=True, cache=True)
 def _x(rho: float, z: float) -> float:
     """Return function x used in Hagan's 2002 SABR lognormal vol expansion."""
-    a = (1.0 - 2.0 * rho * z + z**2) ** 0.5 + z - rho
+    root = (1.0 - 2.0 * rho * z + z**2) ** 0.5
+
+    # Below rho the sum root + z - rho cancels and can round to zero or
+    # less, so use the equal form (1 - rho^2) / (root - z + rho) there
+    if z < rho:
+        a = (1.0 - rho * rho) / (root - z + rho)
+    else:
+        a = root + z - rho
+
     b = 1.0 - rho
     return np.log(a / b)
 
@@ -202,7 +210,13 @@ class SABRShifted:
         k = strike
 
         # The starting point is based on assuming that the strike is ATM
-        self.set_alpha_from_atm_black_vol(black_vol, strike, time_to_expiry)
+        try:
+            self.set_alpha_from_atm_black_vol(black_vol, strike, time_to_expiry)
+        except FinError:
+            # No alpha gives this ATM vol, so start from the alpha that solves
+            # the ATM equation without its alpha^2 and alpha^3 terms
+            nu_term = 1.0 + (2.0 - 3.0 * self._rho**2) * self._nu**2 * t_exp / 24.0
+            self._alpha = black_vol * (strike + self._shift) ** (1.0 - self._beta) / nu_term
 
         init_alpha = self._alpha
 
@@ -256,8 +270,14 @@ class SABRShifted:
         coeffs = [coeff3, coeff2, coeff1, coeff0]
         roots = np.roots(coeffs)
 
-        # Selecting the smallest positive real root
-        alpha = np.min([coeff.real for coeff in roots if coeff.real > 0])
+        # Selecting the smallest positive real root. The cubic may also have
+        # a pair of complex roots, and their real part does not solve it
+        alpha_roots = [r.real for r in roots if abs(r.imag) <= 1e-10 * abs(r) and r.real > 0]
+
+        if len(alpha_roots) == 0:
+            raise FinError("No positive alpha gives this ATM volatility")
+
+        alpha = np.min(alpha_roots)
         self._alpha = alpha
 
     ####################################################################################

@@ -48,13 +48,30 @@ class CDSIndexPortfolio:
 
     ####################################################################################
 
+    def _cds(self, step_in_dt: Date, maturity_dt: Date):
+        """Create a CDS with the conventions of this portfolio."""
+        return CDS(
+            step_in_dt,
+            maturity_dt,
+            0.0,
+            1.0,
+            True,
+            self.freq_type,
+            self.accrual_dc_type,
+            self.calendar_type,
+            self.bus_day_adjust_type,
+            self.date_gen_rule_type,
+        )
+
+    ####################################################################################
+
     def intrinsic_rpv01(self, value_dt: Date, step_in_dt: Date, maturity_dt: Date, issuer_curves: list[DiscountCurve]):
         """Calculation of the risky PV01 of the CDS portfolio by taking the
         average of the risky PV01s of each contract."""
 
         num_credits = len(issuer_curves)
 
-        cds_contract = CDS(step_in_dt, maturity_dt, 0.0)
+        cds_contract = self._cds(step_in_dt, maturity_dt)
 
         intrinsic_rpv01 = 0.0
 
@@ -80,10 +97,10 @@ class CDSIndexPortfolio:
         intrinsic_prot_pv = 0.0
 
         # All contracts have same flows so only need one object
-        cds_contract = CDS(step_in_dt, maturity_dt, 0.0, 1.0)
+        cds_contract = self._cds(step_in_dt, maturity_dt)
 
         for m in range(0, num_credits):
-            prot_pv = cds_contract.prot_leg_pv(value_dt, issuer_curves[m])
+            prot_pv = cds_contract.prot_leg_pv(value_dt, issuer_curves[m], issuer_curves[m].recovery_rate)
 
             intrinsic_prot_pv += prot_pv
 
@@ -116,7 +133,7 @@ class CDSIndexPortfolio:
 
         num_credits = len(issuer_curves)
 
-        cds_contract = CDS(step_in_dt, maturity_dt, 0.0)
+        cds_contract = self._cds(step_in_dt, maturity_dt)
 
         average_spd = 0.0
 
@@ -137,7 +154,7 @@ class CDSIndexPortfolio:
 
         num_credits = len(issuer_curves)
 
-        cds_contract = CDS(step_in_dt, maturity_dt, 0.0)
+        cds_contract = self._cds(step_in_dt, maturity_dt)
 
         total_spd = 0.0
 
@@ -160,7 +177,7 @@ class CDSIndexPortfolio:
         if num_credits < 1:
             raise FinError("Number of credits in index must be > 1 and not" + str(num_credits))
 
-        cds_contract = CDS(step_in_dt, maturity_dt, 0.0)
+        cds_contract = self._cds(step_in_dt, maturity_dt)
 
         min_spd = cds_contract.par_spread(value_dt, issuer_curves[0], issuer_curves[0].recovery_rate)
 
@@ -184,7 +201,7 @@ class CDSIndexPortfolio:
         if num_credits < 1:
             raise FinError("Number of credits in index must be > 1 and not " + str(num_credits))
 
-        cds_contract = CDS(step_in_dt, maturity_dt, 0.0)
+        cds_contract = self._cds(step_in_dt, maturity_dt)
 
         max_spd = cds_contract.par_spread(value_dt, issuer_curves[0], issuer_curves[0].recovery_rate)
 
@@ -233,7 +250,7 @@ class CDSIndexPortfolio:
             cds_maturity_dts.append(cds_dts)
 
         # Pre-create index CDS objects
-        cds_index_list = [CDS(value_dt, mat_dt, 0.0, 1.0) for mat_dt in index_maturity_dts]
+        cds_index_list = [self._cds(value_dt, mat_dt) for mat_dt in index_maturity_dts]
 
         num_cds_mat_points = len(cds_maturity_dts)
 
@@ -380,7 +397,7 @@ class CDSIndexPortfolio:
         # === Pre-create CDS objects (huge speedup) ===
         cds_index_objects = []
         for mat_dt in index_maturity_dts:
-            cds_index_objects.append(CDS(value_dt, mat_dt, 0.0, 1.0))
+            cds_index_objects.append(self._cds(value_dt, mat_dt))
 
         adjusted_issuer_curves = []
 

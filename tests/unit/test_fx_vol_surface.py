@@ -214,3 +214,55 @@ def test_fin_fx_mkt_vol_surface4(capsys):
     fx_market.check_calibration(verbose_calibration)
     captured = capsys.readouterr()
     assert captured.out == ""
+
+
+########################################################################################
+
+
+def test_fin_fx_mkt_vol_surface_sabr_beta_one(capsys):
+
+    # The Clark EURUSD market of test 1 calibrated with the beta = 1 SABR smile
+
+    value_dt = Date(10, 4, 2020)
+
+    for_name = "EUR"
+    dom_name = "USD"
+    for_cc_rate = 0.03460  # EUR
+    dom_cc_rate = 0.02940  # USD
+
+    domestic_curve = FlatDiscountCurve(value_dt, dom_cc_rate)
+    foreign_curve = FlatDiscountCurve(value_dt, for_cc_rate)
+
+    currency_pair = for_name + dom_name
+    spot_fx_rate = 1.3465
+
+    tenors = ["1M", "2M", "3M", "6M", "1Y", "2Y"]
+    atm_vols = np.array([21.00, 21.00, 20.750, 19.400, 18.250, 17.677])
+    mkt_strangle_25d_vols = np.array([0.65, 0.75, 0.85, 0.90, 0.95, 0.85])
+    rsk_reversal_25d_vols = np.array([-0.20, -0.25, -0.30, -0.50, -0.60, -0.562])
+
+    notional_currency = for_name
+
+    atm_method = FXATMMethodTypes.FWD_DELTA_NEUTRAL
+    delta_method = FXDeltaMethodTypes.SPOT_DELTA
+    vol_function_type = VolFuncTypes.SABR_BETA_ONE
+
+    fx_market = FXVolSurface(
+        value_dt,
+        spot_fx_rate,
+        currency_pair,
+        notional_currency,
+        domestic_curve,
+        foreign_curve,
+        tenors,
+        atm_vols,
+        mkt_strangle_25d_vols,
+        rsk_reversal_25d_vols,
+        atm_method,
+        delta_method,
+        vol_function_type,
+    )
+
+    fx_market.check_calibration(verbose_calibration, tol=1e-5)
+    captured = capsys.readouterr()
+    assert captured.out == ""

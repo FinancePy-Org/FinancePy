@@ -1,6 +1,9 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
+import pytest
+
 from financepy.utils.date import Date
+from financepy.models.gauss_copula_onefactor import gauss_approx_tranche_loss
 from financepy.products.credit.cds_tranche import CDSTranche
 from financepy.products.credit.cds_index_portfolio import CDSIndexPortfolio
 from financepy.products.credit.cds_tranche import DefaultLossDbnAlgoTypes
@@ -105,3 +108,36 @@ def test_heterogeneous():
     method = DefaultLossDbnAlgoTypes.LHP
     v = tranche6.value_bc(value_dt, issuer_curves, upfront, spd, corr1, corr2, num_points, method)
     assert round(v[3] * 10000, 3) == 0.337
+
+
+########################################################################################
+
+
+def test_gaussian_fit_zero_variance_tranche_loss():
+
+    # With no variance the conditional loss mu is certain, so the tranche
+    # loses max(mu - k1, 0) - max(mu - k2, 0), the limit of the formula
+    k1, k2, mu = 0.03, 0.07, 0.10
+    assert gauss_approx_tranche_loss(k1, k2, mu, 0.0) == pytest.approx(k2 - k1)
+    assert gauss_approx_tranche_loss(k1, k2, mu, 0.0) == pytest.approx(
+        gauss_approx_tranche_loss(k1, k2, mu, 2e-6)
+    )
+    assert gauss_approx_tranche_loss(k1, k2, 0.05, 0.0) == pytest.approx(0.02)
+    assert gauss_approx_tranche_loss(k1, k2, 0.01, 0.0) == 0.0
+
+
+def test_gaussian_fit_senior_tranche_high_base_correlation():
+
+    # At high correlation the conditional loss variance vanishes for low
+    # factor values. The Gaussian fit of a senior tranche priced off a base
+    # correlation skew must then stay close to the full recursion
+    num_points = 100
+    issuer_curves = load_homogeneous_cds_curves(value_dt, libor_curve, 0.0150, 0.0250, 0.0300, 0.0350, 125)
+
+    method = DefaultLossDbnAlgoTypes.RECURSION
+    v_exact = tranche5.value_bc(value_dt, issuer_curves, upfront, spd, 0.80, 0.90, num_points, method)
+
+    method = DefaultLossDbnAlgoTypes.GAUSSIAN
+    v_gauss = tranche5.value_bc(value_dt, issuer_curves, upfront, spd, 0.80, 0.90, num_points, method)
+
+    assert v_gauss[3] == pytest.approx(v_exact[3], rel=0.01)
