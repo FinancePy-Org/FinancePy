@@ -328,7 +328,7 @@ def _value_american(
 ########################################################################################
 
 
-def _value_crr_tree(
+def _crr_tree_results(
     spot_price: float,
     time_to_expiry: float,
     strike_price: float,
@@ -339,7 +339,8 @@ def _value_crr_tree(
     num_steps_per_year: int = 200,
     do_averaging: bool = True,
     ** _,
-) -> float:
+) -> dict:
+    """Value, delta, gamma and theta of the CRR tree."""
 
     return crr_tree_val_avg(
         spot_price,
@@ -351,12 +352,20 @@ def _value_crr_tree(
         opt_type_value,
         strike_price,
         do_averaging
-    )["value"]
+    )
 
 
 ########################################################################################
 
-def _value_crr_tree_richardson(
+def _value_crr_tree(*args, **params) -> float:
+
+    return _crr_tree_results(*args, **params)["value"]
+
+
+########################################################################################
+
+
+def _crr_tree_richardson_results(
     spot_price: float,
     time_to_expiry: float,
     strike_price: float,
@@ -366,7 +375,8 @@ def _value_crr_tree_richardson(
     opt_type_value: int,
     num_steps_per_year: int = 200,
     ** _,
-) -> float:
+) -> dict:
+    """Value, delta, gamma and theta of the Richardson extrapolated CRR tree."""
 
     return crr_richardson(
         spot_price,
@@ -377,7 +387,62 @@ def _value_crr_tree_richardson(
         time_to_expiry,
         opt_type_value,
         strike_price,
-    )["value"]
+    )
+
+
+########################################################################################
+
+
+def _value_crr_tree_richardson(*args, **params) -> float:
+
+    return _crr_tree_richardson_results(*args, **params)["value"]
+
+
+########################################################################################
+
+
+def crr_tree_greeks(
+    spot_price: float,
+    time_to_expiry: float,
+    strike_price: float,
+    risk_free_rate: float,
+    dividend_rate: float,
+    volatility: float,
+    opt_type: OptionTypes,
+    algo_type: BlackScholesAlgorithmTypes = BlackScholesAlgorithmTypes.DEFAULT,
+    **params,
+) -> dict | None:
+    """Delta, gamma and theta read from the nodes of the CRR tree that
+    american_value uses for the same arguments, or None if it does not use one.
+
+    The price from a CRR tree is piecewise linear in the spot, so bumping the
+    spot by less than the node spacing does not measure its curvature. Theta
+    is the change in value per year as time passes."""
+
+    if algo_type is BlackScholesAlgorithmTypes.DEFAULT and opt_type in (
+        OptionTypes.AMERICAN_CALL,
+        OptionTypes.AMERICAN_PUT,
+    ):
+        algo_type = BlackScholesAlgorithmTypes.CRR_TREE
+
+    if algo_type is BlackScholesAlgorithmTypes.CRR_TREE:
+        tree_results = _crr_tree_results
+    elif algo_type is BlackScholesAlgorithmTypes.CRR_RICHARDSON:
+        tree_results = _crr_tree_richardson_results
+    else:
+        return None
+
+    return tree_results(
+        spot_price,
+        time_to_expiry,
+        strike_price,
+        risk_free_rate,
+        dividend_rate,
+        volatility,
+        opt_type.value,
+        **params,
+    )
+
 
 ########################################################################################
 
