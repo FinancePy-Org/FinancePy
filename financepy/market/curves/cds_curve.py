@@ -327,7 +327,7 @@ class CDSCurve:
 
     def zero_rate(self, dt, freq_type=FrequencyTypes.CONTINUOUS):
         """Calculate the zero rate to date dt in the chosen compounding
-        frequency where -1 is continuous is the default."""
+        frequency, continuous by default."""
 
         t = input_time(dt, self)
         f = annual_frequency(freq_type)
@@ -335,9 +335,9 @@ class CDSCurve:
         q = self.survival_prob(t)
         dfq = df * q
 
-        if f == 0:  # Simple interest
+        if freq_type == FrequencyTypes.SIMPLE_INTEREST:
             zero_rate = (1.0 / dfq - 1.0) / t
-        elif f == -1:  # Continuous
+        elif freq_type == FrequencyTypes.CONTINUOUS:
             zero_rate = -np.log(dfq) / t
         else:
             zero_rate = (dfq ** (-1.0 / (f * t)) - 1) * f
