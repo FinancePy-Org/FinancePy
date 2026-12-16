@@ -5,7 +5,6 @@
 ########################################################################################
 # TODO: - ROUNDING CONVENTIONS FOR ACCRUED
 # TODO: - CHECK OAS CALCULATION
-# TODO:  - Check how first coupon on floating leg is sized on asset swaps. """
 ########################################################################################
 
 # https://www.dmo.gov.uk/media/15004/convention_changes.pdf
@@ -1418,8 +1417,13 @@ class Bond:
         swap_float_date_gen_rule_type=DateGenRuleTypes.BACKWARD,
     ):
         """Calculate the par asset swap spread of the bond. The discount curve
-        is an Ibor curve that is passed in. This function is vectorised with
-        respect to the clean price."""
+        is an Ibor curve that is passed in. The floating leg starts on the
+        settlement date, so its first period accrues from there and not from
+        the previous coupon date of the bond. This function is vectorised with
+        respect to the clean price.
+
+        See the appendix of D. O'Kane, Introduction to Asset Swaps, Lehman
+        Brothers Analytical Research Series, January 2000."""
 
         check_curve_dt(settle_dt, discount_curve)
 
@@ -1432,7 +1436,6 @@ class Bond:
         # the flows of dirty_price_from_discount_curve: the coupons the buyer
         # is owed, without the next one when the bond settles ex-dividend
         pv_ibor = 0.0
-        prev_dt = self._pcd
 
         for cpn_dt, pmt_dt in zip(self.cpn_dts[1:], self.payment_dts[1:]):
             if not self._is_owed(cpn_dt, settle_dt):
@@ -1446,7 +1449,6 @@ class Bond:
 
         # Calculate the PV01 of the floating leg of the asset swap
         # I assume here that the coupon starts accruing on the settlement date
-        prev_dt = self._pcd
         schedule = Schedule(
             settle_dt,
             self.maturity_dt,
@@ -1458,7 +1460,7 @@ class Bond:
 
         day_count = DayCount(swap_float_day_count_convention_type)
 
-        prev_dt = self._pcd
+        prev_dt = settle_dt
         pv01 = 0.0
         for dt in schedule.adjusted_dts[1:]:
             df = discount_curve.df(dt)
