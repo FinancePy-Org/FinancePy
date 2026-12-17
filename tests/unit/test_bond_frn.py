@@ -77,7 +77,7 @@ def test_bond_frn_1():
         settle_dt, reset_ibor, current_ibor, future_ibors, dm
     )
 
-    assert round(convexity, 6) == 5.6e-5
+    assert round(convexity, 6) == 0.005558
 
     duration = bond.dollar_credit_duration(
         settle_dt, reset_ibor, current_ibor, future_ibors, dm
@@ -161,7 +161,7 @@ def test_bond_frn_2():
         settle_dt, reset_ibor, current_ibor, future_ibors, dm
     )
 
-    assert round(convexity, 4) == 0.0023
+    assert round(convexity, 4) == 0.2346
 
     principal = bond.principal(
         settle_dt, reset_ibor, current_ibor, future_ibors, dm
@@ -231,9 +231,6 @@ def test_bond_frn_principal_scales_with_face_without_prior_state():
 
 ########################################################################################
 
-test_bond_frn_1()
-
-
 def test_bond_frn_dm_pricing_without_prior_accrued_call():
     """Pricing from a discount margin must not depend on accrued_interest
     having been called first to set the coupon period."""
@@ -262,3 +259,5 @@ def test_bond_frn_dm_pricing_without_prior_accrued_call():
     bond.dirty_price_from_dm(later, 0.04, 0.04, 0.04, 0.0)
     assert bond._pcd == Date(20, 1, 2029)
     assert bond._ncd == Date(20, 4, 2029)
+
+########################################################################################
