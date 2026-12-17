@@ -326,6 +326,18 @@ def test_japan_holiday_rules_before_2007():
     assert not cal.is_business_day(Date(6, 5, 2026))
 
 
+def test_sweden_whit_monday_before_2005():
+    cal = Calendar(CalendarTypes.SWEDEN)
+
+    # Until 2004 Whit Monday was a public holiday and 6 June was not
+    assert not cal.is_business_day(Date(31, 5, 2004))
+    assert cal.is_business_day(Date(6, 6, 2002))
+
+    # From 2005 National Day replaced Whit Monday
+    assert not cal.is_business_day(Date(6, 6, 2005))
+    assert cal.is_business_day(Date(16, 5, 2005))
+
+
 @pytest.mark.parametrize(
     "calendar_type", [CalendarTypes.UNITED_KINGDOM, CalendarTypes.LONDON]
 )
