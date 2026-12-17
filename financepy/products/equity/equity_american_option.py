@@ -18,7 +18,7 @@ from ...utils.helpers import option_years
 
 # from ...models.bs_european_analytic import baw_value
 from ...models.model import Model
-from ...models.bs_american_analytic import american_value
+from ...models.bs_american_analytic import american_value, crr_tree_greeks
 
 ########################################################################################
 # TODO: Implement some analytical approximations
@@ -71,6 +71,30 @@ class EquityAmericanOption(EquityOption):
         """Valuation of an American option using a CRR tree to take into
         account the value of early exercise."""
 
+        args = self._model_inputs(
+            value_dt, stock_price, discount_curve, dividend_curve, model
+        )
+
+        s = np.asarray(stock_price, dtype=float)
+
+        if s.ndim == 0:
+            v = american_value(float(s), *args, **kwargs)
+        else:
+            n = len(s)
+            v = np.empty_like(s)
+            for i in range(n):
+                v[i] = american_value(s[i], *args, **kwargs)
+
+        return v * self.num_options
+
+    ###########################################################################
+
+    def _model_inputs(
+        self, value_dt, stock_price, discount_curve, dividend_curve, model
+    ):
+        """Check the inputs and return the arguments that follow the spot in
+        american_value and crr_tree_greeks."""
+
         t_exp = option_years(value_dt, self.expiry_dt)
 
         check_curve_dt(value_dt, discount_curve)
@@ -85,20 +109,109 @@ class EquityAmericanOption(EquityOption):
         if q < 0.0:
             raise FinError("Dividend yield cannot be negative for an equity option.")
 
+        return (
+            t_exp, self.strike_price, r, q, model.volatility, self.opt_type
+        )
+
+    ###########################################################################
+
+    def _tree_greek(
+        self,
+        name: str,
+        value_dt: Date,
+        stock_price: Union[np.ndarray, float],
+        discount_curve: DiscountCurve,
+        dividend_curve: DiscountCurve,
+        model: Model,
+        **kwargs
+    ):
+        """Greek from the nodes of the CRR tree that value() uses, or None if
+        value() does not use a CRR tree."""
+
+        args = self._model_inputs(
+            value_dt, stock_price, discount_curve, dividend_curve, model
+        )
+
         s = np.asarray(stock_price, dtype=float)
-        k = self.strike_price
-        vol = model.volatility
-        opt_type = self.opt_type
+        greeks = [crr_tree_greeks(float(x), *args, **kwargs) for x in s.flat]
 
-        if s.ndim == 0:
-            v = american_value(float(s), t_exp, k, r, q, vol, opt_type, **kwargs)
-        else:
-            n = len(s)
-            v = np.empty_like(s)
-            for i in range(n):
-                v[i] = american_value(s[i], t_exp, k, r, q, vol, opt_type, **kwargs)
+        if any(g is None for g in greeks):
+            return None
 
-        return v * self.num_options
+        g = np.array([g[name] for g in greeks]).reshape(s.shape)
+        return g[()] * self.num_options
+
+    ###########################################################################
+
+    def delta(
+        self,
+        value_dt: Date,
+        stock_price: Union[np.ndarray, float],
+        discount_curve: DiscountCurve,
+        dividend_curve: DiscountCurve,
+        model: Model,
+        **kwargs
+    ):
+        """Delta with respect to the stock price. CRR_TREE (the default for
+        American exercise) and CRR_RICHARDSON read it from the tree nodes. The
+        other algorithms bump the stock price, see EquityOption.delta."""
+
+        args = (value_dt, stock_price, discount_curve, dividend_curve, model)
+        greek = self._tree_greek("delta", *args, **kwargs)
+
+        if greek is None:
+            return super().delta(*args, **kwargs)
+
+        return greek
+
+    ###########################################################################
+
+    def gamma(
+        self,
+        value_dt: Date,
+        stock_price: Union[np.ndarray, float],
+        discount_curve: DiscountCurve,
+        dividend_curve: DiscountCurve,
+        model: Model,
+        **kwargs
+    ):
+        """Gamma with respect to the stock price. CRR_TREE (the default for
+        American exercise) and CRR_RICHARDSON read it from the tree nodes. The
+        other algorithms bump the stock price, see EquityOption.gamma. That is
+        not reliable for LSMC, whose value is not smooth in the stock price, or
+        next to the exercise boundary, where gamma jumps."""
+
+        args = (value_dt, stock_price, discount_curve, dividend_curve, model)
+        greek = self._tree_greek("gamma", *args, **kwargs)
+
+        if greek is None:
+            return super().gamma(*args, **kwargs)
+
+        return greek
+
+    ###########################################################################
+
+    def theta(
+        self,
+        value_dt: Date,
+        stock_price: Union[np.ndarray, float],
+        discount_curve: DiscountCurve,
+        dividend_curve: DiscountCurve,
+        model: Model,
+        **kwargs
+    ):
+        """Theta, the change in value per year as time passes. CRR_TREE (the
+        default for American exercise) and CRR_RICHARDSON read it from the tree
+        nodes. The other algorithms move the valuation date by one day, see
+        EquityOption.theta. That is not reliable for LSMC."""
+
+        args = (value_dt, stock_price, discount_curve, dividend_curve, model)
+        greek = self._tree_greek("theta", *args, **kwargs)
+
+        if greek is None:
+            return super().theta(*args, **kwargs)
+
+        return greek
 
     ###########################################################################
 
