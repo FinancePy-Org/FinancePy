@@ -1462,7 +1462,11 @@ class Calendar:
         if m == 5 and d == 1:  # labour day
             return True
 
-        if m == 6 and d == 6:  # June
+        # National Day replaced Whit Monday as a public holiday in 2005
+        if y >= 2005 and m == 6 and d == 6:  # National Day
+            return True
+
+        if y < 2005 and dt == em.add_days(49):  # Whit Monday
             return True
 
         if m == 6 and d > 18 and d < 26 and weekday == Date.FRI:  # Midsummer
