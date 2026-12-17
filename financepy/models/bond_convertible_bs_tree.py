@@ -10,12 +10,13 @@ from numba import njit
 import numpy as np
 
 from ..utils.error import FinError
+from ..utils.global_vars import G_SMALL
 from ..market.curves.interpolator import InterpTypes, _uinterpolate
 
 ########################################################################################
 
 
-@njit(fastmath=True, cache=True)
+@njit(cache=True)
 def value_convertible(
     t_mat,
     face_amount,
@@ -68,8 +69,8 @@ def value_convertible(
     if recovery_rate < 0.0 or recovery_rate > 1.0:
         raise FinError("Recovery rate should be between 0 and 1.")
 
-    if stock_volatility < 0.0:
-        raise FinError("Stock volatility cannot be negative.")
+    if not np.isfinite(stock_volatility) or stock_volatility < 0.0:
+        raise FinError("Stock volatility must be finite and non-negative.")
 
     if num_steps_per_year < 1:
         raise FinError("Num Steps per year must more than 1.")
@@ -141,8 +142,8 @@ def value_convertible(
     # unused but this may be a cost worth bearing for simpler code. Review.
     tree_stock_value = np.zeros(shape=(num_times, num_levels))
     e = stock_volatility**2 - h
-    if e < 0.0:
-        raise FinError("Volatility squared minus the hazard rate is negative.")
+    if e <= G_SMALL:
+        raise FinError("Effective variance is negative or too close to zero.")
 
     u = exp(sqrt(e * dt))
     d = 1.0 / u
@@ -181,13 +182,16 @@ def value_convertible(
     q = 0.0  # we have discrete dividends paid as dividend yields only
     for i_time in range(1, num_times):
         a = tree_dfs[i_time - 1] / tree_dfs[i_time] * exp(-q * dt)
-        tree_probs_up[i_time] = (a - d * survival_prob) / (u - d)
-        tree_probs_dn[i_time] = (u * survival_prob - a) / (u - d)
-    #        r = log(a)/dt
-    #        n_min = r*r / stock_volatility / stock_volatility
-
-    if np.any(tree_probs_up > 1.0):
-        raise FinError("p_up > 1.0. Increase time steps.")
+        p_up = (a - d * survival_prob) / (u - d)
+        p_dn = (u * survival_prob - a) / (u - d)
+        if not (
+            0.0 <= p_up <= survival_prob
+            and 0.0 <= p_dn <= survival_prob
+            and abs(p_up + p_dn - survival_prob) <= G_SMALL
+        ):
+            raise FinError("Invalid transition probabilities. Increase time steps.")
+        tree_probs_up[i_time] = p_up
+        tree_probs_dn[i_time] = p_dn
 
     ###########################################################################
     # work backwards by first setting values at bond maturity date
