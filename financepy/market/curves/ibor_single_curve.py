@@ -669,6 +669,9 @@ class IborSingleCurve(DiscountCurve):
             xtol=1e-6,
         )
 
+        if not res.success:
+            raise FinError(f"Global Ibor curve fit failed: {res.message}")
+
         self._dfs[1:] = np.array(res.x)
         self.fit(self._times, self._dfs)
 

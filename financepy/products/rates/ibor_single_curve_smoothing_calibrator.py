@@ -5,6 +5,7 @@ from scipy import optimize
 
 
 from ...utils.date import datediff
+from ...utils.error import FinError
 from ...utils.global_vars import G_DAYS_IN_YEAR
 from ...market.curves.ibor_single_curve import IborSingleCurve
 from ...products.rates.ibor_benchmarks_report import ibor_benchmarks_report
@@ -166,6 +167,9 @@ class IborSingleCurveSmoothingCalibrator(object):
         self._curve.is_built = True
 
         res = optimize.least_squares(_obj_f, dfs0[1:], bounds=(0, np.inf), ftol=1e-4, xtol=1e-6)
+
+        if not res.success:
+            raise FinError(f"Smoothing calibration failed: {res.message}")
 
         self._curve._dfs[1:] = np.array(res.x)
         self._curve.fit(self._curve._times, self._curve._dfs)
