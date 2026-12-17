@@ -52,6 +52,11 @@ class PWFDiscountCurve(DiscountCurve):
 
         if freq_type == FrequencyTypes.CONTINUOUS:
             self._cc_zero_rates = np.array(zero_rates)
+        elif freq_type == FrequencyTypes.SIMPLE_INTEREST:
+            # A simple rate converts at its own maturity
+            t = times_from_dates(anchor_dt, zero_dts, curve_dc_type)
+            t = np.maximum(np.array(t), G_SMALL)
+            self._cc_zero_rates = np.log(1.0 + np.array(zero_rates) * t) / t
         else:
             f = annual_frequency(freq_type)
             self._cc_zero_rates = f * np.log(1.0 + np.array(zero_rates) / f)
