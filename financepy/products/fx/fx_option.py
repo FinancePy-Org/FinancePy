@@ -56,25 +56,23 @@ class FXOption:
     ###########################################################################
 
     def gamma(self, value_dt: Date, spot_fx_rate: float, domestic_curve: DiscountCurve, foreign_curve: DiscountCurve, model: Model):
-        """Calculate the option gamma (delta sensitivity) by adding on a
-        small bump and calculating the change in the option delta."""
+        """Calculate spot gamma by a centred difference of the option delta."""
 
         check_curve_dt(value_dt, domestic_curve)
         check_curve_dt(value_dt, foreign_curve)
 
-        v = self.delta(value_dt, spot_fx_rate, domestic_curve, foreign_curve, model)
+        bump = BUMP * spot_fx_rate
+        delta_dn = self.delta(
+            value_dt, spot_fx_rate - bump, domestic_curve, foreign_curve, model
+        )
+        delta_up = self.delta(
+            value_dt, spot_fx_rate + bump, domestic_curve, foreign_curve, model
+        )
 
-        v_bumped_dn = self.delta(value_dt, spot_fx_rate + BUMP, domestic_curve, foreign_curve, model)
+        if isinstance(delta_up, dict):
+            return (delta_up["value"] - delta_dn["value"]) / (2.0 * bump)
 
-        v_bumped_up = self.delta(value_dt, spot_fx_rate + BUMP, domestic_curve, foreign_curve, model)
-
-        if isinstance(v, dict):
-            num = v_bumped_up["value"] - 2.0 * v["value"] + v_bumped_dn["value"]
-            gamma = num / BUMP / 2.0
-        else:
-            gamma = (v_bumped_up - 2.0 * v + v_bumped_dn) / BUMP / 2.0
-
-        return gamma
+        return (delta_up - delta_dn) / (2.0 * bump)
 
     ###########################################################################
 

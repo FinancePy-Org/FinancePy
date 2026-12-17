@@ -56,6 +56,25 @@ def test_fx_power_option_power_one_matches_garman_kohlhagen():
         assert np.isclose(power_val, gk_val, rtol=1e-10, atol=1e-10)
 
 
+@pytest.mark.parametrize("opt_type", [OptionTypes.EUROPEAN_CALL, OptionTypes.EUROPEAN_PUT])
+@pytest.mark.parametrize("strike", [1.1, 1.25, 1.4])
+def test_fx_power_one_gamma_matches_garman_kohlhagen(opt_type, strike):
+    """At zero rates and unit power, use the closed-form spot gamma."""
+    value_dt = Date(1, 1, 2026)
+    expiry_dt = Date(1, 1, 2027)
+    curve = FlatDiscountCurve(value_dt, 0.0)
+    spot = 1.25
+    vol = 0.15
+    option = FXPowerOption(expiry_dt, strike, opt_type, power=1.0, notional=1.0)
+
+    # One year to expiry and zero domestic and foreign rates.
+    d1 = np.log(spot / strike) / vol + 0.5 * vol
+    expected = np.exp(-0.5 * d1**2) / (np.sqrt(2.0 * np.pi) * spot * vol)
+    gamma = option.gamma(value_dt, spot, curve, curve, BlackScholes(vol))
+
+    assert gamma == pytest.approx(expected, rel=1e-5)
+
+
 @pytest.mark.parametrize("power", [0.5, 1.0, 1.5, 2.0])
 @pytest.mark.parametrize(
     "opt_type", [OptionTypes.EUROPEAN_CALL, OptionTypes.EUROPEAN_PUT]
