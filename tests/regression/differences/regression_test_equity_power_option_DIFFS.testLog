@@ -1,3 +1,4 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_equity_power_option 
+Row#  9  WARNING: Calculation time has changed by 87.50  percent. 
 Analysis of  regression_test_equity_power_option  completed with  0  errors and  11  warnings. 
 NUM LINES: 20 ====> ERRORS: 0  WARNINGS: 11 

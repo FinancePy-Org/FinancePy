@@ -1,5 +1,5 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_equity_vanilla_option 
-Row#  2  WARNING: Calculation time has changed by 4527.06  percent. 
-Row#  6  WARNING: Calculation time has changed by 2416.63  percent. 
+Row#  2  WARNING: Calculation time has changed by 7901.36  percent. 
+Row#  6  WARNING: Calculation time has changed by 964.25  percent. 
 Analysis of  regression_test_equity_vanilla_option  completed with  0  errors and  11  warnings. 
 NUM LINES: 1474 ====> ERRORS: 0  WARNINGS: 11 

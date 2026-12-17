@@ -73,31 +73,40 @@ def test_fin_loss_dbn_builder():
     # INHOMOGENEOUS CASE
 
     num_credits = 100
-    beta = 0.0
-    default_prob = 0.10
+    beta = 0.5
+    default_prob = 0.30
 
-    default_probs = np.random.randint(3, 4, size=num_credits) / 10.0
-    beta_vector = np.random.randint(5, 6, size=num_credits) / 10.0
-    loss_units = np.random.randint(1, 3, size=num_credits) / 1.0
+    default_probs = np.full(num_credits, default_prob)
+    beta_vector = np.full(num_credits, beta)
+    loss_units = np.random.randint(1, 3, size=num_credits).astype(float)
+    loss_ratio = loss_units / np.mean(loss_units)
 
     start = time.time()
+
     dbn1 = gauss_loss_dbn_recursion_gcd(
         num_credits, default_probs, loss_units, beta_vector, num_steps
     )
+
     end = time.time()
 
-    test_cases.print(beta, "ADJ_BIN", dbn1[0], dbn1[1], dbn1[2], dbn1[3], end - start)
+    test_cases.print(
+        beta, "FULL_GCD", dbn1[0], dbn1[1], dbn1[2], dbn1[3], end - start
+    )
 
     start = time.time()
+
     dbn2 = gauss_loss_dbn_hetero_adj_binomial(
         num_credits, default_probs, loss_ratio, beta_vector, num_steps
     )
+
     end = time.time()
 
-    test_cases.print(beta, "ADJ_BIN", dbn2[0], dbn2[1], dbn2[2], dbn2[3], end - start)
-
+    test_cases.print(
+        beta, "ADJ_BIN", dbn2[0], dbn2[1], dbn2[2], dbn2[3], end - start
+    )
 
 ########################################################################################
+
 
 test_fin_loss_dbn_builder()
 test_cases.compare_test_cases()

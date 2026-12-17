@@ -1,4 +1,5 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_cds_fixed_recovery 
+Row#  2  WARNING: Calculation time has changed by 74.87  percent. 
 Row#  46  ERROR -  1  DIFFERENCE(S) IN ROW  46 
 Row#  46  HEADER:  ==> ['HEADER', 'FAST VALUATIONS', 'VALUE'] 
 Row#  46  GOLDEN : ==> RESULTS,APPROX CURVE RECOVERY DV01,374.41520970 

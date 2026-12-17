@@ -1,4 +1,4 @@
-File Created on:20261216_234558
+File Created on:20261217_140007
 BANNER,BLOOMBERG CITIGROUP FRN EXAMPLE
 HEADER,FIELD,VALUE,
 RESULTS,Discount Margin (bp) = ,103.19847467,
@@ -10,7 +10,7 @@ RESULTS,Dollar Principal = ,96.79300000,
 RESULTS,Dollar Rate Duration = ,5.11480985,
 RESULTS,Modified Rate Duration = ,0.05271553,
 RESULTS,Macaulay Duration = ,0.05300765,
-RESULTS,Convexity = ,0.00005558,
+RESULTS,Convexity = ,0.00555782,
 RESULTS,Dollar Credit Duration = ,401.06359017,
 RESULTS,Modified Credit Duration = ,4.13354174,
 BANNER,BLOOMBERG CITIGROUP FRN EXAMPLE II
@@ -24,7 +24,7 @@ RESULTS,Dollar Principal = ,93.08000000,
 RESULTS,Dollar Rate Duration = ,31.89582765,
 RESULTS,Modified Rate Duration = ,0.34248168,
 RESULTS,Macaulay Duration = ,0.34516609,
-RESULTS,Convexity = ,0.00234587,
+RESULTS,Convexity = ,0.23458745,
 RESULTS,Principal = ,93.08000000,
 RESULTS,Dollar Credit Duration = ,563.26238203,
 RESULTS,Modified Credit Duration = ,6.04803387,

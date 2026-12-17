@@ -1,17 +1,16 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_cds_tranche 
-Row#  12  WARNING: Calculation time has changed by 5236.35  percent. 
-Row#  13  WARNING: Calculation time has changed by -58.26  percent. 
-Row#  14  WARNING: Calculation time has changed by -61.25  percent. 
-Row#  15  WARNING: Calculation time has changed by -65.58  percent. 
-Row#  16  WARNING: Calculation time has changed by -58.69  percent. 
-Row#  17  WARNING: Calculation time has changed by -58.50  percent. 
-Row#  18  WARNING: Calculation time has changed by -62.87  percent. 
-Row#  19  WARNING: Calculation time has changed by 11445.39  percent. 
-Row#  20  WARNING: Calculation time has changed by -55.99  percent. 
+Row#  12  WARNING: Calculation time has changed by 3367.51  percent. 
+Row#  14  WARNING: Calculation time has changed by -58.99  percent. 
+Row#  15  WARNING: Calculation time has changed by -64.72  percent. 
+Row#  16  WARNING: Calculation time has changed by -56.60  percent. 
+Row#  17  WARNING: Calculation time has changed by -57.26  percent. 
+Row#  18  WARNING: Calculation time has changed by -61.36  percent. 
+Row#  19  WARNING: Calculation time has changed by 13330.70  percent. 
+Row#  20  WARNING: Calculation time has changed by -51.89  percent. 
 Row#  20  ERROR -  1  DIFFERENCE(S) IN ROW  20 
 Row#  20  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  20  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00843096,40,0.03000000,0.06000000,105.29946104 
-Row#  20  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00371075,40,0.03000000,0.06000000,105.29370334 
+Row#  20  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00405645,40,0.03000000,0.06000000,105.29370334 
  
 Row#  21  WARNING: Calculation time has changed by -55.56  percent. 
 Row#  21  ERROR -  1  DIFFERENCE(S) IN ROW  21 
@@ -19,151 +18,133 @@ Row#  21  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', '
 Row#  21  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00834823,40,0.06000000,0.09000000,29.93570343 
 Row#  21  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00370979,40,0.06000000,0.09000000,29.93526264 
  
-Row#  22  WARNING: Calculation time has changed by -51.40  percent. 
+Row#  22  WARNING: Calculation time has changed by -52.92  percent. 
 Row#  22  ERROR -  1  DIFFERENCE(S) IN ROW  22 
 Row#  22  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  22  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00828052,40,0.09000000,0.12000000,8.53195181 
-Row#  22  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00402451,40,0.09000000,0.12000000,8.55931974 
+Row#  22  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00389814,40,0.09000000,0.12000000,8.55931974 
  
-Row#  23  WARNING: Calculation time has changed by -55.43  percent. 
+Row#  23  WARNING: Calculation time has changed by -55.98  percent. 
 Row#  23  ERROR -  1  DIFFERENCE(S) IN ROW  23 
 Row#  23  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  23  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00828981,40,0.12000000,0.22000000,4.77241184 
-Row#  23  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00369453,40,0.12000000,0.22000000,4.77561280 
+Row#  23  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00364923,40,0.12000000,0.22000000,4.77561280 
  
-Row#  24  WARNING: Calculation time has changed by -55.75  percent. 
+Row#  24  WARNING: Calculation time has changed by -54.11  percent. 
 Row#  24  ERROR -  1  DIFFERENCE(S) IN ROW  24 
 Row#  24  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  24  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00824785,40,0.22000000,0.60000000,0.15237884 
-Row#  24  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00364971,40,0.22000000,0.60000000,0.15254545 
+Row#  24  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00378513,40,0.22000000,0.60000000,0.15254545 
  
-Row#  25  WARNING: Calculation time has changed by -66.37  percent. 
-Row#  26  WARNING: Calculation time has changed by 7925.11  percent. 
-Row#  27  WARNING: Calculation time has changed by -61.08  percent. 
+Row#  25  WARNING: Calculation time has changed by -64.20  percent. 
+Row#  26  WARNING: Calculation time has changed by 9965.09  percent. 
+Row#  27  WARNING: Calculation time has changed by -57.47  percent. 
 Row#  27  ERROR -  1  DIFFERENCE(S) IN ROW  27 
 Row#  27  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  27  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00688362,40,0.03000000,0.06000000,104.08365996 
-Row#  27  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00267911,40,0.03000000,0.06000000,104.09092815 
+Row#  27  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00292754,40,0.03000000,0.06000000,104.09092815 
  
-Row#  28  WARNING: Calculation time has changed by -63.94  percent. 
 Row#  28  ERROR -  1  DIFFERENCE(S) IN ROW  28 
 Row#  28  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  28  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00722599,40,0.06000000,0.09000000,29.00864607 
-Row#  28  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00260544,40,0.06000000,0.09000000,29.02430677 
+Row#  28  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00373459,40,0.06000000,0.09000000,29.02430677 
  
-Row#  29  WARNING: Calculation time has changed by -62.29  percent. 
+Row#  29  WARNING: Calculation time has changed by -54.76  percent. 
 Row#  29  ERROR -  1  DIFFERENCE(S) IN ROW  29 
 Row#  29  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  29  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00688076,40,0.09000000,0.12000000,7.78512910 
-Row#  29  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00259471,40,0.09000000,0.12000000,7.80215114 
+Row#  29  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00311279,40,0.09000000,0.12000000,7.80215114 
  
-Row#  30  WARNING: Calculation time has changed by -63.81  percent. 
+Row#  30  WARNING: Calculation time has changed by -57.30  percent. 
 Row#  30  ERROR -  1  DIFFERENCE(S) IN ROW  30 
 Row#  30  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  30  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00733829,40,0.12000000,0.22000000,4.57146675 
-Row#  30  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00265574,40,0.12000000,0.22000000,4.57237168 
+Row#  30  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00313377,40,0.12000000,0.22000000,4.57237168 
  
-Row#  31  WARNING: Calculation time has changed by -62.29  percent. 
+Row#  31  WARNING: Calculation time has changed by -58.85  percent. 
 Row#  31  ERROR -  1  DIFFERENCE(S) IN ROW  31 
 Row#  31  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  31  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00693488,40,0.22000000,0.60000000,0.10211055 
-Row#  31  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00261497,40,0.22000000,0.60000000,0.10223934 
+Row#  31  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00285339,40,0.22000000,0.60000000,0.10223934 
  
-Row#  32  WARNING: Calculation time has changed by -70.06  percent. 
-Row#  33  WARNING: Calculation time has changed by 1488.20  percent. 
-Row#  34  WARNING: Calculation time has changed by -80.62  percent. 
-Row#  35  WARNING: Calculation time has changed by -81.28  percent. 
-Row#  36  WARNING: Calculation time has changed by -80.82  percent. 
-Row#  37  WARNING: Calculation time has changed by -81.05  percent. 
-Row#  38  WARNING: Calculation time has changed by -81.05  percent. 
+Row#  32  WARNING: Calculation time has changed by -66.56  percent. 
+Row#  33  WARNING: Calculation time has changed by 1568.85  percent. 
+Row#  34  WARNING: Calculation time has changed by -75.36  percent. 
+Row#  35  WARNING: Calculation time has changed by -79.08  percent. 
+Row#  36  WARNING: Calculation time has changed by -77.48  percent. 
+Row#  37  WARNING: Calculation time has changed by -77.81  percent. 
+Row#  38  WARNING: Calculation time has changed by -78.78  percent. 
 Row#  38  ERROR -  1  DIFFERENCE(S) IN ROW  38 
 Row#  38  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  38  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.LHP,0.00497198,40,0.22000000,0.60000000,0.12626677 
-Row#  38  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.LHP,0.00094223,40,0.22000000,0.60000000,0.12606631 
+Row#  38  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.LHP,0.00105500,40,0.22000000,0.60000000,0.12606631 
  
-Row#  39  WARNING: Calculation time has changed by -81.64  percent. 
+Row#  39  WARNING: Calculation time has changed by -78.84  percent. 
 Row#  39  ERROR -  1  DIFFERENCE(S) IN ROW  39 
 Row#  39  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  39  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.LHP,0.00496840,40,0.00000000,0.60000000,39.96328761 
-Row#  39  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.LHP,0.00091195,40,0.00000000,0.60000000,39.96315954 
+Row#  39  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.LHP,0.00105119,40,0.00000000,0.60000000,39.96315954 
  
-Row#  47  WARNING: Calculation time has changed by -62.00  percent. 
-Row#  48  WARNING: Calculation time has changed by -57.94  percent. 
-Row#  49  WARNING: Calculation time has changed by -57.36  percent. 
-Row#  50  WARNING: Calculation time has changed by -58.99  percent. 
-Row#  51  WARNING: Calculation time has changed by -57.57  percent. 
-Row#  52  WARNING: Calculation time has changed by -60.25  percent. 
-Row#  53  WARNING: Calculation time has changed by -60.42  percent. 
-Row#  54  WARNING: Calculation time has changed by -68.08  percent. 
+Row#  47  WARNING: Calculation time has changed by -55.02  percent. 
+Row#  50  WARNING: Calculation time has changed by -58.69  percent. 
 Row#  54  ERROR -  1  DIFFERENCE(S) IN ROW  54 
 Row#  54  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  54  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00772476,40,0.00000000,0.03000000,868.75663191 
-Row#  54  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00246549,40,0.00000000,0.03000000,868.74438533 
+Row#  54  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00451922,40,0.00000000,0.03000000,868.74438533 
  
-Row#  55  WARNING: Calculation time has changed by -53.89  percent. 
 Row#  55  ERROR -  1  DIFFERENCE(S) IN ROW  55 
 Row#  55  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  55  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00825453,40,0.03000000,0.06000000,173.18661633 
-Row#  55  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00380588,40,0.03000000,0.06000000,173.47580202 
+Row#  55  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00660014,40,0.03000000,0.06000000,173.47580202 
  
-Row#  56  WARNING: Calculation time has changed by -55.14  percent. 
 Row#  56  ERROR -  1  DIFFERENCE(S) IN ROW  56 
 Row#  56  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  56  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00842309,40,0.06000000,0.09000000,51.55395485 
-Row#  56  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00377870,40,0.06000000,0.09000000,51.64267868 
+Row#  56  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00657058,40,0.06000000,0.09000000,51.64267868 
  
-Row#  57  WARNING: Calculation time has changed by -55.18  percent. 
 Row#  57  ERROR -  1  DIFFERENCE(S) IN ROW  57 
 Row#  57  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  57  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00836182,40,0.09000000,0.12000000,16.09125953 
-Row#  57  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00374794,40,0.09000000,0.12000000,16.00618040 
+Row#  57  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00650287,40,0.09000000,0.12000000,16.00618040 
  
-Row#  58  WARNING: Calculation time has changed by -53.85  percent. 
 Row#  58  ERROR -  1  DIFFERENCE(S) IN ROW  58 
 Row#  58  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  58  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00818348,40,0.12000000,0.22000000,6.75311780 
-Row#  58  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00377703,40,0.12000000,0.22000000,6.73490379 
+Row#  58  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00648952,40,0.12000000,0.22000000,6.73490379 
  
-Row#  59  WARNING: Calculation time has changed by -54.97  percent. 
 Row#  59  ERROR -  1  DIFFERENCE(S) IN ROW  59 
 Row#  59  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  59  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00834060,40,0.22000000,0.60000000,0.17039242 
-Row#  59  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00375581,40,0.22000000,0.60000000,0.17243501 
+Row#  59  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.ADJUSTED_BINOMIAL,0.00613904,40,0.22000000,0.60000000,0.17243501 
  
-Row#  60  WARNING: Calculation time has changed by -63.75  percent. 
-Row#  61  WARNING: Calculation time has changed by -70.10  percent. 
-Row#  62  WARNING: Calculation time has changed by -62.37  percent. 
+Row#  60  WARNING: Calculation time has changed by -61.93  percent. 
+Row#  61  WARNING: Calculation time has changed by -70.46  percent. 
 Row#  62  ERROR -  1  DIFFERENCE(S) IN ROW  62 
 Row#  62  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  62  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00707841,40,0.03000000,0.06000000,172.97064505 
-Row#  62  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00266337,40,0.03000000,0.06000000,172.96806620 
+Row#  62  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00510812,40,0.03000000,0.06000000,172.96806620 
  
-Row#  63  WARNING: Calculation time has changed by -61.31  percent. 
 Row#  63  ERROR -  1  DIFFERENCE(S) IN ROW  63 
 Row#  63  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  63  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00693154,40,0.06000000,0.09000000,51.42054318 
-Row#  63  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00268173,40,0.06000000,0.09000000,51.41432431 
+Row#  63  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00506115,40,0.06000000,0.09000000,51.41432431 
  
-Row#  64  WARNING: Calculation time has changed by -63.49  percent. 
 Row#  64  ERROR -  1  DIFFERENCE(S) IN ROW  64 
 Row#  64  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  64  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00727582,40,0.09000000,0.12000000,16.14733017 
-Row#  64  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00265646,40,0.09000000,0.12000000,16.12919521 
+Row#  64  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00515389,40,0.09000000,0.12000000,16.12919521 
  
-Row#  65  WARNING: Calculation time has changed by -61.94  percent. 
 Row#  65  ERROR -  1  DIFFERENCE(S) IN ROW  65 
 Row#  65  HEADER:  ==> ['HEADER', 'METHOD', 'TIME', 'NumPoints', 'k_1', 'k_2', 'Sprd'] 
 Row#  65  GOLDEN : ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00696588,40,0.12000000,0.22000000,6.79842556 
-Row#  65  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00265121,40,0.12000000,0.22000000,6.79661917 
+Row#  65  COMPARE: ==> RESULTS,DefaultLossDbnAlgoTypes.GAUSSIAN,0.00452185,40,0.12000000,0.22000000,6.79661917 
  
-Row#  66  WARNING: Calculation time has changed by -63.31  percent. 
-Row#  67  WARNING: Calculation time has changed by -71.17  percent. 
-Row#  68  WARNING: Calculation time has changed by -80.32  percent. 
-Row#  69  WARNING: Calculation time has changed by -80.33  percent. 
-Row#  70  WARNING: Calculation time has changed by -80.80  percent. 
-Row#  71  WARNING: Calculation time has changed by -81.23  percent. 
-Row#  72  WARNING: Calculation time has changed by -81.17  percent. 
-Row#  73  WARNING: Calculation time has changed by -81.06  percent. 
-Row#  74  WARNING: Calculation time has changed by -81.04  percent. 
+Row#  68  WARNING: Calculation time has changed by -56.26  percent. 
+Row#  69  WARNING: Calculation time has changed by -58.65  percent. 
+Row#  70  WARNING: Calculation time has changed by -58.56  percent. 
+Row#  71  WARNING: Calculation time has changed by -59.09  percent. 
+Row#  72  WARNING: Calculation time has changed by -57.92  percent. 
+Row#  73  WARNING: Calculation time has changed by -57.99  percent. 
+Row#  74  WARNING: Calculation time has changed by -57.46  percent. 
 Analysis of  regression_test_cds_tranche  completed with  22  errors and  56  warnings. 
 NUM LINES: 76 ====> ERRORS: 22  WARNINGS: 56 
