@@ -13,7 +13,9 @@ from financepy.products.rates.ibor_fra import IborFRA
 from financepy.products.rates.ibor_deposit import IborDeposit
 from financepy.market.curves.ibor_single_curve import IborSingleCurve
 
+from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
 from financepy.products.rates.ibor_benchmarks_report import (
+    benchmarks_report,
     ibor_benchmarks_report,
     dataframe_to_benchmarks,
 )
@@ -199,8 +201,40 @@ def test_dataframe_to_benchmarks():
 
 ########################################################################################
 
+
+def test_benchmarks_report_round_trip():
+
+    value_dt = Date(6, 1, 2025)
+    curve = FlatDiscountCurve(value_dt, 0.03)
+
+    benchmarks = [
+        IborDeposit(value_dt, "3M", 0.04, DayCountTypes.ACT_365F),
+        IborFRA(value_dt.add_tenor("3M"), "3M", 0.04, DayCountTypes.ACT_360),
+        IborSwap(
+            value_dt,
+            "2Y",
+            SwapTypes.PAY,
+            0.04,
+            FrequencyTypes.SEMI_ANNUAL,
+            DayCountTypes.THIRTY_E_360_ISDA,
+        ),
+    ]
+
+    report = benchmarks_report(benchmarks, value_dt, curve)
+    rebuilt = dataframe_to_benchmarks(report, value_dt, CalendarTypes.WEEKEND)
+    rebuilt = rebuilt["IborDeposit"] + rebuilt["IborFRA"] + rebuilt["IborSwap"]
+
+    assert rebuilt[0].accrual_dc_type == DayCountTypes.ACT_365F
+    assert rebuilt[1].accrual_dc_type == DayCountTypes.ACT_360
+    assert rebuilt[2].fixed_leg.accrual_dc_type == DayCountTypes.THIRTY_E_360_ISDA
+
+    rebuilt_report = benchmarks_report(rebuilt, value_dt, curve)
+    assert rebuilt_report["value"].tolist() == report["value"].tolist()
+
+
 ########################################################################################
 
 if __name__ == "__main__":
     test_ibor_benchmarks_report()
     test_dataframe_to_benchmarks()
+    test_benchmarks_report_round_trip()
