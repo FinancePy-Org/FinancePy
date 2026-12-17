@@ -5,6 +5,7 @@ import pytest
 
 from financepy.products.bonds.bond_convertible import BondConvertible
 from financepy.utils.date import Date
+from financepy.utils.error import FinError
 from financepy.utils.frequency import FrequencyTypes
 from financepy.utils.day_count import DayCountTypes
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
@@ -269,3 +270,26 @@ def test_deep_in_the_money_theta_is_the_carry_on_the_coupons():
     res = _value(_convertible(1.0), 1000.0, 50)
 
     assert res["theta"] == pytest.approx(0.03 * (res["cbprice"] - 1000.0), abs=0.01)
+
+
+@pytest.mark.parametrize(
+    "flat_rate, volatility, spread, message",
+    [
+        (-0.05, 0.01, 0.0, "transition probabilities"),  # Negative up probability
+        (0.0, 0.25155, 0.03125, "transition probabilities"),  # Down negative, up < 1
+        (0.0, 0.25, 0.03125, "variance"),  # Volatility squared equals the hazard rate
+        (0.0, 1e-16, 0.0, "variance"),
+        (0.0, 0.0, 0.0, "variance"),
+        (0.0, -0.2, 0.0, "volatility"),
+        (0.0, np.nan, 0.0, "finite"),
+        (0.0, np.inf, 0.0, "finite"),
+    ],
+)
+def test_invalid_convertible_tree(flat_rate, volatility, spread, message):
+
+    today = Date(1, 1, 2025)
+    curve = FlatDiscountCurve(today, flat_rate)
+    convertible = _convertible(1.0)
+
+    with pytest.raises(FinError, match=message):
+        convertible.value(today, 100.0, volatility, [], [], curve, spread, 0.5, 5)

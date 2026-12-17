@@ -196,9 +196,6 @@ class BondConvertible:
         if stock_price <= 0.0:
             stock_price = 1e-10  # Avoid overflows in delta calc
 
-        if stock_volatility <= 0.0:
-            stock_volatility = 1e-10  # Avoid overflows in delta calc
-
         self._calculate_cpn_dts(settle_dt)
 
         t_mat = (self.maturity_dt - settle_dt) / G_DAYS_IN_YEAR
