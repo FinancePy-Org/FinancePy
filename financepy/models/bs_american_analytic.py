@@ -456,15 +456,21 @@ def _value_leisen_reimer(
     volatility: float,
     opt_type_value: int,
     num_steps_per_year: int = 200,
+    num_steps: int | None = None,
     ** _,
 ) -> float:
+    """num_steps is the number of tree steps and is used if given. Otherwise
+    num_steps_per_year is used as the number of steps, as before."""
+
+    if num_steps is None:
+        num_steps = num_steps_per_year
 
     return leisen_reimer_tree(
         spot_price,
         risk_free_rate,
         dividend_rate,
         volatility,
-        num_steps_per_year,
+        num_steps,
         time_to_expiry,
         opt_type_value,
         strike_price,
