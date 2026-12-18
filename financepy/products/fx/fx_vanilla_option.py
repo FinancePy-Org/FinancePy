@@ -690,7 +690,7 @@ class FXVanillaOption:
         else:
             raise FinError("Model Type invalid")
 
-        np.random.seed(seed)
+        rng = np.random.default_rng(seed)
 
         mu = np.log(f0t / spot_fx_rate) / t_exp
 
@@ -700,7 +700,7 @@ class FXVanillaOption:
         s0 = spot_fx_rate
 
         # Use Antithetic variables
-        g = np.random.normal(0.0, 1.0, size=(1, num_paths))
+        g = rng.standard_normal(size=(1, num_paths))
         s = s0 * np.exp((mu - v2 / 2.0) * t_exp)
         m = np.exp(g * sqrt_dt * volatility)
         s_1 = s * m

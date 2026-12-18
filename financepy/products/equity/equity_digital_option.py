@@ -135,7 +135,7 @@ class EquityDigitalOption(EquityOption):
                 return float(stock_price if event else 0.0)
             raise FinError("Unknown digital option type.")
 
-        np.random.seed(seed)
+        rng = np.random.default_rng(seed)
 
         df = discount_curve.df(self.expiry_dt)
         r = discount_curve.zero_rate_cc(self.expiry_dt)
@@ -147,7 +147,7 @@ class EquityDigitalOption(EquityOption):
         sqrt_t_exp = np.sqrt(t_exp)
 
         # Use Antithetic variables
-        g = np.random.normal(0.0, 1.0, size=num_paths)
+        g = rng.standard_normal(size=num_paths)
         s = stock_price * np.exp((mu - volatility * volatility / 2.0) * t_exp)
         m = np.exp(g * sqrt_t_exp * volatility)
 

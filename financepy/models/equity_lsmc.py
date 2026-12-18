@@ -48,7 +48,7 @@ def equity_lsmc(
     seed,  # Unused
 ):
 
-    np.random.seed(seed)
+    rng = np.random.default_rng(seed)
 
     num_steps = int(num_steps_per_year * time_to_expiry)
     num_steps = max(num_steps, 1)
@@ -68,7 +68,7 @@ def equity_lsmc(
     st = np.zeros((num_times, num_paths))
     st[0] = spot_price
 
-    gp = np.random.standard_normal((half_num_paths, num_times - 1))
+    gp = rng.standard_normal((half_num_paths, num_times - 1))
     g = np.concatenate((gp, -gp))
 
     for it in range(1, num_times):

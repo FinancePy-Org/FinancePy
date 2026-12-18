@@ -182,7 +182,7 @@ class FXDoubleOneTouchOption(FXOption):
         sigma = model.volatility
         s0 = stock_price
 
-        np.random.seed(seed)
+        rng = np.random.default_rng(seed)
 
         num_steps = max(1, int(num_steps_per_year * t_exp))
         dt = t_exp / num_steps
@@ -198,7 +198,7 @@ class FXDoubleOneTouchOption(FXOption):
             x = np.log(s0)
             hit = False
             for _ in range(num_steps):
-                x_new = x + nudt + sigsdt * np.random.randn()
+                x_new = x + nudt + sigsdt * rng.standard_normal()
 
                 # sure hits at endpoints
                 if x <= lnL or x >= lnU or x_new <= lnL or x_new >= lnU:
@@ -209,14 +209,14 @@ class FXDoubleOneTouchOption(FXOption):
                 # Lower barrier
                 if x > lnL and x_new > lnL:
                     p_hit_lower = np.exp(-2.0 * (x - lnL) * (x_new - lnL) / (sigma**2 * dt))
-                    if np.random.rand() < p_hit_lower:
+                    if rng.random() < p_hit_lower:
                         hit = True
                         break
 
                 # Upper barrier
                 if x < lnU and x_new < lnU:
                     p_hit_upper = np.exp(-2.0 * (lnU - x) * (lnU - x_new) / (sigma**2 * dt))
-                    if np.random.rand() < p_hit_upper:
+                    if rng.random() < p_hit_upper:
                         hit = True
                         break
 

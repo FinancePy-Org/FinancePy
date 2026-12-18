@@ -70,7 +70,7 @@ def test_value():
     )
 
     assert round(value, 4) == 0.4693
-    assert round(value_mc, 4) == 0.4694
+    assert round(value_mc, 4) == 0.4692
 
 
 ########################################################################################
