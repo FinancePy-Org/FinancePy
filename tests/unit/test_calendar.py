@@ -338,6 +338,30 @@ def test_sweden_whit_monday_before_2005():
     assert cal.is_business_day(Date(16, 5, 2005))
 
 
+def test_hong_kong_2025_holidays():
+    cal = Calendar(CalendarTypes.HONG_KONG)
+
+    # Gazetted 2025 general holidays that fall on weekdays
+    for dt in [
+        Date(29, 1, 2025),
+        Date(30, 1, 2025),
+        Date(31, 1, 2025),
+        Date(4, 4, 2025),
+        Date(5, 5, 2025),
+        Date(7, 10, 2025),
+        Date(29, 10, 2025),
+        Date(26, 12, 2025),
+    ]:
+        assert not cal.is_business_day(dt), dt
+
+
+@pytest.mark.parametrize(
+    "calendar_type", [CalendarTypes.HONG_KONG, CalendarTypes.SINGAPORE]
+)
+def test_is_holiday_returns_false_on_working_days(calendar_type):
+    assert Calendar(calendar_type).is_holiday(Date(15, 7, 2026)) is False
+
+
 @pytest.mark.parametrize(
     "calendar_type", [CalendarTypes.UNITED_KINGDOM, CalendarTypes.LONDON]
 )

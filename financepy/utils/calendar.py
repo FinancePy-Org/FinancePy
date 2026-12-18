@@ -1428,10 +1428,12 @@ class Calendar:
 
         if y not in special_holidays:
             pass
-#            _warn_incomplete_calendar("Hong Kong", y)
+#            _warn_incomplete_calendar("Singapore", y)
         else:
             if (m, d) in special_holidays[y]:
                 return True
+
+        return False
 
     ###########################################################################
 
@@ -3029,6 +3031,31 @@ class Calendar:
 
         special_holidays = {
 
+            2025: {
+                # Lunar New Year
+                (1, 29),
+                (1, 30),
+                (1, 31),
+
+                # Ching Ming Festival
+                (4, 4),
+
+                # Birthday of the Buddha
+                (5, 5),
+
+                # Tuen Ng Festival
+                (5, 31),
+
+                # Day following Mid-Autumn Festival
+                (10, 7),
+
+                # Chung Yeung Festival
+                (10, 29),
+
+                # First weekday after Christmas
+                (12, 26),
+            },
+
             2026: {
                 # Lunar New Year
                 (2, 17),
@@ -3083,10 +3110,12 @@ class Calendar:
 
         if y not in special_holidays:
             pass
-#            _warn_incomplete_calendar("Singapore", y)
+#            _warn_incomplete_calendar("Hong Kong", y)
         else:
             if (m, d) in special_holidays[y]:
                 return True
+
+        return False
 
     ###########################################################################
 
