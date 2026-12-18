@@ -586,8 +586,20 @@ def leisen_reimer_tree(
         / (s_up - s_dn)
     )
 
+    # Unlike CRR, u * d is not 1 in the LR tree, so the middle node two steps
+    # on is not at the stock price. Move its value back to the stock price
+    # with the tree's own delta and gamma before taking the time difference.
+    ds = stock_price - s_ud
+
+    delta_mid = (
+        (v22 - v20)
+        / (s_uu - s_dd)
+    )
+
+    v_mid = v21 + delta_mid * ds + 0.5 * gamma * ds * ds
+
     theta = (
-        (v21 - price)
+        (v_mid - price)
         / (2.0 * dt)
     )
 
