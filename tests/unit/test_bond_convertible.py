@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+from financepy.models.bond_convertible_bs_tree import value_convertible
 from financepy.products.bonds.bond_convertible import BondConvertible
 from financepy.utils.date import Date
 from financepy.utils.error import FinError
@@ -293,3 +294,96 @@ def test_invalid_convertible_tree(flat_rate, volatility, spread, message):
 
     with pytest.raises(FinError, match=message):
         convertible.value(today, 100.0, volatility, [], [], curve, spread, 0.5, 5)
+
+
+########################################################################################
+# Two events can map onto the same tree date: two contractual dates closer together
+# than one tree step, or a call and a put on the same date. Mapping them onto the
+# tree must not lose one of them, and the price must not depend on the order in
+# which the dates are given.
+
+
+def _tree_price(call_times=(), call_prices=(), put_times=(), put_prices=(), dividend_times=(), dividend_yields=()):
+    """One year 2% bond convertible into two shares, on a four step tree."""
+
+    return value_convertible(
+        1.0,
+        100.0,
+        np.array([0.5]),
+        np.array([0.02]),
+        np.array(call_times, dtype=float),
+        np.array(call_prices, dtype=float),
+        np.array(put_times, dtype=float),
+        np.array(put_prices, dtype=float),
+        2.0,
+        0.0,
+        50.0,
+        np.array([0.0, 1.0]),
+        np.array([1.0, np.exp(-0.04)]),
+        np.array(dividend_times, dtype=float),
+        np.array(dividend_yields, dtype=float),
+        0.30,
+        0.01,
+        0.40,
+        4,
+    )[0]
+
+
+def test_two_call_dates_on_one_tree_date_use_the_cheaper_call():
+
+    both = _tree_price([0.24, 0.26], [105.0, 120.0])
+    reversed_order = _tree_price([0.26, 0.24], [120.0, 105.0])
+    cheaper_only = _tree_price([0.24], [105.0])
+
+    assert both == pytest.approx(reversed_order)
+    assert both == pytest.approx(cheaper_only)
+
+
+def test_two_put_dates_on_one_tree_date_use_the_dearer_put():
+
+    both = _tree_price(put_times=[0.24, 0.26], put_prices=[200.0, 180.0])
+    reversed_order = _tree_price(put_times=[0.26, 0.24], put_prices=[180.0, 200.0])
+    dearer_only = _tree_price(put_times=[0.24], put_prices=[200.0])
+
+    assert both == pytest.approx(reversed_order)
+    assert both == pytest.approx(dearer_only)
+
+
+def test_two_dividend_dates_on_one_tree_date_compose():
+
+    both = _tree_price(dividend_times=[0.24, 0.26], dividend_yields=[0.02, 0.03])
+    combined = _tree_price(dividend_times=[0.24], dividend_yields=[1.0 - 0.98 * 0.97])
+
+    assert both == pytest.approx(combined)
+
+
+def test_call_dates_one_day_apart_do_not_change_the_price():
+    """Two call dates a day apart land on the same tree date at five steps a year.
+
+    The issuer calls at the cheaper of the two, so the price matches the cheaper
+    date on its own. Before the fix the later date overwrote the earlier one and
+    the bond priced as if only the 130 call existed.
+    """
+
+    today = Date(1, 1, 2025)
+    curve = FlatDiscountCurve(today, 0.03)
+
+    def price(call_dts, call_prices):
+        convertible = BondConvertible(
+            Date(1, 1, 2030),
+            0.04,
+            FrequencyTypes.ANNUAL,
+            Date(1, 1, 2025),
+            1.0,
+            call_dts,
+            np.array(call_prices),
+            [],
+            np.array([]),
+            DayCountTypes.ACT_365F,
+        )
+        return convertible.value(today, 120.0, 0.25, [], [], curve, 0.0, 0.40, 5)["cbprice"]
+
+    both = price([Date(1, 1, 2026), Date(2, 1, 2026)], [110.0, 130.0])
+    cheaper_only = price([Date(1, 1, 2026)], [110.0])
+
+    assert both == pytest.approx(cheaper_only)
