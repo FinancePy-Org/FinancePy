@@ -8,3 +8,4 @@ if EAGER_IMPORTS:
     from .cds_index_portfolio import *
     from .cds_option import *
     from .cds_tranche import *
+    from .credit_linked_note import *

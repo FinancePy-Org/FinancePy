@@ -40,6 +40,7 @@ There are two main short rate models.
 * GaussianCopula1F is a Gaussian copula one-factor model. This class includes functions that calculate the portfolio loss distribution. This is numerical but deterministic.
 * GaussianCopulaLHP is a Gaussian copula one-factor model in the limit that the number of credits tends to infinity. This is an asymptotic analytical solution.
 * GaussianCopula is a Gaussian copula model which is multifactor model. It has a Monte-Carlo implementation.
+* GaussianCopulaBivariate is the Gaussian copula for two credits. It gives their joint survival probability and the distribution of the first default, including the limits of perfect positive and negative correlation.
 * LossDbnBuilder calculates the loss distribution.
 * MertonFirm is a model of the firm as proposed by Merton (1974).
 
