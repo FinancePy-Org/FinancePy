@@ -434,3 +434,42 @@ def test_df_uses_ibor_single_curve_day_count():
     assert curve_df != pytest.approx(
         curve.df_t(act_365f_time)
     )
+
+
+########################################################################################
+
+
+def test_non_converged_fit_raises(monkeypatch):
+    """A fit that does not converge must not be used as the curve."""
+
+    import financepy.market.curves.ibor_single_curve as curve_module
+    from financepy.utils.error import FinError
+
+    class NonConverged:
+        success = False
+        status = 0
+        message = "maximum number of function evaluations exceeded"
+        x = None
+
+    monkeypatch.setattr(
+        curve_module.optimize,
+        "least_squares",
+        lambda *args, **kwargs: NonConverged(),
+    )
+
+    value_dt = Date(6, 6, 2018)
+    settle_dt = value_dt.add_weekdays(2)
+    depos = [IborDeposit(settle_dt, "3M", 0.0231, DayCountTypes.ACT_360)]
+    swaps = [
+        IborSwap(
+            settle_dt,
+            "2Y",
+            SwapTypes.PAY,
+            0.025,
+            FrequencyTypes.SEMI_ANNUAL,
+            DayCountTypes.THIRTY_E_360_ISDA,
+        )
+    ]
+
+    with pytest.raises(FinError, match="Curve calibration failed"):
+        IborSingleCurve(value_dt, depos, [], swaps, InterpTypes.PCHIP_ZERO_RATES)
