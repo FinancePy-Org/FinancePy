@@ -71,13 +71,13 @@ class BlackScholes(Model):
                 else bs_type
             )
             return european_value(
-                bs_type,
                 spot_price,
                 time_to_expiry,
                 strike_price,
                 risk_free_rate,
                 dividend_rate,
-                opt_type,
+                self.volatility,
+                opt_type.value,
             )
 
         if opt_type in (OptionTypes.AMERICAN_CALL, OptionTypes.AMERICAN_PUT):
@@ -87,13 +87,14 @@ class BlackScholes(Model):
                 else bs_type
             )
             return american_value(
-                bs_type,
                 spot_price,
                 time_to_expiry,
                 strike_price,
                 risk_free_rate,
                 dividend_rate,
+                self.volatility,
                 opt_type,
+                bs_type,
             )
 
         raise FinError(f"Unsupported option type: {opt_type}")
