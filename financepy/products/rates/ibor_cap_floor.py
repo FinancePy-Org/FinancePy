@@ -184,7 +184,7 @@ class IborCapFloor:
         start_dt = self.start_dt if first == 1 else self.caplet_floorlet_dates[first - 1]
         end_dt = self.caplet_floorlet_dates[first]
 
-        if self.last_fixing is None and start_dt <= value_dt:
+        if self.last_fixing is None and start_dt < value_dt:
             raise FinError(
                 "The caplet or floorlet starting on "
                 f"{start_dt} has already fixed, so its rate is not in the curve. "

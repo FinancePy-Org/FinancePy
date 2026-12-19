@@ -239,6 +239,18 @@ def test_mid_period_valuation_asks_for_the_last_fixing():
     with pytest.raises(FinError, match="Pass last_fixing"):
         cap.value(value_dt, curve, Black(0.20))
 
+    # A valuation date on a fixing date is priced from the curve as before.
+    for fixing_dt, expected in (
+        (Date(1, 1, 2026), 14489.38),
+        (Date(1, 7, 2026), 12346.69),
+        (Date(3, 1, 2028), 6468.80),
+        (Date(1, 1, 2030), 787.45),
+    ):
+        fixing_curve = FlatDiscountCurve(fixing_dt, 0.03)
+        assert cap.value(fixing_dt, fixing_curve, Black(0.20)) == pytest.approx(
+            expected, abs=0.01
+        )
+
     fixed_cap = IborCapFloor(
         start_dt,
         maturity_dt,
