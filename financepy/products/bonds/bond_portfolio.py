@@ -2,277 +2,102 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 ########################################################################################
 
-# UNDER CONSTRUCTION !!!!!!!!!!!!!!!!
+from math import fsum, isfinite
+from numbers import Real
 
-# import numpy as np
+import numpy as np
 
-# from ...utils.date import Date
-# from ...utils.calendar import CalendarTypes
-# from ...utils.helpers import label_to_string, check_argument_types
-# from ...market.curves.discount_curve import DiscountCurve
-# from .bond import YTMCalcType
+from ...market.curves.discount_curve import DiscountCurve
+from ...utils.date import Date
+from ...utils.error import FinError
+from ...utils.global_vars import G_BASIS_POINT, G_SMALL
+from ...utils.helpers import check_argument_types
+from .bond import Bond
 
 ########################################################################################
 
 
-# class BondPortfolio:
-#     """ Class for valuing and risk-managing a portfolio of bonds. """
-
-#     def __init__(self,
-#                  bonds: (list),
-#                  bondWeights: Union[list, np.ndarray]):
-#         """ XXX """
-
-#         check_argument_types(self.__init__, locals())
-
-#         self.calculateFlows()
-#         self.par = 100.0
-
-# ########################################################################################
-
-#     def _calculate_flows(self):
-#         """ Determine the bond cashflow payment amounts without principal """
-
-#         self.flow_amounts = [0.0]
-
-#         for _ in self.cpn_dts[1:]:
-#             cpn = self.cpn / self.freq
-#             self.flow_amounts.append(cpn)
-
-# ########################################################################################
-
-#     def dollar_duration(self,
-#                         settle_dt: Date,
-#                         ytm: float,
-#                         convention: YTMCalcType = YTMCalcType.UK_DMO):
-#         """ Calculate the risk or dP/dy of the bond by bumping. This is also
-#         known as the DV01 in Bloomberg. """
+class BondPortfolio:
+    """Fixed coupon bonds in one currency, valued on a common discount curve.
 
-#         dy = 0.0001  # 1 basis point
-#         p0 = self.dirty_price_from_ytm(settle_dt, ytm - dy, convention)
-#         p2 = self.dirty_price_from_ytm(settle_dt, ytm + dy, convention)
-#         durn = -(p2 - p0) / dy / 2.0
-#         return durn
+    Holdings are signed face amounts, with negative amounts for short positions.
+    The caller must ensure all amounts are in the same currency. Risk measures
+    reprice the portfolio with the curve's bump_parallel method at +/- 1 bp.
+    Both raise FinError when the absolute value is at most G_SMALL times the
+    sum of absolute face amounts, since normalising by it is unstable.
+    """
 
-# ########################################################################################
+    def __init__(self, bonds: list, face_amounts: list | np.ndarray) -> None:
+        """Pair each Bond with its face amount, in the same order."""
 
-#     def macaulay_duration(self,
-#                           settle_dt: Date,
-#                           ytm: float,
-#                           convention: YTMCalcType = YTMCalcType.UK_DMO):
-#         """ Calculate the Macaulay duration of the bond on a settlement date
-#         given its yield to maturity. """
+        check_argument_types(BondPortfolio.__init__, locals())
 
-#         dd = self.dollar_duration(settle_dt, ytm, convention)
-#         fp = self.dirty_price_from_ytm(settle_dt, ytm, convention)
-#         md = dd * (1.0 + ytm / self.freq) / fp
-#         return md
+        if not bonds:
+            raise FinError("A bond portfolio cannot be empty.")
 
-# ########################################################################################
+        # BondInflation also inherits from Bond but needs inflation data.
+        if any(type(bond) is not Bond for bond in bonds):
+            raise FinError("Portfolio members must be fixed coupon Bond objects.")
 
-#     def modified_duration(self,
-#                           settle_dt: Date,
-#                           ytm: float,
-#                           convention: YTMCalcType = YTMCalcType.UK_DMO):
-#         """ Calculate the modified duration of the bondon a settlement date
-#         given its yield to maturity. """
+        if isinstance(face_amounts, np.ndarray) and face_amounts.ndim != 1:
+            raise FinError("Face amounts must be one-dimensional.")
 
-#         dd = self.dollar_duration(settle_dt, ytm, convention)
-#         fp = self.dirty_price_from_ytm(settle_dt, ytm, convention)
-#         md = dd / fp
-#         return md
+        if len(bonds) != len(face_amounts):
+            raise FinError("Each bond must have a face amount.")
 
-# ########################################################################################
+        for face in face_amounts:
+            if isinstance(face, bool) or not isinstance(face, Real) or not isfinite(face):
+                raise FinError("Face amounts must be finite real numbers.")
 
-#     def convexity_from_ytm(self,
-#                            settle_dt: Date,
-#                            ytm: float,
-#                            convention: YTMCalcType = YTMCalcType.UK_DMO):
-#         """ Calculate the bond convexity from the yield to maturity. This
-#         function is vectorised with respect to the yield input. """
+        self.bonds = tuple(bonds)
+        self.face_amounts = tuple(float(face) for face in face_amounts)
 
-#         dy = 0.0001
-#         p0 = self.dirty_price_from_ytm(settle_dt, ytm - dy, convention)
-#         p1 = self.dirty_price_from_ytm(settle_dt, ytm, convention)
-#         p2 = self.dirty_price_from_ytm(settle_dt, ytm + dy, convention)
-#         conv = ((p2 + p0) - 2.0 * p1) / dy / dy / p1 / self.par
-#         return conv
+    ####################################################################################
 
-# ########################################################################################
+    def dirty_price_from_discount_curve(
+        self, settle_dt: Date, discount_curve: DiscountCurve
+    ) -> float:
+        """Return the total dirty value in currency units at settlement.
 
-#     def clean_price_from_ytm(self,
-#                              settle_dt: Date,
-#                              ytm: float,
-#                              convention: YTMCalcType = YTMCalcType.UK_DMO):
-#         """ Calculate the bond clean price from the yield to maturity. This
-#         function is vectorised with respect to the yield input. """
+        Each bond discounts its payments to settlement and quotes a price
+        per 100 of face. Scale that quote by the holding divided by par.
+        """
 
-#         dirty_price = self.dirty_price_from_ytm(settle_dt, ytm,
-#                                                 convention)
-#         accrued_amount = self.accrued_int* self.par
-#         clean_price = dirty_price - accrued_amount
-#         return clean_price
+        check_argument_types(self.dirty_price_from_discount_curve, locals())
 
-# ########################################################################################
+        return fsum(
+            face / bond.par * bond.dirty_price_from_discount_curve(settle_dt, discount_curve)
+            for bond, face in zip(self.bonds, self.face_amounts)
+        )
 
-#     def clean_price_from_discount_curve(self,
-#                                         settle_dt: Date,
-#                                         discount_curve: DiscountCurve):
-#         """ Calculate the clean bond value using some discount curve to
-#         present-value the bond's cash flows back to the curve anchor date and
-#         not to the settlement date. """
+    ####################################################################################
 
+    def _bumped_prices(self, settle_dt, discount_curve):
+        """Reprice all holdings on the same down and up curves."""
 
-# ##############################################################################
+        price = self.dirty_price_from_discount_curve(settle_dt, discount_curve)
+        gross_face = fsum(abs(face) for face in self.face_amounts)
+        if abs(price) <= G_SMALL * gross_face:
+            raise FinError("Cannot normalise risk for a portfolio with zero value.")
 
-#     def dirty_price_from_discount_curve(self,
-#                                         settle_dt: Date,
-#                                         discount_curve: DiscountCurve):
-#         """ Calculate the bond price using a provided discount curve to PV the
-#         bond's cash flows to the settlement date. As such it is effectively a
-#         forward bond price if the settlement date is after the valuation date.
-#         """
+        down = discount_curve.bump_parallel(-G_BASIS_POINT)
+        up = discount_curve.bump_parallel(G_BASIS_POINT)
+        price_down = self.dirty_price_from_discount_curve(settle_dt, down)
+        price_up = self.dirty_price_from_discount_curve(settle_dt, up)
+        return price_down, price, price_up
 
+    ####################################################################################
 
-# ########################################################################################
+    def effective_duration(self, settle_dt: Date, discount_curve: DiscountCurve) -> float:
+        """Effective duration in years, estimated as -P'(0)/P(0) for a parallel shift."""
 
-#     def current_yield(self, clean_price):
-#         """ Calculate the current yield of the bond which is the
-#         coupon divided by the clean price (not the full price)"""
+        price_down, price, price_up = self._bumped_prices(settle_dt, discount_curve)
+        return (price_down - price_up) / (2.0 * G_BASIS_POINT * price)
 
-#         y = self.cpn * self.par / clean_price
-#         return y
+    ####################################################################################
 
-# ########################################################################################
+    def convexity(self, settle_dt: Date, discount_curve: DiscountCurve) -> float:
+        """Effective convexity in years squared, estimated as P''(0)/P(0) for a parallel shift."""
 
-#     def yield_to_maturity(self,
-#                           settle_dt: Date,
-#                           clean_price: float,
-#                           convention: YTMCalcType = YTMCalcType.US_TREASURY):
-#         """ Calculate the bond's yield to maturity by solving the price
-#         yield relationship using a one-dimensional root solver. """
-
-
-# ########################################################################################
-
-#     def accrued_interest(self,
-#                          settle_dt: Date,
-#                          num_ex_dividend_days: int = 0,
-#                          calendar_type: CalendarTypes = CalendarTypes.WEEKEND):
-
-#         return self.accrued_interest
-
-# ########################################################################################
-
-#     def print_payments(self,
-#                        settle_dt: Date,
-#                        face: (float)):
-#         """ Print a list of the unadjusted coupon payment dates used in
-#         analytic calculations for the bond. """
-
-#         flow = self.cpn / self.freq
-
-#         for dt in self.cpn_dts[1:-1]:
-#             # coupons paid on a settlement date are included
-#             if dt >= settle_dt:
-#                 print("%12s" % dt, " %12.2f " % flow)
-
-#         redemption_amount = face * (1.0 + flow)
-
-#         print("%12s" % self.cpn_dts[-1], " %12.2f " % redemption_amount)
-
-# ########################################################################################
-
-#     def dirty_price_from_survival_curve(self,
-#                                         settle_dt: Date,
-#                                         discount_curve: DiscountCurve,
-#                                         survival_curve: DiscountCurve,
-#                                         recovery_rate: float):
-#         """ Calculate discounted present value of flows assuming default model.
-#         The survival curve treats the coupons as zero recovery payments while
-#         the recovery fraction of the par amount is paid at default. For the
-#         defaulting principal we discretise the time steps using the coupon
-#         payment times. A finer discretisation may handle the time value with
-#         more accuracy. I reduce any error by averaging period start and period
-#         end payment present values. """
-
-#         f = self.freq
-#         c = self.cpn
-
-#         pv = 0.0
-#         prevQ = 1.0
-#         prevDf = 1.0
-
-#         defaultingPrincipalPVPayStart = 0.0
-#         defaultingPrincipalPVPayEnd = 0.0
-
-#         for dt in self.cpn_dts[1:]:
-
-#             # coupons paid on a settlement date are included
-#             if dt >= settle_dt:
-
-#                 df = discount_curve.df(dt)
-#                 q = survival_curve.survival_prob(dt)
-
-#                 # Add PV of coupon conditional on surviving to payment date
-#                 # Any default results in all subsequent coupons being lost
-#                 # with zero recovery
-
-#                 pv = pv + (c / f) * df * q
-#                 dq = q - prevQ
-
-#                 defaultingPrincipalPVPayStart += -dq * recovery_rate * prevDf
-#                 defaultingPrincipalPVPayStart += -dq * recovery_rate * df
-
-#                 # Add on PV of principal if default occurs in coupon period
-#                 prevQ = q
-#                 prevDf = df
-
-#         pv = pv + 0.50 * defaultingPrincipalPVPayStart
-#         pv = pv + 0.50 * defaultingPrincipalPVPayEnd
-#         pv = pv + df * q * self.par
-#         pv *= self.par
-#         return pv
-
-# ########################################################################################
-
-#     def clean_price_from_survival_curve(self,
-#                                         settle_dt: Date,
-#                                         discount_curve: DiscountCurve,
-#                                         survival_curve: DiscountCurve,
-#                                         recovery_rate: float):
-#         """ Calculate clean price value of flows assuming default model.
-#         The survival curve treats the coupons as zero recovery payments while
-#         the recovery fraction of the par amount is paid at default. """
-
-#         self.accrued_interest(settle_dt, 1.0)
-
-#         dirty_price = self.dirty_price_from_survival_curve(settle_dt,
-#                                                            discount_curve,
-#                                                            survival_curve,
-#                                                            recovery_rate)
-
-#         clean_price = dirty_price - self.accrued_interest
-#         return clean_price
-
-# ########################################################################################
-
-#     def __repr__(self):
-
-#         s = label_to_string("OBJECT TYPE", type(self).__name__)
-#         s += label_to_string("ISSUE DATE", self.issue_dt)
-#         s += label_to_string("MATURITY DATE", self.maturity_dt)
-#         s += label_to_string("COUPON", self.cpn)
-#         s += label_to_string("FREQUENCY", self.freq_type)
-#         s += label_to_string("DAY COUNT TYPE", self.accrual_dc_type)
-#         return s
-
-# ########################################################################################
-
-#     def _print(self):
-#         """ Print a list of the unadjusted coupon payment dates used in
-#         analytic calculations for the bond. """
-#         print(self)
-
-
-# ########################################################################################
+        price_down, price, price_up = self._bumped_prices(settle_dt, discount_curve)
+        return (price_down - 2.0 * price + price_up) / (G_BASIS_POINT**2 * price)
