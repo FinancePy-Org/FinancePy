@@ -84,24 +84,26 @@ class Schedule:
         # than once and always produce the same schedule.
         self._unadjusted_termination_dt = termination_dt
 
+        self._first_dt_given = first_dt is not None
+
         if first_dt is None:
             self.first_dt = effective_dt
         else:
             if first_dt > effective_dt and first_dt < termination_dt:
                 self.first_dt = first_dt
-                print("FIRST DATE NOT IMPLEMENTED")  # TODO
             else:
                 raise FinError(
                     "First date must be after effective date and"
                     + " before termination date"
                 )
 
+        self._next_to_last_dt_given = next_to_last_dt is not None
+
         if next_to_last_dt is None:
             self.next_to_last_dt = termination_dt
         else:
             if next_to_last_dt > effective_dt and next_to_last_dt < termination_dt:
                 self.next_to_last_dt = next_to_last_dt
-                print("NEXT TO LAST DATE NOT IMPLEMENTED")  # TODO
             else:
                 raise FinError(
                     "Next to last date must be after effective "
@@ -157,7 +159,47 @@ class Schedule:
         unadjusted_schedule_dts = []
         self.adjusted_dts = []
 
-        if self.date_gen_rule_type == DateGenRuleTypes.BACKWARD:
+        if self._first_dt_given or self._next_to_last_dt_given:
+
+            # The anchors fix the coupon grid: first_dt is the end of the
+            # front stub and next_to_last_dt is the start of the back stub.
+            # Build the regular dates forward from first_dt (or the effective
+            # date) and stop at the last anchor.
+            start_anchor = self.first_dt
+            end_anchor = self.next_to_last_dt
+
+            dts = [start_anchor]
+            flow_num = 1
+
+            while True:
+                next_dt = start_anchor.add_months(num_months * flow_num)
+
+                if self.end_of_month is True:
+                    next_dt = next_dt.eom()
+
+                if next_dt >= end_anchor:
+                    break
+
+                dts.append(next_dt)
+                flow_num += 1
+
+            if dts[-1] != end_anchor:
+                dts.append(end_anchor)
+
+            unadjusted_schedule_dts = [self.effective_dt] + dts
+
+            if self.termination_dt != end_anchor:
+                unadjusted_schedule_dts.append(self.termination_dt)
+
+            self.adjusted_dts.append(self.effective_dt)
+
+            for dt in unadjusted_schedule_dts[1:-1]:
+                dt = calendar.adjust(dt, self.bus_day_adjust_type)
+                self.adjusted_dts.append(dt)
+
+            self.adjusted_dts.append(self.termination_dt)
+
+        elif self.date_gen_rule_type == DateGenRuleTypes.BACKWARD:
 
             next_dt = self.termination_dt
             flow_num = 0
