@@ -1196,7 +1196,11 @@ def solve_for_strike(
             delta_target,
         )
 
-        kk = newton_secant(_g, x0=spot_fx_rate, args=argtuple, tol=1e-7, maxiter=50)
+        # Start at the forward: unless vol * sqrt(t) is very large the premium
+        # adjusted call delta peaks below it, and the market convention is the
+        # strike above that peak.
+        fwd_fx_rate = spot_fx_rate * np.exp((rd - rf) * t_del)
+        kk = newton_secant(_g, x0=fwd_fx_rate, args=argtuple, tol=1e-7, maxiter=50)
 
         if kk <= 0.0:
             raise FinError("Solved strike is non-positive.")
@@ -1216,7 +1220,11 @@ def solve_for_strike(
             delta_target,
         )
 
-        kk = newton_secant(_g, x0=spot_fx_rate, args=argtuple, tol=1e-7, maxiter=50)
+        # Start at the forward: unless vol * sqrt(t) is very large the premium
+        # adjusted call delta peaks below it, and the market convention is the
+        # strike above that peak.
+        fwd_fx_rate = spot_fx_rate * np.exp((rd - rf) * t_del)
+        kk = newton_secant(_g, x0=fwd_fx_rate, args=argtuple, tol=1e-7, maxiter=50)
 
         if kk <= 0.0:
             raise FinError("Solved strike is non-positive.")

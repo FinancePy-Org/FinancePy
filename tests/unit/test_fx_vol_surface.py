@@ -8,6 +8,12 @@ from financepy.market.volatility.fx_vol_surface import FXVolSurface
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
 
 import numpy as np
+import pytest
+from scipy.optimize import brentq
+
+from financepy.utils.global_types import OptionTypes
+from financepy.market.volatility import fx_vol_surface, fx_vol_surface_plus
+from financepy.products.fx.fx_vanilla_option import fast_delta
 
 verbose_calibration = False
 
@@ -264,5 +270,85 @@ def test_fin_fx_mkt_vol_surface_sabr_beta_one(capsys):
     )
 
     fx_market.check_calibration(verbose_calibration, tol=1e-5)
+    captured = capsys.readouterr()
+    assert captured.out == ""
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize("module", [fx_vol_surface, fx_vol_surface_plus])
+@pytest.mark.parametrize(
+    "delta_method",
+    [FXDeltaMethodTypes.SPOT_DELTA_PREM_ADJ, FXDeltaMethodTypes.FORWARD_DELTA_PREM_ADJ],
+)
+@pytest.mark.parametrize("delta_target", [0.25, 0.10])
+def test_solve_for_strike_prem_adj_call_takes_root_above_delta_peak(
+    module, delta_method, delta_target
+):
+
+    # The premium adjusted call delta is not monotone in the strike. The market
+    # convention is the root to the right of its maximum. With rd > rf the spot
+    # lies left of the maximum, so a solver started at spot must not be used.
+
+    spot_fx_rate = 1.0
+    t_del = 2.0
+    rd = 0.08
+    rf = 0.0
+    volatility = 0.10
+    fwd_fx_rate = spot_fx_rate * np.exp((rd - rf) * t_del)
+    call = OptionTypes.EUROPEAN_CALL.value
+
+    def delta_gap(k):
+        return fast_delta(
+            spot_fx_rate, t_del, k, rd, rf, volatility, delta_method.value, call
+        ) - delta_target
+
+    expected = brentq(delta_gap, fwd_fx_rate, 50.0 * fwd_fx_rate, xtol=1e-12)
+
+    k = module.solve_for_strike(
+        spot_fx_rate, t_del, rd, rf, call, delta_target, delta_method.value, volatility
+    )
+
+    assert abs(k / expected - 1.0) < 1e-5
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize(
+    "delta_method",
+    [FXDeltaMethodTypes.SPOT_DELTA_PREM_ADJ, FXDeltaMethodTypes.FORWARD_DELTA_PREM_ADJ],
+)
+def test_fin_fx_mkt_vol_surface_prem_adj_delta_long_tenors(capsys, delta_method):
+
+    # Builds a premium adjusted delta surface out to 5Y with rd well above rf.
+
+    value_dt = Date(10, 4, 2020)
+    domestic_curve = FlatDiscountCurve(value_dt, 0.07)
+    foreign_curve = FlatDiscountCurve(value_dt, -0.005)
+
+    tenors = ["1Y", "2Y", "5Y"]
+    atm_vols = np.array([5.0, 5.0, 5.0])
+    mkt_strangle_25d_vols = np.array([0.15, 0.15, 0.15])
+    rsk_reversal_25d_vols = np.array([-0.5, -0.5, -0.5])
+
+    fx_market = FXVolSurface(
+        value_dt,
+        1.2,
+        "EURUSD",
+        "EUR",
+        domestic_curve,
+        foreign_curve,
+        tenors,
+        atm_vols,
+        mkt_strangle_25d_vols,
+        rsk_reversal_25d_vols,
+        FXATMMethodTypes.FWD_DELTA_NEUTRAL_PREM_ADJ,
+        delta_method,
+        VolFuncTypes.CLARK,
+    )
+
+    fx_market.check_calibration(verbose_calibration)
     captured = capsys.readouterr()
     assert captured.out == ""
