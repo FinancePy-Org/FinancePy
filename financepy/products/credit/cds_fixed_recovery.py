@@ -257,17 +257,11 @@ class CDSFixedRecovery(CDS):
         if np.any(curve_rec - rec_bump < 0.0):
             raise FinError("Bumped curve recovery cannot be negative.")
 
-        if np.any(contract_rec - rec_bump < 0.0):
-            raise FinError("Bumped contract recovery cannot be negative.")
-
         if np.any(bump <= 0.0):
             raise FinError("Bump size must be positive.")
 
         if np.any(rec_bump <= 0.0):
             raise FinError("Recovery bump size must be positive.")
-
-        if np.any(contract_rec + rec_bump > 1.0):
-            raise FinError("Bumped contract recovery rate cannot exceed 1.0.")
 
         if np.any(curve_rec + rec_bump >= 1.0):
             raise FinError("Bumped curve recovery must be less than 1.0.")
