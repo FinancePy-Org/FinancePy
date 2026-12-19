@@ -109,6 +109,116 @@ class DayCount:
         http://data.cbonds.info/files/cbondscalc/Calculator.pdf
         """
 
+# Copyright (C) 2018, 2019, 2020 Dominic O'Kane
+##############################################################################
+
+from enum import Enum
+
+from .date import Date
+from .date import datediff
+from .date import is_leap_year
+from .error import FinError
+from .frequency import FrequencyTypes, annual_frequency
+
+
+# A useful source for these definitions can be found at
+# https://developers.opengamma.com/quantitative-research/Interest-Rate-Instruments-and-Market-Conventions.pdf
+# and https://en.wikipedia.org/wiki/Day_count_convention
+# http://www.fairmat.com/documentation/usermanual/topics/download/mediawiki/index.php/Day_Count_Conventions.htm
+# http://www.eclipsesoftware.biz/DayCountConventions.html
+
+########################################################################################
+
+
+def is_last_day_of_feb(dt: Date) -> bool:
+    """Return True if the date is the last day of February."""
+    if dt.m != 2:
+        return False
+
+    return dt.d == 29 if is_leap_year(dt.y) else dt.d == 28
+
+
+########################################################################################
+#    THIRTY_360_BOND = 1  # 30E/360 ISDA 2006 4.16f, German, Eurobond(ISDA2000)
+#    THIRTY_E_360 = 2  # ISDA 2006 4.16(g) 30/360 ISMA, ICMA
+#    THIRTY_E_360_ISDA = 3  # ISDA 2006 4.16(h)
+#    THIRTY_E_PLUS_360 = 4  # ROLLS D2 TO NEXT MONTH IF D2 = 31
+#    ACT_ACT_ISDA = 5  # SPLITS ACCRUAL PERIOD INTO LEAP YEAR AND NON LEAP YEAR
+#    ACT_ACT_ICMA = 6  # METHOD FOR ALL US TREASURY NOTES AND BONDS
+#    ACT_365F = 7  # Denominator is always Fixed at 365, even in a leap year
+#    ACT_360 = 8
+#    ACT_365L = 9  # the 29 Feb is counted if it is in the date range
+########################################################################################
+
+
+class DayCountTypes(Enum):
+    """
+    Enumeration of day count basis types.
+    """
+
+    ZERO = 0  # zero coupon bond
+    THIRTY_360_BOND = 1
+    THIRTY_E_360 = 2
+    THIRTY_E_360_ISDA = 3
+    THIRTY_E_PLUS_360 = 4
+    ACT_ACT_ISDA = 5
+    ACT_ACT_ICMA = 6
+    ACT_365F = 7
+    ACT_360 = 8
+    ACT_365L = 9
+    JULIAN = 10  # actual divided by 365.25 as in Julian Calendar
+
+
+########################################################################################
+
+
+class DayCount:
+    """Calculate the fractional day count between two dates according to a
+    specified day count convention."""
+
+    def __init__(self, dcc_type: DayCountTypes) -> None:
+        """Create Day Count convention by passing in the Day Count Type."""
+
+        if dcc_type not in DayCountTypes:
+            raise FinError("Need to pass FinDayCountType not " + str(dcc_type))
+
+        self._type = dcc_type
+
+    ####################################################################################
+
+    def year_frac(
+        self,
+        dt1: Date,  # Start of coupon period
+        dt2: Date,  # Settlement (for bonds) or period end(swaps)
+        dt3: Date = None,  # End of coupon period for accrued
+        freq_type: FrequencyTypes = FrequencyTypes.ANNUAL,
+        is_termination_date: bool = False,
+    ):  # Is dt2 a term date
+        """This method performs two functions:
+
+        1) It calculates the year fraction between dates dt1 and dt2 using the
+        specified day count convention which is useful for calculating year
+        fractions for Libor products whose flows are day count adjusted. In
+        this case we will set dt3 to be None
+
+        2) This function is also for calculating bond accrued where dt1 is the
+        last coupon date, dt2 is the settlement date of the bond and date dt3
+        must be set to the next coupon date. You will also need to provide a
+        coupon frequency for some conventions.
+
+        Note that if the date is intra-day, i.e. hh,mm and ss do not equal zero
+        then that is used in the calculation of the year frac. This avoids
+        discontinuities for short-dated intraday products. It should not
+        affect normal dates for which hh=mm=ss=0.
+
+        This seems like a useful source:
+        https://www.eclipsesoftware.biz/DayCountConventions.html
+        Wikipedia also has a decent survey of the conventions
+        https://en.wikipedia.org/wiki/Day_count_convention
+        and
+        http://data.cbonds.info/files/cbondscalc/Calculator.pdf
+        """
+
         d1 = dt1.d
         m1 = dt1.m
         y1 = dt1.y
@@ -261,19 +371,17 @@ class DayCount:
             num = dt2 - dt1
             den = 365
 
-            if is_leap_year(y1):
-                feb29 = Date(29, 2, y1)
-            elif is_leap_year(y3):
-                feb29 = Date(29, 2, y3)
-            else:
-                feb29 = Date(1, 1, 1900)
-
             if frequency == 1:
-                if feb29 > dt1 and feb29 <= dt3:
-                    den = 366
-            else:
-                if is_leap_year(y3) is True:
-                    den = 366
+                # The 366 denominator applies when the period contains a 29
+                # February. A long first period can span several years, so
+                # every year between the two ends has to be checked and not
+                # only the year of dt1 or dt3.
+                for year in range(y1, y3 + 1):
+                    if is_leap_year(year) and dt1 < Date(29, 2, year) <= dt3:
+                        den = 366
+                        break
+            elif is_leap_year(y3) is True:
+                den = 366
 
             acc_factor = num / den
             return acc_factor, num, den
