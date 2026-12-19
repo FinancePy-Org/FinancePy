@@ -126,14 +126,26 @@ class BondFRN:
 
         self._set_cpn_period(settle_dt)
 
+        # Full coupon period fraction anchored at [_pcd, _ncd]
+        (full_alpha, _, _) = dc_counter.year_frac(
+            self._pcd, self._ncd, self._ncd, self.freq_type
+        )
+
         # We discount using Libor over the period from settlement to the ncd
-        (alpha, _, _) = dc_counter.year_frac(settle_dt, self._ncd)
+        if self.accrual_dc_type == DayCountTypes.ACT_ACT_ICMA:
+            (acc_alpha, _, _) = dc_counter.year_frac(
+                self._pcd, settle_dt, self._ncd, self.freq_type
+            )
+            alpha = full_alpha - acc_alpha
+        else:
+            (alpha, _, _) = dc_counter.year_frac(
+                settle_dt, self._ncd, self._ncd, self.freq_type
+            )
 
         df = 1.0 / (1.0 + alpha * (current_ibor + dm))
 
         # A full coupon is paid
-        (alpha, _, _) = dc_counter.year_frac(self._pcd, self._ncd)
-        pv = next_cpn * alpha * df
+        pv = next_cpn * full_alpha * df
 
         # Now do all subsequent coupons that fall after the ncd
         for i_flow in range(1, num_flows):
@@ -142,7 +154,9 @@ class BondFRN:
 
                 pcd = self.cpn_dts[i_flow - 1]
                 ncd = self.cpn_dts[i_flow]
-                (alpha, _, _) = dc_counter.year_frac(pcd, ncd)
+                (alpha, _, _) = dc_counter.year_frac(
+                    pcd, ncd, ncd, self.freq_type
+                )
 
                 df = df / (1.0 + alpha * (future_ibor + dm))
                 c = future_ibor + q
