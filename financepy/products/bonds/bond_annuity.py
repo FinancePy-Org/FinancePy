@@ -119,10 +119,28 @@ class BondAnnuity:
         self.flow_amounts = [0.0]
         dc_counter = DayCount(self.accrual_dc_type)
 
+        # ICMA Rule 251: a short first period is a fraction of the regular
+        # period that ends on the first coupon date, not of the short period
+        # itself. The other conventions ignore the reference date.
+        stub_ref_dt = None
+        first_cpn_dt = self.cpn_dts[1]
+        if self.accrual_dc_type == DayCountTypes.ACT_ACT_ICMA:
+            months_step = 12 // self.freq
+            ref_dt = first_cpn_dt.add_months(-months_step)
+            if first_cpn_dt.is_eom():
+                ref_dt = ref_dt.eom()
+            if 0 < (first_cpn_dt - self._pcd) < (first_cpn_dt - ref_dt):
+                stub_ref_dt = ref_dt
+
         prev_dt = self._pcd
 
-        for next_dt in self.cpn_dts[1:]:
-            alpha = dc_counter.year_frac(prev_dt, next_dt, next_dt, self.freq_type)[0]
+        for i, next_dt in enumerate(self.cpn_dts[1:]):
+            if i == 0 and stub_ref_dt is not None:
+                alpha = (next_dt - prev_dt) / (self.freq * (next_dt - stub_ref_dt))
+            else:
+                alpha = dc_counter.year_frac(
+                    prev_dt, next_dt, next_dt, self.freq_type
+                )[0]
             flow = self.cpn * alpha * face
             self.flow_amounts.append(flow)
             prev_dt = next_dt
