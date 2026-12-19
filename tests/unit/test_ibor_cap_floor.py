@@ -13,6 +13,8 @@ from financepy.utils.date import Date
 from financepy.utils.day_count import DayCount, DayCountTypes
 from financepy.utils.frequency import FrequencyTypes
 from financepy.market.curves.ibor_single_curve import IborSingleCurve
+from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
+from financepy.utils.error import FinError
 from financepy.products.rates.ibor_deposit import IborDeposit
 from financepy.products.rates.ibor_swap import IborSwap
 from financepy.products.rates.ibor_cap_floor import IborCapFloor
@@ -208,3 +210,43 @@ def test_shifted_models_value_negative_strike(model):
         for s, e in zip(dts[:-1], dts[1:])
     )
     assert cap_minus_floor == pytest.approx(strip * cap.notional, rel=1e-9)
+
+########################################################################################
+
+
+def test_mid_period_valuation_asks_for_the_last_fixing():
+    """A cap valued inside an accrual period needs the rate that already fixed.
+
+    The caplet that has started fixing is priced from the rate fixed at its
+    start, which a curve anchored on the valuation date cannot supply, so the
+    error should say what to pass rather than coming from inside the curve.
+    """
+
+    start_dt = Date(1, 1, 2026)
+    maturity_dt = Date(1, 1, 2031)
+    value_dt = Date(15, 12, 2027)
+    curve = FlatDiscountCurve(value_dt, 0.03)
+
+    cap = IborCapFloor(
+        start_dt,
+        maturity_dt,
+        CapFloorTypes.CAP,
+        0.03,
+        freq_type=FrequencyTypes.SEMI_ANNUAL,
+        accrual_dc_type=DayCountTypes.ACT_360,
+    )
+
+    with pytest.raises(FinError, match="Pass last_fixing"):
+        cap.value(value_dt, curve, Black(0.20))
+
+    fixed_cap = IborCapFloor(
+        start_dt,
+        maturity_dt,
+        CapFloorTypes.CAP,
+        0.03,
+        last_fixing=0.031,
+        freq_type=FrequencyTypes.SEMI_ANNUAL,
+        accrual_dc_type=DayCountTypes.ACT_360,
+    )
+
+    assert fixed_cap.value(value_dt, curve, Black(0.20)) == pytest.approx(7334.32, abs=0.01)

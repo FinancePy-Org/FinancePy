@@ -136,7 +136,10 @@ class IborCapFloor:
     def value(self, value_dt: Date, libor_curve: DiscountCurve, model: Model):
         """Value the cap or floor using the chosen model which specifies
         the volatility of the Ibor rate to the cap start date. Bachelier,
-        NormalSABR and the shifted models permit negative strikes."""
+        NormalSABR and the shifted models permit negative strikes.
+
+        A valuation date inside an accrual period needs last_fixing, since the
+        rate for that period was fixed before the curve begins."""
 
         check_curve_dt(value_dt, libor_curve)
 
@@ -180,6 +183,14 @@ class IborCapFloor:
 
         start_dt = self.start_dt if first == 1 else self.caplet_floorlet_dates[first - 1]
         end_dt = self.caplet_floorlet_dates[first]
+
+        if self.last_fixing is None and start_dt <= value_dt:
+            raise FinError(
+                "The caplet or floorlet starting on "
+                f"{start_dt} has already fixed, so its rate is not in the curve. "
+                "Pass last_fixing to value a cap or floor on a date inside an "
+                "accrual period."
+            )
 
         if self.last_fixing is None:
             fwd_rate = libor_curve.fwd_rate(start_dt, end_dt, self.accrual_dc_type)
