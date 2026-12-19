@@ -1128,13 +1128,15 @@ class HWTree:
             r_t = self.r_t[expiry_step, k]
 
             pv = 0.0
+            zcb = 1.0  # P(t_exp, t_exp) if no flow is after expiry
 
             for i in range(0, num_cpns):
 
                 t_cpn = cpn_times[i]
                 cpn = cpn_amounts[i]
 
-                if t_cpn >= t_exp:
+                # The coupon paid on the expiry date goes to the holder before exercise
+                if t_cpn > t_exp:
 
                     pt_cpn = _uinterpolate(
                         t_cpn, self.df_times, self.dfs, INTERP_TYPE_VALUE

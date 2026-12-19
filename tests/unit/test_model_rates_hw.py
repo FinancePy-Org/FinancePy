@@ -1,10 +1,12 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
 import numpy as np
+import pytest
 
 from financepy.utils.global_vars import G_DAYS_IN_YEAR
-from financepy.models.hw_tree import HWTree
+from financepy.models.hw_tree import HWTree, HWEuropeanCalcTypes
 from financepy.utils.date import Date
+from financepy.utils.global_types import ExerciseTypes
 
 ########################################################################################
 
@@ -89,3 +91,47 @@ def test_hull_white_example_two():
     assert round(v_anal[0], 4) == 1.0448
     assert round(v_tree_put, 4) == 1.8237
     assert round(v_anal[1], 4) == 1.8239
+
+
+@pytest.mark.parametrize("t_exp", [2.0, 3.0])
+def test_hw_expiry_only_bond_option_expiry_on_coupon_date(t_exp):
+    """The coupon paid on the expiry date is not part of the clean price at
+    expiry, so EXPIRY_ONLY must agree with Jamshidian."""
+
+    dts = np.linspace(0, 12, 97)
+    dfs = np.exp(-0.04 * dts)
+    cpn_times = np.arange(0.0, 10.01, 0.5)
+    cpn_amounts = np.full(len(cpn_times), 0.03)
+    cpn_amounts[0] = 0.0
+
+    prices = {}
+    for calc_type in (HWEuropeanCalcTypes.JAMSHIDIAN, HWEuropeanCalcTypes.EXPIRY_ONLY):
+        model = HWTree(0.01, 0.1, 288, calc_type)
+        model.build_tree(10.5, dts, dfs)
+        prices[calc_type] = model.bond_option(
+            t_exp, 100.0, 100.0, cpn_times, cpn_amounts, ExerciseTypes.EUROPEAN
+        )
+
+    jam = prices[HWEuropeanCalcTypes.JAMSHIDIAN]
+    exp_only = prices[HWEuropeanCalcTypes.EXPIRY_ONLY]
+    assert abs(exp_only[0] - jam[0]) < 0.05
+    assert abs(exp_only[1] - jam[1]) < 0.02
+
+
+def test_hw_expiry_only_bond_option_expiry_at_maturity():
+    """No flow is left after expiry: the bond is worth par, so a strike 100
+    option on it is worth about nothing and must not raise."""
+
+    dts = np.linspace(0, 12, 97)
+    dfs = np.exp(-0.04 * dts)
+    cpn_times = np.arange(0.0, 10.01, 0.5)
+    cpn_amounts = np.full(len(cpn_times), 0.03)
+    cpn_amounts[0] = 0.0
+
+    model = HWTree(0.01, 0.1, 288, HWEuropeanCalcTypes.EXPIRY_ONLY)
+    model.build_tree(10.5, dts, dfs)
+    call, put = model.bond_option(
+        10.0, 100.0, 100.0, cpn_times, cpn_amounts, ExerciseTypes.EUROPEAN
+    )
+    assert abs(call) < 0.01
+    assert abs(put) < 0.01
