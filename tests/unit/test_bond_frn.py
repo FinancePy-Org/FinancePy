@@ -261,3 +261,72 @@ def test_bond_frn_dm_pricing_without_prior_accrued_call():
     assert bond._ncd == Date(20, 4, 2029)
 
 ########################################################################################
+
+
+def test_bond_frn_act_act_icma_dm_pricing():
+    """BondFRN DM pricing and margin solving must support ACT_ACT_ICMA."""
+
+    issue_dt = Date(15, 1, 2024)
+    maturity_dt = Date(15, 1, 2028)
+    bond = BondFRN(
+        issue_dt,
+        maturity_dt,
+        0.0,
+        FrequencyTypes.SEMI_ANNUAL,
+        DayCountTypes.ACT_ACT_ICMA,
+    )
+
+    # On a coupon date, a zero-margin FRN discounted at its index is at par
+    assert np.isclose(
+        bond.dirty_price_from_dm(issue_dt, 0.04, 0.04, 0.04, 0.0), 100.0
+    )
+
+    # Mid-period: 15-Apr-2024 to 15-Jul-2024 is 91 days out of 182
+    settle_dt = Date(15, 4, 2024)
+    expected_dp = 100.0 * (1.0 + 0.04 * 0.5) / (1.0 + 0.04 * 0.25)
+    dp = bond.dirty_price_from_dm(settle_dt, 0.04, 0.04, 0.04, 0.0)
+    assert np.isclose(dp, expected_dp)
+
+    # Discount margin round-trip must succeed and recover the clean price
+    target_clean_price = 99.5
+    dm = bond.discount_margin(
+        settle_dt, 0.04, 0.04, 0.04, target_clean_price
+    )
+    recovered_clean = bond.clean_price_from_dm(
+        settle_dt, 0.04, 0.04, 0.04, dm
+    )
+    assert np.isclose(recovered_clean, target_clean_price)
+
+
+########################################################################################
+
+
+def test_bond_frn_act_365l_quarterly_uses_freq_and_ref_date():
+    """ACT_365L must receive dt3 and self.freq_type so non-annual periods
+    ending in a leap year use a 366-day denominator even before Feb 29."""
+
+    issue_dt = Date(15, 11, 2023)
+    maturity_dt = Date(15, 5, 2024)
+    bond = BondFRN(
+        issue_dt,
+        maturity_dt,
+        0.0,
+        FrequencyTypes.QUARTERLY,
+        DayCountTypes.ACT_365L,
+    )
+
+    assert np.isclose(
+        bond.dirty_price_from_dm(issue_dt, 0.04, 0.04, 0.04, 0.0), 100.0
+    )
+
+    # 15-Nov-2023 -> 15-Feb-2024 (92d) and 15-Feb-2024 -> 15-May-2024 (90d) both
+    # end in leap year 2024 so quarterly ACT_365L uses 366 in every period.
+    settle_dt = Date(15, 12, 2023)
+    alpha_rem = 62.0 / 366.0
+    alpha_1 = 92.0 / 366.0
+    alpha_2 = 90.0 / 366.0
+    df_1 = 1.0 / (1.0 + alpha_rem * (0.04 + 0.02))
+    df_2 = df_1 / (1.0 + alpha_2 * (0.04 + 0.02))
+    expected_dp = 100.0 * (0.05 * alpha_1 * df_1 + (1.0 + 0.04 * alpha_2) * df_2)
+    dp = bond.dirty_price_from_dm(settle_dt, 0.05, 0.04, 0.04, 0.02)
+    assert np.isclose(dp, expected_dp, rtol=1e-12, atol=1e-12)
