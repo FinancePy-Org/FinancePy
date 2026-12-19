@@ -209,3 +209,57 @@ def test_put_option():
     )
 
     assert v_ls == approx(v0, 1e-1)
+
+
+########################################################################################
+
+
+def test_sobol_draws_do_not_depend_on_the_seed():
+    """use_sobol must select the Sobol sequence, which ignores the seed."""
+
+    kwargs = dict(
+        spot_price=100.0,
+        risk_free_rate=0.05,
+        dividend_yield=0.0,
+        sigma=0.2,
+        num_paths=2000,
+        num_steps_per_year=10,
+        time_to_expiry=1.0,
+        opt_type_value=OptionTypes.AMERICAN_PUT.value,
+        strike_price=100.0,
+        poly_degree=3,
+        fit_type_value=BoundaryFitTypes.POLYNOMIAL.value,
+    )
+
+    sobol_one = equity_lsmc(seed=101, use_sobol=True, **kwargs)
+    sobol_two = equity_lsmc(seed=202, use_sobol=True, **kwargs)
+
+    assert sobol_one == sobol_two
+
+    pseudo_one = equity_lsmc(seed=101, use_sobol=False, **kwargs)
+    pseudo_two = equity_lsmc(seed=202, use_sobol=False, **kwargs)
+
+    assert pseudo_one != pseudo_two
+
+
+def test_sobol_price_is_close_to_the_pseudo_random_price():
+    """The Sobol sequence must price the same option, not a different one."""
+
+    kwargs = dict(
+        spot_price=100.0,
+        risk_free_rate=0.05,
+        dividend_yield=0.0,
+        sigma=0.2,
+        num_paths=20000,
+        num_steps_per_year=50,
+        time_to_expiry=1.0,
+        opt_type_value=OptionTypes.AMERICAN_PUT.value,
+        strike_price=100.0,
+        poly_degree=3,
+        fit_type_value=BoundaryFitTypes.POLYNOMIAL.value,
+    )
+
+    sobol = equity_lsmc(seed=101, use_sobol=True, **kwargs)
+    pseudo = equity_lsmc(seed=101, use_sobol=False, **kwargs)
+
+    assert sobol == approx(pseudo, rel=0.03)
