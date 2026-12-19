@@ -97,13 +97,19 @@ def _date_or_tenor_to_date_or_tenor(date_or_tenor: Union[Date, str, datetime]):
     )
 
 
+def _dc_type_from_df_row(row: pd.Series):
+    # benchmarks_report writes accrual_dc_type; older frames use day_count_type
+    name = row["accrual_dc_type"] if "accrual_dc_type" in row.index else row["day_count_type"]
+    return DayCountTypes[name]
+
+
 def _deposit_from_df_row(row: pd.Series, asof_date: Date, calendar_type: CalendarTypes):
     cls = globals()[row["type"]]
     return cls(
         start_dt=_date_or_tenor_to_date(row["start_dt"], asof_date),
         maturity_dt_or_tenor=_date_or_tenor_to_date_or_tenor(row["maturity_dt"]),
         deposit_rate=row["contract_rate"],
-        accrual_dc_type=DayCountTypes[row["day_count_type"]],
+        accrual_dc_type=_dc_type_from_df_row(row),
         notional=row["notional"],
         calendar_type=calendar_type,
     )
@@ -115,7 +121,7 @@ def _fra_from_df_row(row: pd.Series, asof_date: Date, calendar_type: CalendarTyp
         start_dt=_date_or_tenor_to_date(row["start_dt"], asof_date),
         maturity_dt_or_tenor=_date_or_tenor_to_date_or_tenor(row["maturity_dt"]),
         fra_rate=row["contract_rate"],
-        accrual_dc_type=DayCountTypes[row["day_count_type"]],
+        accrual_dc_type=_dc_type_from_df_row(row),
         notional=row["notional"],
         pay_fixed_rate=SwapTypes[row["fixed_leg_type"]] == SwapTypes.PAY,
         calendar_type=calendar_type,
@@ -130,7 +136,7 @@ def _swap_from_df_row(row: pd.Series, asof_date: Date, calendar_type: CalendarTy
         fixed_leg_type=SwapTypes[row["fixed_leg_type"]],
         fixed_cpn=row["contract_rate"],
         fixed_freq_type=FrequencyTypes[row["fixed_freq_type"]],
-        fixed_dc_type=DayCountTypes[row["day_count_type"]],
+        fixed_dc_type=_dc_type_from_df_row(row),
         notional=row["notional"],
         calendar_type=calendar_type,
     )
@@ -144,7 +150,7 @@ def _unknown_from_df_row(row: pd.Series):
 def dataframe_to_benchmarks(df: pd.DataFrame, asof_date: Date, calendar_type: CalendarTypes):
     """Crete IborBenchmarks from a dataframe. The dataframe should have at least these columns
     with these sample inputs:
-                type   start_dt maturity_dt     dc_type notional contract_rate fixed_leg_type fixed_freq_type
+             type   start_dt maturity_dt accrual_dc_type notional contract_rate fixed_leg_type fixed_freq_type
         0   IborDeposit  06-OCT-2001   09-OCT-2001            ACT_360    100.0         0.042            NaN             NaN
         1       IborFRA  09-JAN-2002   09-APR-2002            ACT_360    100.0         0.042            PAY             NaN
         2      IborSwap  09-OCT-2001   09-OCT-2002  THIRTY_E_360_ISDA  1000000         0.042            PAY     SEMI_ANNUAL
