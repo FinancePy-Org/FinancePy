@@ -174,11 +174,17 @@ class SwapFixedLeg:
         check_curve_dt(value_dt, discount_curve)
 
         notional = self.notional
-        df_value = discount_curve.df(value_dt)
         leg_pv = 0.0
         num_payments = len(self.payment_dts)
 
         df_payment = 0.0
+
+        # Discount all the unsettled payments with one call to the curve. The
+        # valuation date goes last so the same call gives its discount factor
+        unsettled = [i for i in range(num_payments) if self.payment_dts[i] > value_dt]
+        curve_dfs = discount_curve.df([self.payment_dts[i] for i in unsettled] + [value_dt]).tolist()
+        df_value = curve_dfs.pop()
+        dfs = dict(zip(unsettled, curve_dfs))
 
         for i_pmnt in range(0, num_payments):
 
@@ -187,7 +193,7 @@ class SwapFixedLeg:
 
             if payment_dt > value_dt:
 
-                df_payment = discount_curve.df(payment_dt) / df_value
+                df_payment = dfs[i_pmnt] / df_value
                 payment_pv = pmnt_amount * df_payment
                 leg_pv += payment_pv
 

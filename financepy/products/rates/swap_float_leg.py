@@ -181,7 +181,6 @@ class SwapFloatLeg:
         self.payment_pvs = []
         self.cumulative_pvs = []
 
-        df_value = discount_curve.df(value_dt)
         leg_pv = 0.0
         num_payments = len(self.payment_dts)
         first_payment = False
@@ -189,14 +188,40 @@ class SwapFloatLeg:
         if not self.notional_array:
             self.notional_array = [self.notional] * num_payments
 
+        # Discount all the unsettled payments with one call to the curve. The
+        # valuation date goes last so the same call gives its discount factor
+        unsettled = [i for i in range(num_payments) if self.payment_dts[i] > value_dt]
+        curve_dfs = discount_curve.df([self.payment_dts[i] for i in unsettled] + [value_dt]).tolist()
+        df_value = curve_dfs.pop()
+        dfs = dict(zip(unsettled, curve_dfs))
+
+        # The first unsettled payment takes the supplied fixing, if there is one
+        if first_fixing_rate is not None:
+            projected = unsettled[1:]
+        else:
+            projected = unsettled
+
+        fwd_rates = {}
+
+        if projected:
+
+            # The index curve interpolates discount factors using
+            # its own curve_dc_type. The coupon accrual convention
+            # applies only to the simple forward-rate denominator.
+            # Use the curve API to keep these conventions distinct.
+            curve_fwd_rates = index_curve.fwd_rate(
+                [self.start_accrued_dts[i] for i in projected],
+                [self.end_accrued_dts[i] for i in projected],
+                accrual_dc_type=self.accrual_dc_type,
+            )
+            fwd_rates = dict(zip(projected, curve_fwd_rates.tolist()))
+
         for i_pmnt in range(0, num_payments):
 
             payment_dt = self.payment_dts[i_pmnt]
 
             if payment_dt > value_dt:
 
-                start_accrued_dt = self.start_accrued_dts[i_pmnt]
-                end_accrued_dt = self.end_accrued_dts[i_pmnt]
                 pay_alpha = self.year_fracs[i_pmnt]
 
                 if first_payment is False and first_fixing_rate is not None:
@@ -206,19 +231,11 @@ class SwapFloatLeg:
 
                 else:
 
-                    # The index curve interpolates discount factors using
-                    # its own curve_dc_type. The coupon accrual convention
-                    # applies only to the simple forward-rate denominator.
-                    # Use the curve API to keep these conventions distinct.
-                    fwd_rate = index_curve.fwd_rate(
-                        start_accrued_dt,
-                        end_accrued_dt,
-                        accrual_dc_type=self.accrual_dc_type,
-                    )
+                    fwd_rate = fwd_rates[i_pmnt]
 
                 payment_amount = (fwd_rate + self.spread) * pay_alpha * self.notional_array[i_pmnt]
 
-                df_payment = discount_curve.df(payment_dt) / df_value
+                df_payment = dfs[i_pmnt] / df_value
                 payment_pv = payment_amount * df_payment
                 leg_pv += payment_pv
 

@@ -1,5 +1,7 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
+import pytest
+
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
 from financepy.products.rates.swap_float_leg import SwapFloatLeg
 from financepy.products.rates.swap_fixed_leg import SwapFixedLeg
@@ -174,3 +176,77 @@ def test_fin_float_ois_leg():
 
     v = swap_float_leg.value(effective_dt, libor_curve, libor_curve, first_fixing)
     assert round(v, 0) == -2014282.0
+
+
+########################################################################################
+
+
+def test_fin_seasoned_legs_with_principal():
+
+    effective_dt = Date(28, 10, 2020)
+    maturity_dt = Date(28, 10, 2025)
+    value_dt = Date(15, 3, 2024)
+
+    coupon = 0.04
+    spread = 0.0
+    dc_type = DayCountTypes.THIRTY_E_360
+    notional = 10.0 * ONE_MILLION
+    calendar_type = CalendarTypes.WEEKEND
+    bus_day_adjust_type = BusDayAdjustTypes.NONE
+    payment_lag = 0
+    principal = 1.0
+
+    swap_fixed_leg = SwapFixedLeg(
+        effective_dt,
+        maturity_dt,
+        SwapTypes.PAY,
+        coupon,
+        FrequencyTypes.ANNUAL,
+        dc_type,
+        notional,
+        principal,
+        payment_lag,
+        calendar_type,
+        bus_day_adjust_type,
+    )
+
+    swap_float_leg = SwapFloatLeg(
+        effective_dt,
+        maturity_dt,
+        SwapTypes.RECEIVE,
+        spread,
+        FrequencyTypes.QUARTERLY,
+        dc_type,
+        notional,
+        principal,
+        payment_lag,
+        calendar_type,
+        bus_day_adjust_type,
+    )
+
+    libor_curve = FlatDiscountCurve(effective_dt, 0.05)
+    df_value = libor_curve.df(value_dt)
+
+    # Two annual coupons and the principal are left on the fixed leg
+    df_1 = libor_curve.df(Date(28, 10, 2024)) / df_value
+    df_2 = libor_curve.df(Date(28, 10, 2025)) / df_value
+
+    v = swap_fixed_leg.value(value_dt, libor_curve)
+    assert v == pytest.approx(-notional * (coupon * df_1 + (1.0 + coupon) * df_2), rel=1e-12)
+
+    # The same curve gives the index and the discounting, so the later coupons
+    # and the principal are worth the notional on the next payment date. That
+    # date also pays the coupon which fixed for the quarter to 28 Apr 2024.
+    first_fixing = 0.03
+    df_next = libor_curve.df(Date(28, 4, 2024)) / df_value
+
+    v = swap_float_leg.value(value_dt, libor_curve, libor_curve, first_fixing)
+    assert v == pytest.approx(notional * (1.0 + first_fixing * 0.25) * df_next, rel=1e-12)
+
+    # On a payment date that payment has settled and no fixing is needed, so
+    # the floating leg is worth its notional
+    value_dt = Date(28, 10, 2024)
+    libor_curve = FlatDiscountCurve(value_dt, 0.05)
+
+    v = swap_float_leg.value(value_dt, libor_curve, libor_curve)
+    assert v == pytest.approx(notional, rel=1e-12)
