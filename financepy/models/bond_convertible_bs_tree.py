@@ -115,28 +115,38 @@ def value_convertible(
         tree_flows[n] += cpn_flows[i] * 1.0 * df_flow / df_tree
 
     # map call onto tree - must have no calls at high value
+    # Several call dates can land on the same tree date when they are closer
+    # together than one tree step. The issuer calls at the cheapest of them, and
+    # taking the minimum also makes the price independent of the date order.
     tree_call_value = np.ones(num_times) * face_amount * 1000.0
     num_calls = len(call_times)
     for i in range(0, num_calls):
         call_time = call_times[i]
         n = int(round(call_time / dt, 0))
-        tree_call_value[n] = call_prices[i]
+        tree_call_value[n] = min(tree_call_value[n], call_prices[i])
 
     # map puts onto tree
+    # As with calls, several put dates can land on the same tree date. The holder
+    # puts at the dearest of them, so the tree keeps the maximum put price.
     tree_put_value = np.zeros(num_times)
     num_puts = len(put_times)
     for i in range(0, num_puts):
         put_time = put_times[i]
         n = int(round(put_time / dt, 0))
-        tree_put_value[n] = put_prices[i]
+        tree_put_value[n] = max(tree_put_value[n], put_prices[i])
 
     # map discrete dividend yields onto tree dates when they are made
+    # Dividend dates can also share a tree date. The stock falls by each yield in
+    # turn, so the drops compound rather than the last yield replacing the others.
     tree_dividend_yld = np.zeros(num_times)
     num_dividends = len(dividend_times)
     for i in range(0, num_dividends):
         dividend_time = dividend_times[i]
         n = int(round(dividend_time / dt, 0))
-        tree_dividend_yld[n] = dividend_yields[i]
+        if tree_dividend_yld[n] == 0.0:
+            tree_dividend_yld[n] = dividend_yields[i]
+        else:
+            tree_dividend_yld[n] = 1.0 - (1.0 - tree_dividend_yld[n]) * (1.0 - dividend_yields[i])
 
     # Set up the tree of stock prices using a 2D matrix - half the matrix is
     # unused but this may be a cost worth bearing for simpler code. Review.
