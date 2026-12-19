@@ -30,7 +30,9 @@ from financepy.utils.date import Date, from_datetime
 from financepy.utils.day_count import DayCountTypes
 from financepy.utils.frequency import FrequencyTypes
 
+from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
 from financepy.products.bonds.bond import Bond
+from financepy.products.bonds.bond_portfolio import BondPortfolio
 
 # ============================================================================
 # GLOBAL OUTPUT FORMAT
@@ -116,6 +118,7 @@ print("3. BOND PORTFOLIO ACROSS DAY-COUNT CONVENTIONS")
 print(LINE)
 
 results = []
+gilts = []
 
 for dc_type in DayCountTypes:
 
@@ -162,6 +165,9 @@ for dc_type in DayCountTypes:
             freq_type,
             dc_type,
         )
+
+        if dc_type == DayCountTypes.ACT_ACT_ICMA:
+            gilts.append(bond)
 
         ytm = bond.yield_to_maturity(
             settle_dt,
@@ -337,6 +343,14 @@ print(f"{'Total Bond Calculations':<40}: " f"{len(results)}")
 print(f"{'Settlement Date':<40}: " f"{settle_dt}")
 
 print(f"{'Coupon Frequency':<40}: " f"{freq_type}")
+
+# Hold GBP 100 face of each gilt under ACT/ACT ICMA. Use a common flat
+# curve for the dirty value and parallel shifts of +/- 1 bp for both risks.
+curve = FlatDiscountCurve(settle_dt, 0.03)
+portfolio = BondPortfolio(gilts, [face] * len(gilts))
+print(f"Portfolio dirty value (GBP): {portfolio.dirty_price_from_discount_curve(settle_dt, curve):.2f}")
+print(f"Effective duration (years): {portfolio.effective_duration(settle_dt, curve):.4f}")
+print(f"Convexity (years squared): {portfolio.convexity(settle_dt, curve):.4f}")
 
 print("\n" + LINE)
 print("END OF BOND PORTFOLIO DEMONSTRATION")
