@@ -265,14 +265,15 @@ class SwapFloatLeg:
         if pv_only:
             return leg_pv
 
-        return leg_pv, self._cashflow_report_from_cached_values()
+        return leg_pv, self._cashflow_report_from_cached_values(value_dt)
 
     ###########################################################################
 
-    def _cashflow_report_from_cached_values(self):
+    def _cashflow_report_from_cached_values(self, value_dt: Date):
         """After calling value(...) function, internal members store
         cashflow-by-cashflow values
-        Return them in a dataframe
+        Return them in a dataframe. The final payment includes principal
+        redemption while that payment remains outstanding.
 
         Returns:
             pd.DataFrame: cashflow values and related data
@@ -285,7 +286,10 @@ class SwapFloatLeg:
         df["end_accrual_date"] = self.end_accrued_dts
         df["year_frac"] = self.year_fracs
         df["rate"] = self.rates
-        df["payment"] = np.array(self.payments) * leg_type_sign
+        payments = np.array(self.payments) * leg_type_sign
+        if self.payment_dts[-1] > value_dt:
+            payments[-1] += leg_type_sign * self.principal * self.notional_array[-1]
+        df["payment"] = payments
         df["payment_df"] = self.payment_dfs
         df["payment_pv"] = np.array(self.payment_pvs) * leg_type_sign
         df["leg"] = "FLOAT"
