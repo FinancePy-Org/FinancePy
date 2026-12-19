@@ -83,8 +83,6 @@ def value_mc_fast(
     seed=4242,
 ):
 
-    np.random.seed(seed)
-
     mus = r - foreign_rates
 
     # One-factor model: the correlation between two rates is the product of

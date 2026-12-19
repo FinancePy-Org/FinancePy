@@ -206,8 +206,6 @@ class EquityBasketOption:
         mus = r - qs
         k = self.strike_price
 
-        np.random.seed(seed)
-
         t_all, s_all = get_assets_paths(
             num_assets,
             num_paths,

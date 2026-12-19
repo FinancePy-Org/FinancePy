@@ -22,8 +22,8 @@ def value_mc1(
     v_sqrt_t = vol * np.sqrt(t)
     st = s0 * np.exp((r - q - vol * vol / 2.0) * t)
 
-    np.random.seed(seed)
-    g = np.random.standard_normal(num_paths)
+    rng = np.random.default_rng(seed)
+    g = rng.standard_normal(num_paths)
 
     payoff = 0.0
     for i in range(0, num_paths):
@@ -48,8 +48,8 @@ def value_mc2(
     seed: int,
 ) -> float:
 
-    np.random.seed(seed)
-    g = np.random.standard_normal(num_paths)
+    rng = np.random.default_rng(seed)
+    g = rng.standard_normal(num_paths)
     v_sqrt_t = vol * np.sqrt(t)
     s = s0 * np.exp((r - q - vol * vol / 2.0) * t)
     s = s * np.exp(g * v_sqrt_t)

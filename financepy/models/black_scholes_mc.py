@@ -106,7 +106,7 @@ def value_mc_nonumba_nonumpy(
     if t == 0.0:
         return value_at_expiry(s, k, opt_type)
 
-    random.seed(seed)
+    rng = random.Random(seed)
 
     mu = r - q
     v2 = v * v
@@ -128,7 +128,7 @@ def value_mc_nonumba_nonumpy(
         if use_sobol == 1:
             z = g[i]
         else:
-            z = random.gauss(0.0, 1.0)
+            z = rng.gauss(0.0, 1.0)
 
         m = math.exp(z * v_sqrt_t)
 
