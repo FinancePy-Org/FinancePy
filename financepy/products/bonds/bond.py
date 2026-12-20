@@ -20,7 +20,7 @@
 # GET THE COUPON AND THE ACCRUED INTEREST EQUALS THE COUPON.
 ########################################################################################
 
-from typing import List, NamedTuple
+from typing import List
 from enum import Enum
 import numpy as np
 from scipy import optimize
@@ -45,6 +45,7 @@ from ...market.curves.pwf_onf_discount_curve import PWFONFDiscountCurve
 from ...market.curves.composite_discount_curve import CompositeDiscountCurve
 from ...market.curves.bond_bootstrap_discount_curve import BondBootstrapDiscountCurve
 from ...utils.check_values import check_curve_dt
+from .cashflow import Cashflow
 
 # References https://www.dmo.gov.uk/media/15011/yldeqns_v1.pdf
 # DO TRUE YIELD
@@ -147,18 +148,6 @@ def _vectorise_price(price: float):
         raise FinError("Unknown type for price " + str(type(price)))
 
     return prices
-
-
-########################################################################################
-
-
-class BondCashFlow(NamedTuple):
-    """An undiscounted payment from the nominal fixed coupon schedule."""
-
-    coupon_dt: Date
-    payment_dt: Date
-    coupon_amount: float
-    principal_amount: float
 
 
 ########################################################################################
@@ -325,15 +314,17 @@ class Bond:
         start_dt: Date,
         end_dt: Date | None = None,
         face: float = 100.0,
-    ) -> list[BondCashFlow]:
-        """Return scheduled coupon and principal amounts for a cash forecast.
+    ) -> list[Cashflow]:
+        """Return scheduled coupon and principal payments for a cash forecast.
 
-        The window includes payments on both boundaries and uses adjusted
-        payment dates. Each row also gives the unadjusted coupon date for
-        reconciliation. Omit end_dt to include all remaining payments. A
-        negative face represents a short position. The schedule uses nominal
-        amounts; trade settlement, ex-dividend entitlement and indexation
-        are handled by the relevant valuation methods.
+        Each coupon is a Cashflow whose accrual dates are the unadjusted
+        coupon period dates. The redemption is a separate Cashflow with
+        is_principal set. The window includes payments on both boundaries
+        and uses adjusted payment dates. Omit end_dt to include all
+        remaining payments. A negative face represents a short position.
+        The schedule uses nominal amounts; trade settlement, ex-dividend
+        entitlement and indexation are handled by the relevant valuation
+        methods.
         """
         if end_dt is not None and end_dt < start_dt:
             raise FinError("Cash flow window end date precedes its start date.")
@@ -341,13 +332,21 @@ class Bond:
             raise FinError("Cash flow schedule requires a finite face amount.")
 
         rows = []
-        flows = zip(self.cpn_dts[1:], self.payment_dts[1:], self.flow_amounts[1:])
-        for index, (coupon_dt, payment_dt, coupon) in enumerate(flows, start=1):
-            if payment_dt >= start_dt and (end_dt is None or payment_dt <= end_dt):
-                principal = float(face) if index == len(self.payment_dts) - 1 else 0.0
-                rows.append(
-                    BondCashFlow(coupon_dt, payment_dt, float(coupon * face), principal)
+        last = len(self.payment_dts) - 1
+        for i in range(1, last + 1):
+            payment_dt = self.payment_dts[i]
+            if payment_dt < start_dt or (end_dt is not None and payment_dt > end_dt):
+                continue
+            rows.append(
+                Cashflow(
+                    payment_dt,
+                    float(self.flow_amounts[i] * face),
+                    accrual_start_dt=self.cpn_dts[i - 1],
+                    accrual_end_dt=self.cpn_dts[i],
                 )
+            )
+            if i == last:
+                rows.append(Cashflow(payment_dt, float(face), is_principal=True))
         return rows
 
     ###########################################################################

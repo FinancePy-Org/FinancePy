@@ -22,21 +22,22 @@ This folder contains a suite of bond-related functionality across a set of files
 
 ## Scheduled cash flows from fixed coupon bonds
 
-`Bond.cash_flow_schedule(start_dt, end_dt=None, face=100.0)` returns one
-row per scheduled payment for a nominal cash forecast. The coupon and
-principal amounts are separate so a redemption can be reported apart from
-investment income. Filter and group by the adjusted payment date. Keep the
-unadjusted coupon date to reconcile shifts from weekends and holidays.
+`Bond.cash_flow_schedule(start_dt, end_dt=None, face=100.0)` returns a list
+of `Cashflow` objects (see `cashflow.py`) for a nominal cash forecast. Each
+coupon is one `Cashflow` whose accrual dates are the unadjusted coupon period
+dates, so shifts from weekends and holidays can be reconciled. The redemption
+is a separate `Cashflow` with `is_principal=True`, so it can be reported apart
+from investment income. Filter and group by the adjusted `payment_dt`.
 
 For example, a bond with a nominal face of 1,000 and an annual coupon of
-4% paid semiannually schedules coupon payments of 20 each. The final row
-also carries 1,000 of principal. The start and end dates are inclusive;
-omit the end date to see payments through redemption.
+4% paid semiannually schedules coupon payments of 20 each, followed by a
+1,000 principal payment on the final payment date. The start and end dates
+are inclusive; omit the end date to see payments through redemption.
 
 ```python
-for payment in bond.cash_flow_schedule(start_dt, end_dt, face=1000):
-    total = payment.coupon_amount + payment.principal_amount
-    print(payment.payment_dt, payment.coupon_amount, payment.principal_amount, total)
+for flow in bond.cash_flow_schedule(start_dt, end_dt, face=1000):
+    kind = "principal" if flow.is_principal else "coupon"
+    print(flow.payment_dt, kind, flow.amount)
 ```
 
 ## Bond Curves
