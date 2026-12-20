@@ -20,7 +20,7 @@
 # GET THE COUPON AND THE ACCRUED INTEREST EQUALS THE COUPON.
 ########################################################################################
 
-from typing import List
+from typing import List, NamedTuple
 from enum import Enum
 import numpy as np
 from scipy import optimize
@@ -147,6 +147,18 @@ def _vectorise_price(price: float):
         raise FinError("Unknown type for price " + str(type(price)))
 
     return prices
+
+
+########################################################################################
+
+
+class BondCashFlow(NamedTuple):
+    """An undiscounted payment from the nominal fixed coupon schedule."""
+
+    coupon_dt: Date
+    payment_dt: Date
+    coupon_amount: float
+    principal_amount: float
 
 
 ########################################################################################
@@ -305,6 +317,38 @@ class Bond:
         print(flows)
         print(len(flows))
         return flows
+
+    ###########################################################################
+
+    def cash_flow_schedule(
+        self,
+        start_dt: Date,
+        end_dt: Date | None = None,
+        face: float = 100.0,
+    ) -> list[BondCashFlow]:
+        """Return scheduled coupon and principal amounts for a cash forecast.
+
+        The window includes payments on both boundaries and uses adjusted
+        payment dates. Each row also gives the unadjusted coupon date for
+        reconciliation. Omit end_dt to include all remaining payments. A
+        negative face represents a short position. The schedule uses nominal
+        amounts; trade settlement, ex-dividend entitlement and indexation
+        are handled by the relevant valuation methods.
+        """
+        if end_dt is not None and end_dt < start_dt:
+            raise FinError("Cash flow window end date precedes its start date.")
+        if not np.isfinite(face):
+            raise FinError("Cash flow schedule requires a finite face amount.")
+
+        rows = []
+        flows = zip(self.cpn_dts[1:], self.payment_dts[1:], self.flow_amounts[1:])
+        for index, (coupon_dt, payment_dt, coupon) in enumerate(flows, start=1):
+            if payment_dt >= start_dt and (end_dt is None or payment_dt <= end_dt):
+                principal = float(face) if index == len(self.payment_dts) - 1 else 0.0
+                rows.append(
+                    BondCashFlow(coupon_dt, payment_dt, float(coupon * face), principal)
+                )
+        return rows
 
     ###########################################################################
 
