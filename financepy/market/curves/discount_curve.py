@@ -220,7 +220,7 @@ class DiscountCurve:
         start_t: Union[float, list, np.ndarray],
         end_t: Union[float, list, np.ndarray],
         accrual: Union[float, list, np.ndarray] = None,
-        freq_type: FrequencyTypes = None,
+        freq_type: FrequencyTypes = FrequencyTypes.SIMPLE_INTEREST,
     ):
         """Forward rate between curve times."""
 
