@@ -310,3 +310,23 @@ def test_fast_approximation_supports_zero_coupon(market):
 def test_fixed_recovery_is_shown_in_repr(market):
     fixed, _ = make_contracts(market)
     assert "FIXED RECOVERY" in repr(fixed)
+
+
+@pytest.mark.parametrize("fixed_recovery", [0.0, 1.0])
+def test_fast_approximation_accepts_boundary_fixed_recovery(
+    market, fixed_recovery
+):
+    # The contractual recovery is never bumped, so 0 and 1 are valid.
+    value_dt, _, _, _ = market
+    fixed, _ = make_contracts(market, fixed_recovery=fixed_recovery)
+    results = fixed.value_fast_approx(
+        value_dt, 0.03, 0.012, curve_recovery=CURVE_RECOVERY
+    )
+    up = fixed.value_fast_approx(
+        value_dt, 0.03, 0.012, curve_recovery=CURVE_RECOVERY + ONE_PCT
+    )
+    dn = fixed.value_fast_approx(
+        value_dt, 0.03, 0.012, curve_recovery=CURVE_RECOVERY - ONE_PCT
+    )
+    assert np.all(np.isfinite(results))
+    assert_close(results[6], (up[0] - dn[0]) / 2.0, rtol=1e-9)

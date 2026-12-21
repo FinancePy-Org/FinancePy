@@ -2,12 +2,13 @@ name: regression tests
 
 on: [push, pull_request]
 
-env:
-  PYTHON_VERSION: '3.12'
-
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12', '3.13', '3.14']
 
     steps:
       - name: checkout repo content
@@ -16,7 +17,7 @@ jobs:
       - name: setup python
         uses: actions/setup-python@v7
         with:
-          python-version: "${{ env.PYTHON_VERSION }}"
+          python-version: "${{ matrix.python-version }}"
 
       - name: Install FinancePy dependencies and package
         run: |
@@ -31,5 +32,5 @@ jobs:
       - name: Archive regression test result differences
         uses: actions/upload-artifact@v4
         with:
-          name: result-differences-file-upload
+          name: result-differences-file-upload-${{ matrix.python-version }}
           path: tests/regression/differences/*.testLog

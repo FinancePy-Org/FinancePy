@@ -57,3 +57,27 @@ def test_zero_rate_scalar_and_empty_inputs():
     assert isinstance(curve.zero_rate_cc_t(1.0), float)
     assert curve.zero_rate_cc_t(1.0) == pytest.approx(0.03)
     np.testing.assert_array_equal(curve.zero_rate_cc_t([]), np.array([]))
+
+########################################################################################
+
+
+def test_forward_rate_between_times_has_a_default_frequency():
+    """fwd_rate_t should compound like fwd_rate when no frequency is given.
+
+    The signature used to default the frequency to None, which fell through to
+    the compounding branch and raised "Unknown frequency type" for every curve.
+    """
+
+    value_dt = Date(15, 6, 2026)
+    curve = DiscountCurve(
+        value_dt, [Date(15, 6, 2027), Date(15, 6, 2028)], [0.95, 0.90]
+    )
+
+    df1 = curve.df_t(1.0)
+    df2 = curve.df_t(2.0)
+    simple = (df1 / df2 - 1.0) / 1.0
+
+    assert curve.fwd_rate_t(1.0, 2.0) == pytest.approx(simple)
+    assert curve.fwd_rate_t(1.0, 2.0) == pytest.approx(
+        curve.fwd_rate_t(1.0, 2.0, None, FrequencyTypes.SIMPLE_INTEREST)
+    )

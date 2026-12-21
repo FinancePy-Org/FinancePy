@@ -20,6 +20,26 @@ This folder contains a suite of bond-related functionality across a set of files
 * All bond prices are based on a notional of 100.0.
 * The face of a derivatives position is the size of the underlying position.
 
+## Scheduled cash flows from fixed coupon bonds
+
+`Bond.cash_flow_schedule(start_dt, end_dt=None, face=100.0)` returns a list
+of `Cashflow` objects (see `cashflow.py`) for a nominal cash forecast. Each
+coupon is one `Cashflow` whose accrual dates are the unadjusted coupon period
+dates, so shifts from weekends and holidays can be reconciled. The redemption
+is a separate `Cashflow` with `is_principal=True`, so it can be reported apart
+from investment income. Filter and group by the adjusted `payment_dt`.
+
+For example, a bond with a nominal face of 1,000 and an annual coupon of
+4% paid semiannually schedules coupon payments of 20 each, followed by a
+1,000 principal payment on the final payment date. The start and end dates
+are inclusive; omit the end date to see payments through redemption.
+
+```python
+for flow in bond.cash_flow_schedule(start_dt, end_dt, face=1000):
+    kind = "principal" if flow.is_principal else "coupon"
+    print(flow.payment_dt, kind, flow.amount)
+```
+
 ## Bond Curves
 These modules create a family of curve types related to the term structures of interest rates. These are best fit yield curves fitting to bond prices which are used for interpolation. A range of curve shapes from polynomials to B-Splines is available. This module describes a curve that is fitted to bond yields calculated from bond market prices supplied by the user. The curve is not guaranteed to fit all of the bond prices exactly and a least squares approach is used. A number of fitting forms are provided which consist of 
 
