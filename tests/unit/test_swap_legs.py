@@ -260,13 +260,20 @@ def test_fin_seasoned_legs_with_principal():
 @pytest.mark.parametrize("leg_class", [SwapFixedLeg, SwapFloatLeg])
 @pytest.mark.parametrize("leg_type", [SwapTypes.PAY, SwapTypes.RECEIVE])
 @pytest.mark.parametrize("principal", [0.0, 0.5, 1.0])
-def test_cashflow_report_includes_outstanding_principal(leg_class, leg_type, principal):
-    """Redemption belongs to the final unsettled payment, including a lag."""
+@pytest.mark.parametrize("include_principal", [None, True, False])
+def test_cashflow_report_includes_outstanding_principal(
+    leg_class, leg_type, principal, include_principal
+):
+    """The flag gates final principal in both PV and cash, preserving legacy calls."""
     effective_dt = Date(2, 1, 2025)
     maturity_dt = Date(2, 1, 2026)
+    options = (
+        {} if include_principal is None else {"include_principal": include_principal}
+    )
     leg = leg_class(
         effective_dt, maturity_dt, leg_type, 0.04, FrequencyTypes.SEMI_ANNUAL,
         DayCountTypes.THIRTY_E_360, ONE_MILLION, principal, 2,
+        **options,
     )
     payment_dates = [Date(4, 7, 2025), Date(6, 1, 2026)]
     discount_curve = FlatDiscountCurve(effective_dt, 0.05)
@@ -294,7 +301,7 @@ def test_cashflow_report_includes_outstanding_principal(leg_class, leg_type, pri
             coupons = [20_000.0, 20_000.0]
 
         cash = [sign * coupon for coupon in coupons]
-        if value_dt < payment_dates[-1]:
+        if include_principal is not False and value_dt < payment_dates[-1]:
             cash[-1] += sign * principal * final_notional
         dfs = [
             exp(-0.05 * (date - value_dt) / 365.0) if date > value_dt else 0.0
@@ -312,3 +319,21 @@ def test_cashflow_report_includes_outstanding_principal(leg_class, leg_type, pri
         assert pv == pytest.approx(sum(expected_pvs), rel=1e-12, abs=1e-8)
         assert pv == scalar_pv
         assert leg.payments == pytest.approx(coupons, abs=1e-8)
+        assert leg.principal == principal
+
+
+@pytest.mark.parametrize("leg_class", [SwapFixedLeg, SwapFloatLeg])
+def test_legacy_leg_without_principal_flag(leg_class):
+    """Previously saved legs continue to include the configured principal fraction."""
+    start = Date(2, 1, 2025)
+    leg = leg_class(
+        start, "1Y", SwapTypes.RECEIVE, 0.0, FrequencyTypes.ANNUAL,
+        DayCountTypes.THIRTY_E_360, ONE_MILLION, 0.5,
+    )
+    del leg.include_principal
+    curve = FlatDiscountCurve(start, 0.0)
+    args = (start, curve, curve) if leg_class is SwapFloatLeg else (start, curve)
+    pv, report = leg.value(*args, pv_only=False)
+    assert pv == pytest.approx(500_000.0)
+    assert report["payment"].iloc[-1] == pytest.approx(500_000.0)
+    assert report["payment_pv"].iloc[-1] == pytest.approx(500_000.0)

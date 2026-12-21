@@ -50,10 +50,21 @@ class SwapFloatLeg:
         bus_day_adjust_type: BusDayAdjustTypes = BusDayAdjustTypes.FOLLOWING,
         date_gen_rule_type: DateGenRuleTypes = DateGenRuleTypes.BACKWARD,
         end_of_month: bool = False,
+        *,
+        include_principal: bool = True,
     ) -> None:
-        """Create the fixed leg of a swap contract giving the contract start
-        date, its maturity, fixed coupon, fixed leg frequency, fixed leg day
-        count convention and notional."""
+        """Create the floating leg of a swap contract giving the contract start
+        date, its maturity, spread, floating leg frequency, floating leg day
+        count convention and notional.
+
+        `principal` is the fraction of final outstanding notional redeemed
+        on the final payment date (zero by default). Set `include_principal`
+        to False to exclude this amount from both valuation and the cashflow
+        report. True includes the configured fraction, preserving the
+        behavior of existing calls. Ordinary interest rate swaps exchange
+        coupons only. Principal can be a contractual exchange (for example,
+        in cross-currency swaps) or a theoretical bond-equivalent redemption.
+        """
 
         check_argument_types(self.__init__, locals())
 
@@ -75,6 +86,7 @@ class SwapFloatLeg:
         self.freq_type = freq_type
         self.payment_lag = payment_lag
         self.principal = principal
+        self.include_principal = include_principal
         self.notional = notional
         self.notional_array = []
         self.spread = spread
@@ -253,7 +265,11 @@ class SwapFloatLeg:
                 self.payment_pvs.append(0.0)
                 self.cumulative_pvs.append(leg_pv)
 
-        if payment_dt > value_dt:
+        # Older stored legs can lack the flag and retain their principal fraction.
+        principal_outstanding = (
+            payment_dt > value_dt and getattr(self, "include_principal", True)
+        )
+        if principal_outstanding:
             payment_pv = self.principal * df_payment * self.notional_array[-1]
             self.payment_pvs[-1] += payment_pv
             leg_pv += payment_pv
@@ -265,15 +281,15 @@ class SwapFloatLeg:
         if pv_only:
             return leg_pv
 
-        return leg_pv, self._cashflow_report_from_cached_values(value_dt)
+        return leg_pv, self._cashflow_report_from_cached_values(principal_outstanding)
 
     ###########################################################################
 
-    def _cashflow_report_from_cached_values(self, value_dt: Date):
+    def _cashflow_report_from_cached_values(self, principal_outstanding: bool):
         """After calling value(...) function, internal members store
         cashflow-by-cashflow values
         Return them in a dataframe. The final payment includes principal
-        redemption while that payment remains outstanding.
+        redemption when principal is included and the payment remains outstanding.
 
         Returns:
             pd.DataFrame: cashflow values and related data
@@ -287,7 +303,7 @@ class SwapFloatLeg:
         df["year_frac"] = self.year_fracs
         df["rate"] = self.rates
         payments = np.array(self.payments) * leg_type_sign
-        if self.payment_dts[-1] > value_dt:
+        if principal_outstanding:
             payments[-1] += leg_type_sign * self.principal * self.notional_array[-1]
         df["payment"] = payments
         df["payment_df"] = self.payment_dfs
