@@ -45,6 +45,7 @@ from ...market.curves.pwf_onf_discount_curve import PWFONFDiscountCurve
 from ...market.curves.composite_discount_curve import CompositeDiscountCurve
 from ...market.curves.bond_bootstrap_discount_curve import BondBootstrapDiscountCurve
 from ...utils.check_values import check_curve_dt
+from .cashflow import Cashflow
 
 # References https://www.dmo.gov.uk/media/15011/yldeqns_v1.pdf
 # DO TRUE YIELD
@@ -305,6 +306,48 @@ class Bond:
         print(flows)
         print(len(flows))
         return flows
+
+    ###########################################################################
+
+    def cash_flow_schedule(
+        self,
+        start_dt: Date,
+        end_dt: Date | None = None,
+        face: float = 100.0,
+    ) -> list[Cashflow]:
+        """Return scheduled coupon and principal payments for a cash forecast.
+
+        Each coupon is a Cashflow whose accrual dates are the unadjusted
+        coupon period dates. The redemption is a separate Cashflow with
+        is_principal set. The window includes payments on both boundaries
+        and uses adjusted payment dates. Omit end_dt to include all
+        remaining payments. A negative face represents a short position.
+        The schedule uses nominal amounts; trade settlement, ex-dividend
+        entitlement and indexation are handled by the relevant valuation
+        methods.
+        """
+        if end_dt is not None and end_dt < start_dt:
+            raise FinError("Cash flow window end date precedes its start date.")
+        if not np.isfinite(face):
+            raise FinError("Cash flow schedule requires a finite face amount.")
+
+        rows = []
+        last = len(self.payment_dts) - 1
+        for i in range(1, last + 1):
+            payment_dt = self.payment_dts[i]
+            if payment_dt < start_dt or (end_dt is not None and payment_dt > end_dt):
+                continue
+            rows.append(
+                Cashflow(
+                    payment_dt,
+                    float(self.flow_amounts[i] * face),
+                    accrual_start_dt=self.cpn_dts[i - 1],
+                    accrual_end_dt=self.cpn_dts[i],
+                )
+            )
+            if i == last:
+                rows.append(Cashflow(payment_dt, float(face), is_principal=True))
+        return rows
 
     ###########################################################################
 
