@@ -304,7 +304,13 @@ class SwapFloatLeg:
         df["rate"] = self.rates
         payments = np.array(self.payments) * leg_type_sign
         if principal_outstanding:
-            payments[-1] += leg_type_sign * self.principal * self.notional_array[-1]
+            redemption = leg_type_sign * self.principal * self.notional_array[-1]
+            # Preserve the precision of both coupons and the principal repayment.
+            if redemption != 0.0:
+                payments = payments.astype(
+                    np.result_type(payments, redemption), copy=False
+                )
+            payments[-1] += redemption
         df["payment"] = payments
         df["payment_df"] = self.payment_dfs
         df["payment_pv"] = np.array(self.payment_pvs) * leg_type_sign

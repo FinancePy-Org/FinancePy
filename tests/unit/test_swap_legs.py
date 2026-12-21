@@ -2,6 +2,7 @@
 
 from math import exp
 
+import numpy as np
 import pytest
 
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
@@ -337,3 +338,30 @@ def test_legacy_leg_without_principal_flag(leg_class):
     assert pv == pytest.approx(500_000.0)
     assert report["payment"].iloc[-1] == pytest.approx(500_000.0)
     assert report["payment_pv"].iloc[-1] == pytest.approx(500_000.0)
+
+
+@pytest.mark.parametrize("leg_type", [SwapTypes.PAY, SwapTypes.RECEIVE])
+@pytest.mark.parametrize("include_principal", [False, True])
+@pytest.mark.parametrize("principal", [0.125, np.float64(0.0), np.float64(0.123456789)])
+def test_float_cashflow_preserves_principal_precision(
+    leg_type, include_principal, principal
+):
+    """A float32 coupon array must accommodate a wider configured redemption."""
+    start = Date(2, 1, 2025)
+    leg = SwapFloatLeg(
+        start, "1Y", leg_type, 0.0, FrequencyTypes.ANNUAL,
+        DayCountTypes.ACT_360, ONE_MILLION, principal,
+        include_principal=include_principal,
+    )
+    leg.notional_array = [np.float32(12_345_678.0)]
+    curve = FlatDiscountCurve(start, 0.0)
+    sign = -1 if leg_type == SwapTypes.PAY else 1
+    expected = sign * float(principal) * 12_345_678.0 if include_principal else 0.0
+
+    pv, report = leg.value(start, curve, curve, 0.0, pv_only=False)
+    assert pv == pytest.approx(expected, rel=1e-14, abs=1e-12)
+    assert report["payment_pv"].iloc[-1] == pytest.approx(expected, rel=1e-14, abs=1e-12)
+    assert float(report["payment"].iloc[-1]) == pytest.approx(expected, rel=1e-14, abs=1e-12)
+    assert isinstance(leg.payments[-1], np.float32)
+    if not include_principal or principal == 0.0 or type(principal) is float:
+        assert report["payment"].dtype == np.float32
