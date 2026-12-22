@@ -438,6 +438,34 @@ def value_mc_numba_noanti(
 ########################################################################################
 
 
+@njit(cache=True, parallel=True)
+def _standard_normal_parallel(num_paths: int, seed: int) -> np.ndarray:
+    """Standard normals drawn in parallel that depend on the seed only.
+
+    Each Numba thread has its own random state and np.random.seed only seeds the
+    calling thread, so every block of draws is given its own seed."""
+
+    block_size = 4096
+    num_blocks = (num_paths + block_size - 1) // block_size
+
+    # A random offset keeps the blocks of nearby seeds from overlapping
+    np.random.seed(seed)
+    first_block_seed = np.random.randint(0, 2**31)
+
+    g = np.empty(num_paths)
+
+    for block in prange(num_blocks):
+        np.random.seed(first_block_seed + block)
+        start = block * block_size
+        for i in range(start, min(start + block_size, num_paths)):
+            g[i] = np.random.standard_normal()
+
+    return g
+
+
+########################################################################################
+
+
 @njit(cache=True, fastmath=True, parallel=True)
 def value_mc_numba_parallel(
     s: float,
@@ -471,8 +499,6 @@ def value_mc_numba_parallel(
     if t == 0.0:
         return value_at_expiry(s, k, opt_type)
 
-    np.random.seed(seed)
-
     mu = r - q
     v2 = v**2
     v_sqrt_t = v * np.sqrt(t)
@@ -480,7 +506,7 @@ def value_mc_numba_parallel(
     if use_sobol == 1:
         g = get_gaussian_sobol(num_paths, 1)[:, 0]
     else:
-        g = np.random.standard_normal(num_paths)
+        g = _standard_normal_parallel(num_paths, seed)
 
     ss = s * np.exp((mu - v2 / 2.0) * t)
 
