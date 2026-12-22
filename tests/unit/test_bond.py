@@ -3,6 +3,7 @@
 import os
 import pandas as pd
 import numpy as np
+import pytest
 
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
 from financepy.utils.global_vars import ONE_MILLION
@@ -603,6 +604,43 @@ def test_accrued_coupon_type_short_first_period():
         for convention in (YTMCalcType.UK_DMO, YTMCalcType.US_STREET, YTMCalcType.CALCULUS):
             dirty_price = bond.dirty_price_from_ytm(settle_dt, ytm, convention)
             assert abs(dirty_price - ytm_price) < 1e-7
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize("cpn_type", list(CouponType))
+@pytest.mark.parametrize("dc_type", [DayCountTypes.ACT_ACT_ICMA, DayCountTypes.THIRTY_360_BOND])
+def test_spreads_and_survival_price_use_the_short_first_coupon(cpn_type, dc_type):
+    """A bond priced off the curve has no spread over that curve, and without
+    recovery a flat hazard rate discounts the flows as a higher flat rate does.
+    Both only hold if every method values the same coupons."""
+    settle_dt = Date(1, 4, 2024)
+    bond = Bond(
+        Date(1, 3, 2024),
+        Date(15, 5, 2029),
+        0.05,
+        FrequencyTypes.SEMI_ANNUAL,
+        dc_type,
+        calendar_type=CalendarTypes.NONE,
+        cpn_type=cpn_type,
+    )
+
+    discount_curve = FlatDiscountCurve(settle_dt, 0.04)
+    dirty_price = bond.dirty_price_from_discount_curve(settle_dt, discount_curve)
+    clean_price = bond.clean_price_from_discount_curve(settle_dt, discount_curve)
+
+    assert abs(bond.dirty_price_from_oas(settle_dt, discount_curve, 0.0) - dirty_price) < 1e-10
+    assert abs(bond.option_adjusted_spread(settle_dt, clean_price, discount_curve)) < 1e-8
+    assert abs(bond.asset_swap_spread(settle_dt, clean_price, discount_curve)) < 1e-12
+
+    survival_curve = FlatDiscountCurve(settle_dt, 0.02)
+    risky_price = bond.dirty_price_from_survival_curve(
+        settle_dt, discount_curve, survival_curve, recovery_rate=0.0
+    )
+    risky_curve = FlatDiscountCurve(settle_dt, 0.06)
+    expected_price = bond.dirty_price_from_discount_curve(settle_dt, risky_curve)
+    assert abs(risky_price - expected_price) < 1e-10
 
 
 ########################################################################################

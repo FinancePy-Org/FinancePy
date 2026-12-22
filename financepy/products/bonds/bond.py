@@ -1466,13 +1466,17 @@ class Bond:
         # is owed, without the next one when the bond settles ex-dividend
         pv_ibor = 0.0
 
-        for cpn_dt, pmt_dt in zip(self.cpn_dts[1:], self.payment_dts[1:]):
+        for i in range(1, len(self.cpn_dts)):
+            cpn_dt = self.cpn_dts[i]
             if not self._is_owed(cpn_dt, settle_dt):
                 continue
             if cpn_dt == self._ncd and settle_dt > self.ex_div_dt:
                 continue
-            df = discount_curve.df(pmt_dt)
-            pv_ibor += df * self.cpn / self.freq
+            df = discount_curve.df(self.payment_dts[i])
+            if self.cpn_type == CouponType.ACCRUED:
+                pv_ibor += df * self.flow_amounts[i]
+            else:
+                pv_ibor += df * self.cpn / self.freq
 
         pv_ibor += discount_curve.df(self.payment_dts[-1])
 
@@ -1605,6 +1609,8 @@ class Bond:
                 # Ownership logic
                 if cpn_dt == self._ncd and settle_dt > self.ex_div_dt:
                     flow = 0.0
+                elif self.cpn_type == CouponType.ACCRUED:
+                    flow = self.flow_amounts[i]
                 else:
                     flow = cpn_flow
 
@@ -1714,7 +1720,10 @@ class Bond:
                 # --- Coupon Leg ---
                 # Buyer receives coupon only if bond survives AND it's not ex-div
                 if not (cpn_dt == self._ncd and settle_dt > self.ex_div_dt):
-                    pv_coupons += cpn_flow * df * q
+                    flow = cpn_flow
+                    if self.cpn_type == CouponType.ACCRUED:
+                        flow = self.flow_amounts[i]
+                    pv_coupons += flow * df * q
 
                 # --- Recovery Leg (Protection) ---
                 # Probability of default in this specific interval [prev_dt, pmt_dt]
