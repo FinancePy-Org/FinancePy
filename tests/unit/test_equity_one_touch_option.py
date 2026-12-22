@@ -1,6 +1,7 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
 import numpy as np
+from scipy.integrate import quad
 
 from financepy.utils.date import Date
 from financepy.models.black_scholes import BlackScholes
@@ -350,3 +351,36 @@ def test_low_volatility():
         option = EquityOneTouchOption(expiry_dt, opt_type, barrier, payment_size)
         v = option.value(value_dt, 100.0, curves[0], curves[1], BlackScholes(0.0005))
         assert np.isclose(v, expected, rtol=1e-10, atol=1e-10), (opt_type, v, expected)
+
+
+########################################################################################
+
+
+def test_pay_at_hit_when_both_rates_are_negative():
+
+    spot = 1.08
+    t_exp = (expiry_dt - value_dt) / 365.0
+
+    for r, q in [(-0.005, -0.005), (-0.0075, -0.005), (-0.005, -0.0075)]:
+        for vol in [0.05, 0.10]:
+            for barrier in [1.05, 1.12]:
+
+                # Integrate the discount factor over the density of the first hitting time
+                sign = np.sign(barrier - spot)
+                dist = abs(np.log(barrier / spot))
+                drift = sign * (r - q - 0.5 * vol**2)
+
+                def discounted_density(t):
+                    z = (dist - drift * t) / (vol * np.sqrt(t))
+                    density = dist * np.exp(-0.5 * z * z) / (vol * np.sqrt(2.0 * np.pi * t**3))
+                    return np.exp(-r * t) * density
+
+                expected = quad(discounted_density, 0.0, t_exp, epsabs=1e-12, limit=200)[0]
+                direction = "UP" if barrier > spot else "DOWN"
+                curves = (FlatDiscountCurve(value_dt, r), FlatDiscountCurve(value_dt, q))
+
+                for payoff, size in [("CASH", payment_size), ("ASSET", barrier)]:
+                    opt_type = TouchOptionTypes[f"{direction}_AND_IN_{payoff}_AT_HIT"]
+                    option = EquityOneTouchOption(expiry_dt, opt_type, barrier, payment_size)
+                    v = option.value(value_dt, spot, *curves, BlackScholes(vol))
+                    assert np.isclose(v, size * expected, rtol=1e-8), (opt_type, r, q, vol, v)
