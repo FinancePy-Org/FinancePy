@@ -2,6 +2,7 @@
 
 import math
 
+import numba
 import numpy as np
 import pytest
 
@@ -153,6 +154,31 @@ def test_monte_carlo_variants_agree_with_analytic():
             model, num_paths=num_paths, seed=4242, use_sobol=False)
         assert math.isfinite(mc_result.value), name
         assert abs(mc_result.value - analytic) < 0.20, (name, mc_result.value, analytic)
+
+
+########################################################################################
+
+
+def test_monte_carlo_parallel_is_reproducible():
+    """The parallel Monte Carlo must depend on the seed only. The worker threads
+    used to draw from their own unseeded streams, so every call gave a new price."""
+
+    def price(seed):
+        mc_result = call_option.value_mc_numba_parallel(
+            value_date, stock_price, discount_curve, dividend_curve,
+            model, num_paths=50_000, seed=seed)
+        return mc_result.value
+
+    expected = price(4242)
+    assert [price(4242) for _ in range(5)] == pytest.approx([expected] * 5, rel=1e-12)
+    assert price(4243) != pytest.approx(expected, rel=1e-6)
+
+    num_threads = numba.get_num_threads()
+    try:
+        numba.set_num_threads(1)
+        assert price(4242) == pytest.approx(expected, rel=1e-12)
+    finally:
+        numba.set_num_threads(num_threads)
 
 
 ########################################################################################
