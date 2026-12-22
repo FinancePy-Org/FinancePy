@@ -53,14 +53,18 @@ class EquityCompoundOption(EquityOption):
         if c_opt_type not in (
             OptionTypes.EUROPEAN_CALL,
             OptionTypes.EUROPEAN_PUT,
+            OptionTypes.AMERICAN_CALL,
+            OptionTypes.AMERICAN_PUT,
         ):
-            raise FinError("Compound option must be European call or put.")
+            raise FinError("Compound option must be European or American call or put.")
 
         if u_opt_type not in (
             OptionTypes.EUROPEAN_CALL,
             OptionTypes.EUROPEAN_PUT,
+            OptionTypes.AMERICAN_CALL,
+            OptionTypes.AMERICAN_PUT,
         ):
-            raise FinError("Underlying option must be European call or put.")
+            raise FinError("Underlying option must be European or American call or put.")
 
         if not np.isfinite(c_strike_price) or c_strike_price < 0.0:
             raise FinError("Invalid compound strike price")
@@ -78,6 +82,14 @@ class EquityCompoundOption(EquityOption):
 
     ####################################################################################
 
+    def _is_european(self):
+        """True if neither option can be exercised early."""
+
+        european = (OptionTypes.EUROPEAN_CALL, OptionTypes.EUROPEAN_PUT)
+        return self.c_opt_type in european and self.u_opt_type in european
+
+    ####################################################################################
+
     def value(
         self,
         value_dt: Date,
@@ -91,6 +103,11 @@ class EquityCompoundOption(EquityOption):
         entirely European style. Otherwise use a Tree approach to handle the
         early exercise. Solution by Geske (1977), Hodges and Selby (1987) and
         Rubinstein (1991). See also Haug page 132."""
+
+        if not self._is_european():
+            return self.value_tree(
+                value_dt, stock_price, discount_curve, dividend_curve, model, num_steps
+            )[0]
 
         if value_dt >= self.c_expiry_dt:
             raise FinError(
@@ -193,6 +210,61 @@ class EquityCompoundOption(EquityOption):
         )
 
         return v
+
+    ####################################################################################
+
+    def _tree_greek(
+        self,
+        index: int,
+        value_dt: Date,
+        stock_price: float,
+        discount_curve: DiscountCurve,
+        dividend_curve: DiscountCurve,
+        model: Model,
+        num_steps: int = 200,
+    ):
+        """Greek from the first two steps of the tree. The tree value is only
+        piecewise smooth in the stock price, so bumping it is unreliable."""
+
+        tc = option_years(value_dt, self.c_expiry_dt)
+        tu = option_years(value_dt, self.u_expiry_dt)
+
+        if round(num_steps * tc / tu) < 2:
+            raise FinError("Compound expiry is within two tree steps; increase num_steps")
+
+        return self.value_tree(
+            value_dt, stock_price, discount_curve, dividend_curve, model, num_steps
+        )[index]
+
+    ####################################################################################
+
+    def delta(self, *args, **kwargs):
+        """Delta, read from the tree nodes if there is early exercise."""
+
+        if self._is_european():
+            return super().delta(*args, **kwargs)
+
+        return self._tree_greek(1, *args, **kwargs)
+
+    ####################################################################################
+
+    def gamma(self, *args, **kwargs):
+        """Gamma, read from the tree nodes if there is early exercise."""
+
+        if self._is_european():
+            return super().gamma(*args, **kwargs)
+
+        return self._tree_greek(2, *args, **kwargs)
+
+    ####################################################################################
+
+    def theta(self, *args, **kwargs):
+        """Theta per year, read from the tree nodes if there is early exercise."""
+
+        if self._is_european():
+            return super().theta(*args, **kwargs)
+
+        return self._tree_greek(3, *args, **kwargs)
 
     ####################################################################################
 

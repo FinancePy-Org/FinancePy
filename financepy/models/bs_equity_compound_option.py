@@ -182,8 +182,6 @@ def value_cmpd_once(
     if num_steps < 3:
         num_steps = 3
 
-    # TODO EUROPEAN call-put works but AMERICAN call-put needs to be tested
-
     # Need equally spaced time intervals for a recombining tree
     # Downside is that we may not measure periods exactly
     dt = t2 / num_steps
@@ -264,8 +262,10 @@ def value_cmpd_once(
         ):
             option_vals[index + i_node] = max(k2 - s, 0.0)
 
-    # begin backward steps from expiry at t2 to first expiry at time t1
-    for i_time in range(num_steps - 1, num_steps1 - 1, -1):
+    # Backward steps for the underlying option from its expiry at t2. They go all
+    # the way to the value date, because exercising an American compound option
+    # before t1 delivers the underlying option at that node.
+    for i_time in range(num_steps - 1, -1, -1):
         index = i_time * (i_time + 1) // 2
         for i_node in range(0, i_time + 1):
             s = stock_vals[index + i_node]
@@ -288,19 +288,10 @@ def value_cmpd_once(
             option_vals[index + i_node] = max(exercise_value, hold_value)
 
     # Now do payoff at the end of the first expiry period at t1
-    i_time = num_steps1
-    index = i_time * (i_time + 1) // 2
+    cmpd_vals = option_vals.copy()
+    index = num_steps1 * (num_steps1 + 1) // 2
 
-    for i_node in range(0, i_time + 1):
-        #     s = stock_vals[index + i_node]
-        #     next_index = (i_time + 1) * (i_time + 2) // 2
-        #     next_node_dn = next_index + i_node
-        #     next_node_up = next_index + i_node + 1
-        #     v_up = option_vals[next_node_up]
-        #     v_dn = option_vals[next_node_dn]
-        #     future_exp_val = probs[i_time] * v_up
-        #     future_exp_val += (1.0 - probs[i_time]) * v_dn
-        #     hold_value = period_dfs[i_time] * fut_ure_exp_val
+    for i_node in range(0, num_steps1 + 1):
 
         underlying_value = option_vals[index + i_node]
 
@@ -308,12 +299,12 @@ def value_cmpd_once(
             opt_type1 == OptionTypes.EUROPEAN_CALL.value
             or opt_type1 == OptionTypes.AMERICAN_CALL.value
         ):
-            option_vals[index + i_node] = max(underlying_value - k1, 0.0)
+            cmpd_vals[index + i_node] = max(underlying_value - k1, 0.0)
         elif (
             opt_type1 == OptionTypes.EUROPEAN_PUT.value
             or opt_type1 == OptionTypes.AMERICAN_PUT.value
         ):
-            option_vals[index + i_node] = max(k1 - underlying_value, 0.0)
+            cmpd_vals[index + i_node] = max(k1 - underlying_value, 0.0)
 
     # begin backward steps from t1 expiry to value date
     for i_time in range(num_steps1 - 1, -1, -1):
@@ -322,15 +313,15 @@ def value_cmpd_once(
 
         for i_node in range(0, i_time + 1):
 
-            s = stock_vals[index + i_node]
+            underlying_value = option_vals[index + i_node]
 
             next_index = (i_time + 1) * (i_time + 2) // 2
 
             next_node_dn = next_index + i_node
             next_node_up = next_index + i_node + 1
 
-            v_up = option_vals[next_node_up]
-            v_dn = option_vals[next_node_dn]
+            v_up = cmpd_vals[next_node_up]
+            v_dn = cmpd_vals[next_node_dn]
 
             future_exp_val = probs[i_time] * v_up
             future_exp_val += (1.0 - probs[i_time]) * v_dn
@@ -340,11 +331,11 @@ def value_cmpd_once(
             exercise_value = 0.0  # NUMBA NEEDS HELP TO DETERMINE THE TYPE
 
             if opt_type1 == OptionTypes.AMERICAN_CALL.value:
-                exercise_value = max(hold_value - k1, 0.0)
+                exercise_value = max(underlying_value - k1, 0.0)
             elif opt_type1 == OptionTypes.AMERICAN_PUT.value:
-                exercise_value = max(k1 - hold_value, 0.0)
+                exercise_value = max(k1 - underlying_value, 0.0)
 
-            option_vals[index + i_node] = max(exercise_value, hold_value)
+            cmpd_vals[index + i_node] = max(exercise_value, hold_value)
 
     verbose = False
 
@@ -355,18 +346,18 @@ def value_cmpd_once(
         print("dfs", period_dfs)
         print("probs:", probs)
         print("s:", stock_vals)
-        print("v4:", option_vals)
+        print("v4:", cmpd_vals)
 
     # We calculate all of the important Greeks in one go
-    price = option_vals[0]
+    price = cmpd_vals[0]
 
-    delta = (option_vals[2] - option_vals[1]) / (stock_vals[2] - stock_vals[1])
+    delta = (cmpd_vals[2] - cmpd_vals[1]) / (stock_vals[2] - stock_vals[1])
 
-    delta_up = (option_vals[5] - option_vals[4]) / (stock_vals[5] - stock_vals[4])
-    delta_dn = (option_vals[4] - option_vals[3]) / (stock_vals[4] - stock_vals[3])
+    delta_up = (cmpd_vals[5] - cmpd_vals[4]) / (stock_vals[5] - stock_vals[4])
+    delta_dn = (cmpd_vals[4] - cmpd_vals[3]) / (stock_vals[4] - stock_vals[3])
 
     gamma = 2.0 * (delta_up - delta_dn) / (stock_vals[5] - stock_vals[3])
-    theta = (option_vals[4] - option_vals[0]) / (2.0 * dt1)
+    theta = (cmpd_vals[4] - cmpd_vals[0]) / (2.0 * dt1)
     results = np.array([price, delta, gamma, theta])
     return results
 
