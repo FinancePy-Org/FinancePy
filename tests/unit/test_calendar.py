@@ -338,6 +338,29 @@ def test_sweden_whit_monday_before_2005():
     assert cal.is_business_day(Date(16, 5, 2005))
 
 
+def test_germany_holidays_that_are_no_longer_annual():
+    cal = Calendar(CalendarTypes.GERMANY)
+
+    # Repentance Day was a national holiday until 1994
+    assert not cal.is_business_day(Date(20, 11, 1991))
+    assert not cal.is_business_day(Date(16, 11, 1994))
+    assert cal.is_business_day(Date(17, 11, 1994))
+    assert cal.is_business_day(Date(22, 11, 1995))
+
+    # Reformation Day was a national holiday in 2017 only
+    assert not cal.is_business_day(Date(31, 10, 2017))
+    assert cal.is_business_day(Date(31, 10, 2016))
+    assert cal.is_business_day(Date(31, 10, 2018))
+
+
+def test_italy_unification_anniversary():
+    cal = Calendar(CalendarTypes.ITALY)
+
+    assert not cal.is_business_day(Date(17, 3, 2011))
+    assert cal.is_business_day(Date(17, 3, 2010))
+    assert cal.is_business_day(Date(19, 3, 2012))
+
+
 def test_hong_kong_2025_holidays():
     cal = Calendar(CalendarTypes.HONG_KONG)
 

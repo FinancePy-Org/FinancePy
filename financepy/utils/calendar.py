@@ -1520,6 +1520,13 @@ class Calendar:
         if m == 10 and d == 3:  # GERMAN UNITY DAY
             return True
 
+        # Repentance Day, the Wednesday before 23 November, was national until 1994
+        if y < 1995 and m == 11 and 16 <= d <= 22 and dt.weekday == Date.WED:
+            return True
+
+        if y == 2017 and m == 10 and d == 31:  # 500th anniversary of the Reformation
+            return True
+
         if m == 12 and d == 24:  # Xmas eve
             return True
 
@@ -2927,6 +2934,9 @@ class Calendar:
             return True
 
         if dt == em:  # Easter Monday
+            return True
+
+        if y == 2011 and m == 3 and d == 17:  # 150th anniversary of the unification
             return True
 
         if m == 4 and d == 25:  # LIBERATION DAY
