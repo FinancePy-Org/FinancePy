@@ -230,7 +230,7 @@ def get_heston_paths(
         k_2 = gamma2 * dt * (kappa * rho / sigma - 0.5) + rho / sigma
         k_3 = gamma1 * dt * (1.0 - rho * rho)
         k4 = gamma2 * dt * (1.0 - rho * rho)
-        a = k_2 + 0.5 * k4
+        aa = k_2 + 0.5 * k4
         mu = drift
         c1 = sigma2 * q * (1.0 - q) / kappa
         c2 = theta * sigma2 * ((1.0 - q) ** 2) / 2.0 / kappa
@@ -253,8 +253,8 @@ def get_heston_paths(
                     b = sqrt(b2)
                     z_v = norminvcdf(u)
                     vnp = a * ((b + z_v) ** 2)
-                    d = 1.0 - 2.0 * a * a
-                    m = exp((a * b2 * a) / d) / sqrt(d)
+                    d = 1.0 - 2.0 * aa * a
+                    m = exp((aa * b2 * a) / d) / sqrt(d)
                     k_0 = -log(m) - (k_1 + 0.5 * k_3) * vn
                 else:
                     p = (psi - 1.0) / (psi + 1.0)
@@ -265,7 +265,7 @@ def get_heston_paths(
                     else:
                         vnp = log((1.0 - p) / (1.0 - u)) / beta
 
-                    m = p + beta * (1.0 - p) / (beta - a)
+                    m = p + beta * (1.0 - p) / (beta - aa)
                     k_0 = -log(m) - (k_1 + 0.5 * k_3) * vn
 
                 x += (
