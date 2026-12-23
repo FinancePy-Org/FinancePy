@@ -10,6 +10,7 @@ from financepy.market.volatility.equity_vol_surface import EquityVolSurface
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
 from financepy.models.sabr import vol_function_sabr_beta_one
 from financepy.models.volatility_fns import vol_function_bloomberg
+from financepy.models.volatility_fns import vol_function_ssvi
 from financepy.utils.day_count import DayCountTypes
 
 ########################################################################################
@@ -98,6 +99,7 @@ def test_equity_vol_surface():
     [
         (VolFuncTypes.SABR_BETA_ONE, vol_function_sabr_beta_one, [0.20, -0.60, 1.20]),
         (VolFuncTypes.BBG, vol_function_bloomberg, [0.10, 0.05, 0.15]),
+        (VolFuncTypes.SSVI, vol_function_ssvi, [2.0, 0.20, 0.60]),
     ],
 )
 def test_equity_vol_surface_refits_its_own_smile(vol_func_type, vol_function, params):

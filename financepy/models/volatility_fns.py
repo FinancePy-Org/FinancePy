@@ -127,13 +127,14 @@ def phi_ssvi(
     gamma: float
 ) -> float:
 
-    if abs(gamma) < 1e-8:
-        gamma = 1e-8
+    z = gamma * theta
 
-    if abs(theta) < 1e-8:
-        theta = 1e-8
+    # The closed form subtracts nearly equal numbers when z is small, so use
+    # its Taylor series there.
+    if abs(z) < 0.01:
+        return 0.5 - z / 6.0 + z**2 / 24.0 - z**3 / 120.0
 
-    phi = (1.0 / gamma / theta) * (1.0 - (1.0 - np.exp(-gamma * theta)) / gamma / theta)
+    phi = (1.0 - (1.0 - np.exp(-z)) / z) / z
     return phi
 
 
@@ -323,7 +324,11 @@ def vol_function_ssvi(
     k: float,
     t: float
 ) -> float:
-    """Volatility Function proposed by Gatheral in 2004."""
+    """Implied volatility of the SSVI smile proposed by Gatheral and Jacquier
+    in 2014. The parameters are gamma, which sets how fast the smile flattens
+    with maturity, sigma, which is the volatility at the forward, and rho. As
+    in vol_function_svi the smile is a function of log(f/k), so a positive rho
+    gives low strikes the higher volatility."""
 
     gamma = params[0]
     sigma = params[1]
@@ -331,9 +336,6 @@ def vol_function_ssvi(
 
     x = np.log(f / k)
 
-    vart = ssvi_local_varg(x, gamma, sigma, rho, t)
-    vart = max(vart, 0.0)
-
-    sigma = np.sqrt(vart)
-
-    return sigma
+    vart = ssvi(x, gamma, sigma, rho, t)
+    v = np.sqrt(vart / t)
+    return v
