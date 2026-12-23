@@ -118,7 +118,12 @@ class FXOption:
         domestic_curve.anchor_dt = next_dt
         foreign_curve.anchor_dt = next_dt
 
-        v_bumped = self.value(next_dt, spot_fx_rate, domestic_curve, foreign_curve, model)
+        try:
+            v_bumped = self.value(next_dt, spot_fx_rate, domestic_curve, foreign_curve, model)
+        finally:
+            # Always reset the value dates, even if the valuation raises
+            domestic_curve.anchor_dt = value_dt
+            foreign_curve.anchor_dt = value_dt
 
         # Careful the bump here is not BUMP
         bump = 1.0 / G_DAYS_IN_YEAR
@@ -127,10 +132,6 @@ class FXOption:
             theta = (v_bumped["value"] - v["value"]) / bump
         else:
             theta = (v_bumped - v) / bump
-
-        # Don't forget to reset the value dates
-        domestic_curve.anchor_dt = value_dt
-        foreign_curve.anchor_dt = value_dt
 
         return theta
 
