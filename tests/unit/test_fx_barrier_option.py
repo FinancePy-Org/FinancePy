@@ -1,9 +1,12 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
+import pytest
+
 from financepy.utils.date import Date
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
 from financepy.products.fx.fx_barrier_option import FXBarrierOption
 from financepy.models.black_scholes import BlackScholes
+from financepy.utils.error import FinError
 from financepy.utils.global_types import BarrierTypes
 from financepy.models.process_simulator import GBMNumericalSchemeTypes
 from financepy.models.process_simulator import ProcessTypes
@@ -393,3 +396,27 @@ def test_in_plus_out_equals_vanilla_with_spot_lag():
 
         # The two pricers use different normal CDF approximations, worth ~1e-7 here.
         assert abs(sum(values) - vanilla) < 1e-6
+
+
+########################################################################################
+
+
+def test_theta_restores_the_curves_when_valuation_raises():
+    """theta() moves both curves forward one day. The day before expiry the bumped
+    valuation raises, which used to leave the caller's curves on the wrong date."""
+
+    last_dt = expiry_dt.add_days(-1)
+    dom_curve = FlatDiscountCurve(last_dt, dom_interest_rate)
+    for_curve = FlatDiscountCurve(last_dt, for_interest_rate)
+
+    option = FXBarrierOption(expiry_dt, k, currency_pair, BarrierTypes.DOWN_AND_OUT_CALL,
+                             90.0, num_obs_per_year, notional_currency, notional)
+
+    value = option.value(last_dt, 100.0, dom_curve, for_curve, model)
+
+    with pytest.raises(FinError):
+        option.theta(last_dt, 100.0, dom_curve, for_curve, model)
+
+    assert dom_curve.anchor_dt == last_dt
+    assert for_curve.anchor_dt == last_dt
+    assert option.value(last_dt, 100.0, dom_curve, for_curve, model) == value
