@@ -134,8 +134,9 @@ def _barrier_pay_asset_at_expiry_up_out(s, h):
 
 
 def _power_times_cdf(base, exponent, x):
-    """base**exponent * N(x) in log space, finite when the power overflows and N(x) underflows."""
-    return np.exp(exponent * np.log(base) + log_ndtr(x))
+    """base**exponent * N(x) in log space, finite when the power overflows and N(x) underflows.
+    Returns the real part when the arguments are complex."""
+    return np.real(np.exp(exponent * np.log(base) + log_ndtr(x)))
 
 
 ########################################################################################
@@ -201,7 +202,9 @@ class FXOneTouchOption(FXOption):
         # Using notation in Haug page 177
         b = r_d - r_f
         mu = (b - v * v / 2.0) / v / v
-        lam = np.sqrt(mu * mu + 2.0 * r_d / v / v)
+        # lam is imaginary when rates are negative enough. The two terms of the pay-at-hit
+        # formula are then complex conjugates, so the sum of their real parts is the value.
+        lam = np.emath.sqrt(mu * mu + 2.0 * r_d / v / v)
 
         debug_mode = False
         if debug_mode:

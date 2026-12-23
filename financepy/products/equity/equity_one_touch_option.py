@@ -37,8 +37,9 @@ DEBUG_MODE = False
 
 
 def _power_times_cdf(base, exponent, x):
-    """base**exponent * N(x) in log space, finite when the power overflows and N(x) underflows."""
-    return np.exp(exponent * np.log(base) + log_ndtr(x))
+    """base**exponent * N(x) in log space, finite when the power overflows and N(x) underflows.
+    Returns the real part when the arguments are complex."""
+    return np.real(np.exp(exponent * np.log(base) + log_ndtr(x)))
 
 
 ########################################################################################
@@ -106,7 +107,9 @@ class EquityOneTouchOption(EquityOption):
         # Using notation in Haug page 177
         b = r - q
         mu = (b - v * v / 2.0) / v / v
-        lam = np.sqrt(mu * mu + 2.0 * r / v / v)
+        # lam is imaginary when rates are negative enough. The two terms of the pay-at-hit
+        # formula are then complex conjugates, so the sum of their real parts is the value.
+        lam = np.emath.sqrt(mu * mu + 2.0 * r / v / v)
 
         if DEBUG_MODE:
             print("t_exp:", t_exp)
