@@ -11,6 +11,7 @@ from ...utils.date import Date
 
 from ...models.bs_lookback_option import lookback_reflection_term
 from ...models.gbm_process_simulator import get_paths_times
+from ...products.equity.equity_lookback_greeks import lookback_delta, lookback_gamma
 from ...products.equity.equity_option import EquityOption
 from ...utils.helpers import label_to_string, check_argument_types
 from ...market.curves.discount_curve import DiscountCurve
@@ -150,6 +151,53 @@ class EquityFloatLookbackOption(EquityOption):
             print("v     :", v, type(v), np.shape(v))
 
         return v
+
+    ###########################################################################
+
+    def _spot_side(self):
+        """1 if the spot must be at or above the running extreme, -1 if below."""
+
+        return 1 if self.opt_type == OptionTypes.EUROPEAN_CALL else -1
+
+    ###########################################################################
+
+    def delta(
+        self,
+        value_dt: Date,
+        stock_price: float,
+        discount_curve: DiscountCurve,
+        dividend_curve: DiscountCurve,
+        model: Model,
+        stock_min_max: float,
+    ):
+        """Option delta, also defined when the spot is at the running extreme."""
+
+        def value(s):
+            return self.value(
+                value_dt, s, discount_curve, dividend_curve, model, stock_min_max
+            )
+
+        return lookback_delta(value, stock_price, stock_min_max, self._spot_side())
+
+    ###########################################################################
+
+    def gamma(
+        self,
+        value_dt: Date,
+        stock_price: float,
+        discount_curve: DiscountCurve,
+        dividend_curve: DiscountCurve,
+        model: Model,
+        stock_min_max: float,
+    ):
+        """Option gamma, also defined when the spot is at the running extreme."""
+
+        def value(s):
+            return self.value(
+                value_dt, s, discount_curve, dividend_curve, model, stock_min_max
+            )
+
+        return lookback_gamma(value, stock_price, stock_min_max, self._spot_side())
 
     ###########################################################################
 
