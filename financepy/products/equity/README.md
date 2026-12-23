@@ -31,6 +31,9 @@ Handles an option which either knocks-in or knocks-out if a specified barrier is
 ## EquityRainbowOption
 TBD
 
+## EquityRangeNote
+Handles a note that repays its notional and pays a coupon that accrues only for the observation dates on which the stock is inside a range. Has an analytical valuation as a strip of digital options, with each coupon discounted from its payment date.
+
 ## EquityVarianceSwap
 TBD
 
