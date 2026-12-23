@@ -379,6 +379,43 @@ def test_hong_kong_2025_holidays():
 
 
 @pytest.mark.parametrize(
+    "calendar_type, holidays",
+    [
+        # Lunar New Year 2015, victory anniversary 2015, substitute days 2020 and 2022,
+        # Mid-Autumn 2023, Chung Yeung 2024
+        (
+            CalendarTypes.HONG_KONG,
+            [(19, 2, 2015), (3, 9, 2015), (28, 1, 2020), (26, 12, 2022), (27, 12, 2022),
+             (2, 10, 2023), (11, 10, 2024)],
+        ),
+        # Chinese New Year 2015, SG50 2015, Polling Day 2020, Deepavali 2021,
+        # Hari Raya Haji 2023, Vesak Day 2024
+        (
+            CalendarTypes.SINGAPORE,
+            [(19, 2, 2015), (7, 8, 2015), (10, 7, 2020), (4, 11, 2021), (29, 6, 2023),
+             (22, 5, 2024)],
+        ),
+    ],
+)
+def test_asian_moving_holidays_before_2025(calendar_type, holidays):
+    cal = Calendar(calendar_type)
+
+    for d, m, y in holidays:
+        assert not cal.is_business_day(Date(d, m, y)), (d, m, y)
+
+
+@pytest.mark.parametrize(
+    "calendar_type, expected",
+    [(CalendarTypes.HONG_KONG, 247), (CalendarTypes.SINGAPORE, 252)],
+)
+def test_asian_business_days_in_2024(calendar_type, expected):
+    cal = Calendar(calendar_type)
+    start_dt = Date(1, 1, 2024)
+    days = [start_dt.add_days(i) for i in range(366)]
+    assert sum(cal.is_business_day(dt) for dt in days) == expected
+
+
+@pytest.mark.parametrize(
     "calendar_type", [CalendarTypes.HONG_KONG, CalendarTypes.SINGAPORE]
 )
 def test_is_holiday_returns_false_on_working_days(calendar_type):

@@ -1397,6 +1397,95 @@ class Calendar:
         # --------------------------------------------------------------
 
         special_holidays = {
+            2015: {
+                (2, 19), (2, 20),                 # Chinese New Year
+                (6, 1),                           # Vesak Day
+                (7, 17),                          # Hari Raya Puasa
+                (8, 7),                           # SG50 Public Holiday
+                (8, 10),                          # National Day (observed)
+                (9, 11),                          # Polling Day
+                (9, 24),                          # Hari Raya Haji
+                (11, 10),                         # Deepavali
+            },
+
+            2016: {
+                (2, 8), (2, 9),                   # Chinese New Year
+                (5, 2),                           # Labour Day (observed)
+                (7, 6),                           # Hari Raya Puasa
+                (9, 12),                          # Hari Raya Haji
+                (12, 26),                         # Christmas Day (observed)
+            },
+
+            2017: {
+                (1, 2),                           # New Year's Day (observed)
+                (1, 30),                          # Chinese New Year (observed)
+                (5, 10),                          # Vesak Day
+                (6, 26),                          # Hari Raya Puasa (observed)
+                (9, 1),                           # Hari Raya Haji
+                (10, 18),                         # Deepavali
+            },
+
+            2018: {
+                (2, 16),                          # Chinese New Year
+                (5, 29),                          # Vesak Day
+                (6, 15),                          # Hari Raya Puasa
+                (8, 22),                          # Hari Raya Haji
+                (11, 6),                          # Deepavali
+            },
+
+            2019: {
+                (2, 5), (2, 6),                   # Chinese New Year
+                (5, 20),                          # Vesak Day (observed)
+                (6, 5),                           # Hari Raya Puasa
+                (8, 12),                          # Hari Raya Haji (observed)
+                (10, 28),                         # Deepavali (observed)
+            },
+
+            2020: {
+                (1, 27),                          # Chinese New Year (observed)
+                (5, 7),                           # Vesak Day
+                (5, 25),                          # Hari Raya Puasa (observed)
+                (7, 10),                          # Polling Day
+                (7, 31),                          # Hari Raya Haji
+                (8, 10),                          # National Day (observed)
+            },
+
+            2021: {
+                (2, 12),                          # Chinese New Year
+                (5, 13),                          # Hari Raya Puasa
+                (5, 26),                          # Vesak Day
+                (7, 20),                          # Hari Raya Haji
+                (11, 4),                          # Deepavali
+            },
+
+            2022: {
+                (2, 1), (2, 2),                   # Chinese New Year
+                (5, 2),                           # Labour Day (observed)
+                (5, 3),                           # Hari Raya Puasa
+                (5, 16),                          # Vesak Day (observed)
+                (7, 11),                          # Hari Raya Haji (observed)
+                (10, 24),                         # Deepavali
+                (12, 26),                         # Christmas Day (observed)
+            },
+
+            2023: {
+                (1, 2),                           # New Year's Day (observed)
+                (1, 23),                          # Chinese New Year
+                (1, 24),                          # Chinese New Year (observed)
+                (6, 2),                           # Vesak Day
+                (6, 29),                          # Hari Raya Haji
+                (9, 1),                           # Polling Day
+                (11, 13),                         # Deepavali (observed)
+            },
+
+            2024: {
+                (2, 12),                          # Chinese New Year (observed)
+                (4, 10),                          # Hari Raya Puasa
+                (5, 22),                          # Vesak Day
+                (6, 17),                          # Hari Raya Haji
+                (10, 31),                         # Deepavali
+            },
+
             2025: {
                 (1, 29), (1, 30),   # Chinese New Year
                 (3, 31),            # Hari Raya Puasa
@@ -3040,6 +3129,107 @@ class Calendar:
         # --------------------------------------------------------------
 
         special_holidays = {
+            2015: {
+                (2, 19), (2, 20),                 # Lunar New Year
+                (4, 7),                           # Day following Easter Monday
+                (5, 25),                          # Birthday of the Buddha
+                (9, 3),                           # 70th anniversary of victory in WWII
+                (9, 28),                          # Day following Mid-Autumn Festival
+                (10, 21),                         # Chung Yeung Festival
+            },
+
+            2016: {
+                (2, 8), (2, 9), (2, 10),          # Lunar New Year
+                (4, 4),                           # Ching Ming Festival
+                (5, 2),                           # Labour Day (observed)
+                (6, 9),                           # Tuen Ng Festival
+                (9, 16),                          # Day following Mid-Autumn Festival
+                (10, 10),                         # Chung Yeung Festival (observed)
+                (12, 26),                         # Christmas Day (observed)
+                (12, 27),                         # Second weekday after Christmas Day
+            },
+
+            2017: {
+                (1, 2),                           # New Year's Day (observed)
+                (1, 30), (1, 31),                 # Lunar New Year
+                (4, 4),                           # Ching Ming Festival
+                (5, 3),                           # Birthday of the Buddha
+                (5, 30),                          # Tuen Ng Festival
+                (10, 2),                          # National Day (observed)
+                (10, 5),                          # Day following Mid-Autumn Festival
+                (12, 26),                         # First weekday after Christmas Day
+            },
+
+            2018: {
+                (2, 16), (2, 19),                 # Lunar New Year
+                (4, 5),                           # Ching Ming Festival
+                (5, 22),                          # Birthday of the Buddha
+                (6, 18),                          # Tuen Ng Festival
+                (7, 2),                           # HKSAR Establishment Day (observed)
+                (9, 25),                          # Day following Mid-Autumn Festival
+                (10, 17),                         # Chung Yeung Festival
+                (12, 26),                         # First weekday after Christmas Day
+            },
+
+            2019: {
+                (2, 5), (2, 6), (2, 7),           # Lunar New Year
+                (4, 5),                           # Ching Ming Festival
+                (5, 13),                          # Birthday of the Buddha (observed)
+                (6, 7),                           # Tuen Ng Festival
+                (10, 7),                          # Chung Yeung Festival
+                (12, 26),                         # First weekday after Christmas Day
+            },
+
+            2020: {
+                (1, 27), (1, 28),                 # Lunar New Year
+                (4, 30),                          # Birthday of the Buddha
+                (6, 25),                          # Tuen Ng Festival
+                (10, 2),                          # Day following Mid-Autumn Festival
+                (10, 26),                         # Chung Yeung Festival (observed)
+            },
+
+            2021: {
+                (2, 12), (2, 15),                 # Lunar New Year
+                (4, 6),                           # Day following Easter Monday
+                (5, 19),                          # Birthday of the Buddha
+                (6, 14),                          # Tuen Ng Festival
+                (9, 22),                          # Day following Mid-Autumn Festival
+                (10, 14),                         # Chung Yeung Festival
+                (12, 27),                         # First weekday after Christmas Day
+            },
+
+            2022: {
+                (2, 1), (2, 2), (2, 3),           # Lunar New Year
+                (4, 5),                           # Ching Ming Festival
+                (5, 2),                           # Labour Day (observed)
+                (5, 9),                           # Birthday of the Buddha (observed)
+                (6, 3),                           # Tuen Ng Festival
+                (9, 12),                          # Second day following Mid-Autumn
+                (10, 4),                          # Chung Yeung Festival
+                (12, 26),                         # Christmas Day (observed)
+                (12, 27),                         # Second weekday after Christmas Day
+            },
+
+            2023: {
+                (1, 2),                           # New Year's Day (observed)
+                (1, 23), (1, 24), (1, 25),        # Lunar New Year
+                (4, 5),                           # Ching Ming Festival
+                (5, 26),                          # Birthday of the Buddha
+                (6, 22),                          # Tuen Ng Festival
+                (10, 2),                          # National Day (observed)
+                (10, 23),                         # Chung Yeung Festival
+                (12, 26),                         # First weekday after Christmas Day
+            },
+
+            2024: {
+                (2, 12), (2, 13),                 # Lunar New Year
+                (4, 4),                           # Ching Ming Festival
+                (5, 15),                          # Birthday of the Buddha
+                (6, 10),                          # Tuen Ng Festival
+                (9, 18),                          # Day following Mid-Autumn Festival
+                (10, 11),                         # Chung Yeung Festival
+                (12, 26),                         # First weekday after Christmas Day
+            },
 
             2025: {
                 # Lunar New Year
