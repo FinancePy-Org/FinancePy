@@ -608,7 +608,9 @@ def _baw_secant(x0, t, k, r, q, v, phi, tol=1.0e-7, maxiter=50):
         else:
             p = (-q1 / q0 * p0 + p1) / (1.0 - q1 / q0)
 
-        if np.abs(p - p1) < tol:
+        # Relative for large values: when the boundary is far above the strike,
+        # rounding in the objective keeps the steps larger than a fixed tol.
+        if np.abs(p - p1) < tol * max(1.0, np.abs(p1)):
             return p
 
         p0, q0 = p1, q1
@@ -713,7 +715,8 @@ def baw_value(s, t, k, r, q, v, opt_type_value):
         if b >= r:
             return european_value(s, t, k, r, q, v, euro_type)
 
-        sstar = _baw_secant(s, t, k, r, q, v, 1)
+        # The boundary does not depend on the spot price, so start at the strike.
+        sstar = _baw_secant(k, t, k, r, q, v, 1)
 
         v2 = v * v
         ww = 2.0 * b / v2
@@ -742,7 +745,7 @@ def baw_value(s, t, k, r, q, v, opt_type_value):
         if r == 0.0 and q >= 0.0:
             return european_value(s, t, k, r, q, v, euro_type)
 
-        sstar = _baw_secant(s, t, k, r, q, v, -1)
+        sstar = _baw_secant(k, t, k, r, q, v, -1)
 
         v2 = v * v
 

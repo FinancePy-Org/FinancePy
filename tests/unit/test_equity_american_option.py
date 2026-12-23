@@ -334,3 +334,94 @@ def test_short_expiry_american_call_without_dividends(algo_type):
     )
 
     assert american == pytest.approx(european, rel=2.5e-3)
+
+
+########################################################################################
+
+
+# References are a CRR tree written separately from the library, averaged over 5,000
+# and 5,001 steps. Barone-Adesi-Whaley is an approximation, so it is compared to 0.03.
+BAW_PUT = (30 / 365, 130.0, 0.04, 0.013, 0.20, OptionTypes.AMERICAN_PUT)
+BAW_CALL = (30 / 365, 100.0, 0.01, 0.05, 0.20, OptionTypes.AMERICAN_CALL)
+
+
+@pytest.mark.parametrize(
+    "contract, spot, reference",
+    [
+        # Deep in the money: exercised now
+        (BAW_PUT, 80.0, 50.0),
+        (BAW_PUT, 100.0, 30.0),
+        (BAW_CALL, 130.0, 30.0),
+        (BAW_CALL, 150.0, 50.0),
+        # The same contracts nearer the money
+        (BAW_PUT, 120.0, 10.119),
+        (BAW_PUT, 130.0, 2.8443),
+        (BAW_PUT, 140.0, 0.33),
+        (BAW_CALL, 95.0, 0.5123),
+        (BAW_CALL, 100.0, 2.1447),
+        (BAW_CALL, 105.0, 5.4521),
+    ],
+)
+def test_barone_adesi_whaley_far_from_the_exercise_boundary(contract, spot, reference):
+    """The exercise boundary does not depend on the spot price, so a spot far from
+    it must not stop the search for it from converging."""
+
+    t, k, r, q, vol, opt_type = contract
+
+    value = american_value(
+        spot,
+        t,
+        k,
+        r,
+        q,
+        vol,
+        opt_type,
+        BlackScholesAlgorithmTypes.BARONE_ADESI_WHALEY,
+    )
+
+    assert value == pytest.approx(reference, abs=0.03)
+
+
+########################################################################################
+
+
+def test_barone_adesi_whaley_call_with_small_dividend_yield():
+    """With a small dividend yield the exercise boundary is hundreds of times the
+    strike. Rounding then keeps the search steps above a fixed tolerance of 1e-7."""
+
+    value = american_value(
+        110.0,
+        30 / 365,
+        100.0,
+        0.05,
+        0.0001,
+        0.30,
+        OptionTypes.AMERICAN_CALL,
+        BlackScholesAlgorithmTypes.BARONE_ADESI_WHALEY,
+    )
+
+    # Same CRR tree as above
+    assert value == pytest.approx(10.9614, abs=1e-3)
+
+
+########################################################################################
+
+
+def test_barone_adesi_whaley_in_the_money_put_product():
+    """A one month put with spot 100 and strike 130 is worth its exercise value."""
+
+    start_dt = Date(22, 12, 2026)
+    option = EquityAmericanOption(
+        Date(22, 1, 2027), 130.0, OptionTypes.AMERICAN_PUT
+    )
+
+    value = option.value(
+        start_dt,
+        100.0,
+        FlatDiscountCurve(start_dt, 0.04),
+        FlatDiscountCurve(start_dt, 0.013),
+        BlackScholes(0.20),
+        algo_type=BlackScholesAlgorithmTypes.BARONE_ADESI_WHALEY,
+    )
+
+    assert value == pytest.approx(30.0, abs=1e-6)
