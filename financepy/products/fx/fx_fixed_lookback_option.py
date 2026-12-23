@@ -10,6 +10,7 @@ from ...utils.math import normcdf
 from ...utils.error import FinError
 from ...models.bs_lookback_option import lookback_reflection_term
 from ...models.gbm_process_simulator import get_paths_times
+from ...products.fx.fx_lookback_option import FXLookbackOption
 from ...utils.helpers import check_argument_types
 from ...utils.date import Date
 from ...utils.global_types import OptionTypes
@@ -30,7 +31,7 @@ from ...utils.valuation_log import log_value, log_table, log_row
 ##########################################################################
 
 
-class FXFixedLookbackOption:
+class FXFixedLookbackOption(FXLookbackOption):
     """The Class for FX Fixed Strike Lookback options."""
 
     def __init__(self, expiry_dt: Date, opt_type: OptionTypes, option_strike: float) -> None:
@@ -128,6 +129,13 @@ class FXFixedLookbackOption:
             raise FinError("Unknown lookback option type:" + str(self.opt_type))
 
         return v
+
+    ###########################################################################
+
+    def _spot_side(self):
+        """1 if the spot must be at or above the running extreme, -1 if below."""
+
+        return -1 if self.opt_type == OptionTypes.EUROPEAN_CALL else 1
 
     ###########################################################################
 
