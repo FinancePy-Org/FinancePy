@@ -345,3 +345,31 @@ def test_implied_repo_inverts_forward_price_around_ex_dividend_dates(
     )
 
     assert implied == pytest.approx(repo_rate, abs=1e-12, rel=0.0)
+
+########################################################################################
+
+
+def test_contract_coupon_accepts_a_percentage_or_a_decimal():
+    """The contract coupon is quoted as a percentage but used as a yield.
+
+    A conversion factor is the clean price of the deliverable at a yield equal
+    to the contract coupon, and the bond classes take that yield as a decimal.
+    A coupon of 6.0 used to reach the yield validation and raise, so the same
+    contract could only be built by passing 0.06.
+    """
+
+    bond = Bond(
+        Date(15, 2, 2017),
+        Date(15, 2, 2037),
+        0.06,
+        FrequencyTypes.SEMI_ANNUAL,
+        DayCountTypes.ACT_ACT_ICMA,
+    )
+
+    as_percentage = BondFuture("TY", Date(1, 3, 2027), Date(30, 6, 2027), 100000, 6.0)
+    as_decimal = BondFuture("TY", Date(1, 3, 2027), Date(30, 6, 2027), 100000, 0.06)
+
+    # A deliverable with the notional coupon prices at par, so the factor is one
+    # up to the rounding of the maturity to whole quarters.
+    assert as_percentage.conversion_factor(bond) == pytest.approx(0.9999, abs=1e-4)
+    assert as_percentage.conversion_factor(bond) == as_decimal.conversion_factor(bond)
