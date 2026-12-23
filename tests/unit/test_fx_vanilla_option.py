@@ -1,5 +1,8 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
+import numpy as np
+import pytest
+
 from financepy.utils.global_types import OptionTypes
 from financepy.products.fx.fx_vanilla_option import FXVanillaOption
 from financepy.models.black_scholes import BlackScholes
@@ -330,6 +333,23 @@ def test_vega_theta():
     theta = call_option.theta(value_dt, spot_fx_rate, domestic_curve, foreign_curve, model)
 
     assert round(theta, 4) == -0.0504
+
+
+@pytest.mark.parametrize("opt_type", [OptionTypes.EUROPEAN_CALL, OptionTypes.EUROPEAN_PUT])
+@pytest.mark.parametrize("greek", ["gamma", "vega", "theta"])
+def test_greeks_of_an_array_of_spots(greek, opt_type):
+
+    value_dt = Date(10, 4, 2024)
+    curves = FlatDiscountCurve(value_dt, 0.04), FlatDiscountCurve(value_dt, 0.02)
+    model = BlackScholes(0.12)
+    spots = np.array([1.00, 1.08, 1.16])
+
+    option = FXVanillaOption(Date(10, 4, 2025), 1.08, "EURUSD", opt_type, 1.0, "USD")
+    calculate = getattr(option, greek)
+
+    values = calculate(value_dt, spots, *curves, model)
+
+    assert values == pytest.approx([calculate(value_dt, s, *curves, model) for s in spots])
 
 
 def test_greeks_match_value_with_spot_lag():

@@ -6,6 +6,7 @@ import pytest
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
 from financepy.models.black_scholes import BlackScholes
 from financepy.products.fx.fx_vanilla_option import FXVanillaOption
+from financepy.utils.fx_conventions import fx_spot_date
 from financepy.utils.global_types import OptionTypes
 from financepy.utils.date import Date
 
@@ -261,3 +262,102 @@ def test_short_expiry_call_without_foreign_rate():
     american = values[OptionTypes.AMERICAN_CALL]
 
     assert american == pytest.approx(european, rel=2.5e-3)
+
+
+########################################################################################
+
+
+def _greeks(opt_type, spot, r_d, r_f, vol=0.10):
+    """Greeks of a one-year option struck at 1.25, and its premium paid on the
+    spot date as a function of spot and volatility."""
+
+    option = FXVanillaOption(expiry_dt, 1.25, "EURUSD", opt_type, 1000000, "USD")
+    curves = FlatDiscountCurve(value_dt, r_d), FlatDiscountCurve(value_dt, r_f)
+    spot_df = curves[0].df(fx_spot_date("EURUSD", value_dt))
+
+    def premium(s=spot, v=vol):
+        return option.value(value_dt, s, *curves, BlackScholes(v))["v"] / spot_df
+
+    args = (value_dt, spot, *curves, BlackScholes(vol))
+    greeks = option.delta(*args)
+    greeks["gamma"] = option.gamma(*args)
+    greeks["vega"] = option.vega(*args)
+    greeks["theta"] = option.theta(*args)
+
+    return greeks, premium
+
+
+@pytest.mark.parametrize("spot", [1.15, 1.25, 1.35])
+@pytest.mark.parametrize("american, european, r_d, r_f", [
+    (OptionTypes.AMERICAN_CALL, OptionTypes.EUROPEAN_CALL, 0.05, 0.0),
+    (OptionTypes.AMERICAN_PUT, OptionTypes.EUROPEAN_PUT, 0.0, 0.05),
+])
+def test_greeks_match_european_if_early_exercise_has_no_value(
+    american, european, r_d, r_f, spot
+):
+    greeks, _ = _greeks(american, spot, r_d, r_f)
+    expected, _ = _greeks(european, spot, r_d, r_f)
+
+    for name in ("pips_spot_delta", "pips_fwd_delta", "pct_spot_delta_prem_adj",
+                 "pct_fwd_delta_prem_adj", "theta"):
+        assert greeks[name] == pytest.approx(expected[name], abs=2e-3)
+
+    assert greeks["gamma"] == pytest.approx(expected["gamma"], rel=0.02)
+    assert greeks["vega"] == pytest.approx(expected["vega"], rel=0.02)
+
+
+@pytest.mark.parametrize("opt_type, spot, r_d, r_f, sign", [
+    (OptionTypes.AMERICAN_CALL, 1.60, 0.01, 0.08, 1.0),
+    (OptionTypes.AMERICAN_PUT, 1.00, 0.08, 0.01, -1.0),
+])
+def test_greeks_if_the_option_should_be_exercised_now(opt_type, spot, r_d, r_f, sign):
+    greeks, premium = _greeks(opt_type, spot, r_d, r_f)
+
+    intrinsic = sign * (spot - 1.25)
+
+    assert premium() == pytest.approx(intrinsic)
+    assert greeks["pips_spot_delta"] == pytest.approx(sign)
+    assert greeks["pct_spot_delta_prem_adj"] == pytest.approx(sign - intrinsic / spot)
+
+    for name in ("gamma", "vega", "theta"):
+        assert greeks[name] == pytest.approx(0.0, abs=1e-8)
+
+
+@pytest.mark.parametrize("opt_type, spot, r_d, r_f", [
+    (OptionTypes.AMERICAN_CALL, 1.25, 0.01, 0.06),
+    (OptionTypes.AMERICAN_PUT, 1.25, 0.06, 0.01),
+])
+def test_greeks_match_differences_if_early_exercise_has_value(opt_type, spot, r_d, r_f):
+    greeks, premium = _greeks(opt_type, spot, r_d, r_f)
+
+    # Wide bumps, because the value of a tree is not smooth in the spot
+    h = 0.02
+    v, v_up, v_dn = premium(), premium(s=spot + h), premium(s=spot - h)
+    delta = (v_up - v_dn) / (2.0 * h)
+    gamma = (v_up - 2.0 * v + v_dn) / h**2
+    vega = (premium(v=0.11) - premium(v=0.09)) / 0.02
+
+    # The Black-Scholes equation holds where the option is not exercised
+    theta = r_d * v - (r_d - r_f) * spot * delta - 0.5 * (0.10 * spot) ** 2 * gamma
+
+    assert greeks["pips_spot_delta"] == pytest.approx(delta, abs=5e-3)
+    assert greeks["gamma"] == pytest.approx(gamma, rel=0.05)
+    assert greeks["vega"] == pytest.approx(vega, rel=0.02)
+    assert greeks["theta"] == pytest.approx(theta, abs=1e-3)
+
+
+def test_implied_volatility_of_a_deep_in_the_money_option():
+    """The vega of this option is zero at the first guess of the root search,
+    where it should be exercised at once."""
+
+    option = FXVanillaOption(
+        expiry_dt, 1.25, "EURUSD", OptionTypes.AMERICAN_CALL, 1000000, "USD"
+    )
+    args = value_dt, 1.90, FlatDiscountCurve(value_dt, 0.03), FlatDiscountCurve(value_dt, 0.04)
+
+    assert option.vega(*args, BlackScholes(0.20)) == pytest.approx(0.0, abs=1e-8)
+
+    price = option.value(*args, BlackScholes(0.35))["v"]
+    implied = option.implied_volatility(*args, model, price)
+
+    assert implied == pytest.approx(0.35, abs=1e-4)
