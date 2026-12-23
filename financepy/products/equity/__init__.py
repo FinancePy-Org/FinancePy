@@ -15,6 +15,7 @@ if EAGER_IMPORTS:
     from .equity_model_types import *
     from .equity_option import *
     from .equity_rainbow_option import *
+    from .equity_range_note import *
     from .equity_vanilla_option import *
     from .equity_variance_swap import *
     from .equity_volatility_swap import *
