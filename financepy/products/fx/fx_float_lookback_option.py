@@ -117,6 +117,30 @@ class FXFloatLookbackOption(FXOption):
 
     ##########################################################################
 
+    def vega(
+        self,
+        value_dt: Date,
+        stock_price: float,
+        domestic_curve: DiscountCurve,
+        foreign_curve: DiscountCurve,
+        volatility: float,
+        stock_min_max: float,
+    ):
+        """Change in value for a one point rise in volatility, as in FXOption.
+        It is redefined because value() takes a volatility and not a model."""
+
+        bump = 0.01
+
+        v = self.value(value_dt, stock_price, domestic_curve, foreign_curve,
+                       volatility, stock_min_max)
+
+        v_bumped = self.value(value_dt, stock_price, domestic_curve, foreign_curve,
+                              volatility + bump, stock_min_max)
+
+        return v_bumped - v
+
+    ##########################################################################
+
     def value_mc(
         self,
         value_dt: Date,

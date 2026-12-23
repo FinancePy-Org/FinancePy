@@ -27,6 +27,7 @@ class FXOption:
         domestic_curve: DiscountCurve,
         foreign_curve: DiscountCurve,
         model: Model,
+        **kwargs,
     ):
         """Calculate the option value."""
 
@@ -35,16 +36,16 @@ class FXOption:
 
     ###########################################################################
 
-    def delta(self, value_dt: Date, spot_fx_rate: float, domestic_curve: DiscountCurve, foreign_curve: DiscountCurve, model: Model):
+    def delta(self, value_dt: Date, spot_fx_rate: float, domestic_curve: DiscountCurve, foreign_curve: DiscountCurve, model: Model, **kwargs):
         """Calculate the option delta (FX rate sensitivity) by adding on a
         small bump and calculating the change in the option price."""
 
         check_curve_dt(value_dt, domestic_curve)
         check_curve_dt(value_dt, foreign_curve)
 
-        v = self.value(value_dt, spot_fx_rate, domestic_curve, foreign_curve, model)
+        v = self.value(value_dt, spot_fx_rate, domestic_curve, foreign_curve, model, **kwargs)
 
-        v_bumped = self.value(value_dt, spot_fx_rate + BUMP, domestic_curve, foreign_curve, model)
+        v_bumped = self.value(value_dt, spot_fx_rate + BUMP, domestic_curve, foreign_curve, model, **kwargs)
 
         if isinstance(v_bumped, dict):
             delta = (v_bumped["value"] - v["value"]) / BUMP
@@ -55,7 +56,7 @@ class FXOption:
 
     ###########################################################################
 
-    def gamma(self, value_dt: Date, spot_fx_rate: float, domestic_curve: DiscountCurve, foreign_curve: DiscountCurve, model: Model):
+    def gamma(self, value_dt: Date, spot_fx_rate: float, domestic_curve: DiscountCurve, foreign_curve: DiscountCurve, model: Model, **kwargs):
         """Calculate spot gamma by a centred difference of the option delta."""
 
         check_curve_dt(value_dt, domestic_curve)
@@ -63,10 +64,10 @@ class FXOption:
 
         bump = BUMP * spot_fx_rate
         delta_dn = self.delta(
-            value_dt, spot_fx_rate - bump, domestic_curve, foreign_curve, model
+            value_dt, spot_fx_rate - bump, domestic_curve, foreign_curve, model, **kwargs
         )
         delta_up = self.delta(
-            value_dt, spot_fx_rate + bump, domestic_curve, foreign_curve, model
+            value_dt, spot_fx_rate + bump, domestic_curve, foreign_curve, model, **kwargs
         )
 
         if isinstance(delta_up, dict):
@@ -76,7 +77,7 @@ class FXOption:
 
     ###########################################################################
 
-    def vega(self, value_dt: Date, spot_fx_rate: float, domestic_curve: DiscountCurve, foreign_curve: DiscountCurve, model: Model):
+    def vega(self, value_dt: Date, spot_fx_rate: float, domestic_curve: DiscountCurve, foreign_curve: DiscountCurve, model: Model, **kwargs):
         """Calculate the option vega (volatility sensitivity) by adding on a
         small bump and calculating the change in the option price."""
 
@@ -85,7 +86,7 @@ class FXOption:
 
         bump = 0.01
 
-        v = self.value(value_dt, spot_fx_rate, domestic_curve, foreign_curve, model)
+        v = self.value(value_dt, spot_fx_rate, domestic_curve, foreign_curve, model, **kwargs)
 
         vp = self.value(
             value_dt,
@@ -93,6 +94,7 @@ class FXOption:
             domestic_curve,
             foreign_curve,
             BlackScholes(model.volatility + bump),
+            **kwargs,
         )
 
         if isinstance(v, dict):
@@ -104,14 +106,14 @@ class FXOption:
 
     ###########################################################################
 
-    def theta(self, value_dt: Date, spot_fx_rate: float, domestic_curve: DiscountCurve, foreign_curve: DiscountCurve, model: Model):
+    def theta(self, value_dt: Date, spot_fx_rate: float, domestic_curve: DiscountCurve, foreign_curve: DiscountCurve, model: Model, **kwargs):
         """Calculate the option theta (calendar time sensitivity) by moving
         forward one day and calculating the change in the option price."""
 
         check_curve_dt(value_dt, domestic_curve)
         check_curve_dt(value_dt, foreign_curve)
 
-        v = self.value(value_dt, spot_fx_rate, domestic_curve, foreign_curve, model)
+        v = self.value(value_dt, spot_fx_rate, domestic_curve, foreign_curve, model, **kwargs)
 
         next_dt = value_dt.add_days(1)
 
@@ -119,7 +121,7 @@ class FXOption:
         foreign_curve.anchor_dt = next_dt
 
         try:
-            v_bumped = self.value(next_dt, spot_fx_rate, domestic_curve, foreign_curve, model)
+            v_bumped = self.value(next_dt, spot_fx_rate, domestic_curve, foreign_curve, model, **kwargs)
         finally:
             # Always reset the value dates, even if the valuation raises
             domestic_curve.anchor_dt = value_dt
@@ -137,20 +139,21 @@ class FXOption:
 
     ###########################################################################
 
-    def rho(self, value_dt: Date, spot_fx_rate: float, domestic_curve: DiscountCurve, foreign_curve: DiscountCurve, model: Model):
+    def rho(self, value_dt: Date, spot_fx_rate: float, domestic_curve: DiscountCurve, foreign_curve: DiscountCurve, model: Model, **kwargs):
         """Calculate the option rho (interest rate sensitivity) by perturbing
         the discount curve and revaluing."""
 
         check_curve_dt(value_dt, domestic_curve)
         check_curve_dt(value_dt, foreign_curve)
 
-        v = self.value(value_dt, spot_fx_rate, domestic_curve, foreign_curve, model)
+        v = self.value(value_dt, spot_fx_rate, domestic_curve, foreign_curve, model, **kwargs)
         v_bumped = self.value(
             value_dt,
             spot_fx_rate,
             domestic_curve.bump_parallel(BUMP),
             foreign_curve,
             model,
+            **kwargs,
         )
 
         if isinstance(v, dict):
