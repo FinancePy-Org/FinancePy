@@ -658,13 +658,8 @@ class EquityVolSurface:
             num_parameters = 5
             self._parameters = np.zeros([num_expiry_dts, num_parameters])
         elif self._vol_func_type == VolFuncTypes.SSVI:
-            num_parameters = 5
+            num_parameters = 3
             self._parameters = np.zeros([num_expiry_dts, num_parameters])
-            self._parameters[:, 0] = 0.2  # sigma
-            self._parameters[:, 1] = 0.8  # gamma
-            self._parameters[:, 2] = -0.7  # rho
-            self._parameters[:, 3] = 0.3
-            self._parameters[:, 4] = 0.048
         else:
             print(self._vol_func_type)
             raise FinError("Unknown Model Type")
@@ -709,15 +704,22 @@ class EquityVolSurface:
 
         # A zero start divides by zero in the beta-one SABR smile
         # (z = nu * log(f/k) / alpha) and in the Bloomberg smile (whose ATM
-        # vol it makes zero), so start these from the vol nearest the money
-        # at the first expiry instead.
-        if self._vol_func_type in (VolFuncTypes.SABR_BETA_ONE, VolFuncTypes.BBG):
+        # vol it makes zero), and an SSVI smile with a zero vol is flat at
+        # zero, so start these from the vol nearest the money at the first
+        # expiry instead.
+        if self._vol_func_type in (
+            VolFuncTypes.SABR_BETA_ONE,
+            VolFuncTypes.BBG,
+            VolFuncTypes.SSVI,
+        ):
             f0 = self._fwd_0_t[0]
             atm_index = np.argmin(np.abs(self._strikes - f0))
             atm_vol = self._volatility_grid[0][atm_index]
 
             if self._vol_func_type == VolFuncTypes.SABR_BETA_ONE:
                 x_init = np.array([atm_vol, 0.0, 0.3])
+            elif self._vol_func_type == VolFuncTypes.SSVI:
+                x_init = np.array([1.0, atm_vol, 0.0])
             else:
                 x_init = np.array([0.0, 0.0, atm_vol])
 

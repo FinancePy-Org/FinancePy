@@ -760,7 +760,7 @@ class SwaptionVolSurface:
         elif self._vol_func_type == VolFuncTypes.SVI:
             num_parameters = 5
         elif self._vol_func_type == VolFuncTypes.SSVI:
-            num_parameters = 5
+            num_parameters = 3
         else:
             print(self._vol_func_type)
             raise FinError("Unknown Model Type")
@@ -792,12 +792,13 @@ class SwaptionVolSurface:
         # A zero alpha and nu is a degenerate starting point for the fixed
         # beta SABR smiles (z = nu * log(f/k) / alpha), and a zero start
         # divides by zero in the Bloomberg smile (whose ATM vol it makes
-        # zero), so start from the vol nearest the money at the first expiry
-        # instead.
+        # zero). An SSVI smile with a zero vol is flat at zero. So start from
+        # the vol nearest the money at the first expiry instead.
         if self._vol_func_type in (
             VolFuncTypes.SABR_BETA_ONE,
             VolFuncTypes.SABR_BETA_HALF,
             VolFuncTypes.BBG,
+            VolFuncTypes.SSVI,
         ):
             f0 = self._fwd_swap_rates[0]
             atm_index = np.argmin(np.abs(self._strike_grid[:, 0] - f0))
@@ -807,6 +808,8 @@ class SwaptionVolSurface:
                 x_init = np.array([atm_vol, 0.0, 0.3])
             elif self._vol_func_type == VolFuncTypes.SABR_BETA_HALF:
                 x_init = np.array([atm_vol * f0**0.5, 0.0, 0.3])
+            elif self._vol_func_type == VolFuncTypes.SSVI:
+                x_init = np.array([1.0, atm_vol, 0.0])
             else:
                 x_init = np.array([0.0, 0.0, atm_vol])
 
