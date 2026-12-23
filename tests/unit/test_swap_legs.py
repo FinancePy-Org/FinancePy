@@ -1,5 +1,8 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
+from math import exp
+
+import numpy as np
 import pytest
 
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
@@ -250,3 +253,115 @@ def test_fin_seasoned_legs_with_principal():
 
     v = swap_float_leg.value(value_dt, libor_curve, libor_curve)
     assert v == pytest.approx(notional, rel=1e-12)
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize("leg_class", [SwapFixedLeg, SwapFloatLeg])
+@pytest.mark.parametrize("leg_type", [SwapTypes.PAY, SwapTypes.RECEIVE])
+@pytest.mark.parametrize("principal", [0.0, 0.5, 1.0])
+@pytest.mark.parametrize("include_principal", [None, True, False])
+def test_cashflow_report_includes_outstanding_principal(
+    leg_class, leg_type, principal, include_principal
+):
+    """The flag gates final principal in both PV and cash, preserving legacy calls."""
+    effective_dt = Date(2, 1, 2025)
+    maturity_dt = Date(2, 1, 2026)
+    options = (
+        {} if include_principal is None else {"include_principal": include_principal}
+    )
+    leg = leg_class(
+        effective_dt, maturity_dt, leg_type, 0.04, FrequencyTypes.SEMI_ANNUAL,
+        DayCountTypes.THIRTY_E_360, ONE_MILLION, principal, 2,
+        **options,
+    )
+    payment_dates = [Date(4, 7, 2025), Date(6, 1, 2026)]
+    discount_curve = FlatDiscountCurve(effective_dt, 0.05)
+    index_curve = FlatDiscountCurve(effective_dt, 0.0)
+    is_float = leg_class is SwapFloatLeg
+    if is_float:
+        leg.notional_array = [ONE_MILLION, 600_000.0]
+
+    sign = -1 if leg_type == SwapTypes.PAY else 1
+    final_notional = 600_000.0 if is_float else ONE_MILLION
+
+    # Revalue before maturity, while the lagged redemption is outstanding,
+    # on the final payment date, and back at inception on the same leg.
+    for value_dt in (effective_dt, maturity_dt, payment_dates[-1], effective_dt):
+        if is_float:
+            args = (value_dt, discount_curve, index_curve, 0.03)
+            if value_dt == effective_dt:
+                coupons = [35_000.0, 12_000.0]
+            elif value_dt == maturity_dt:
+                coupons = [0.0, 21_000.0]
+            else:
+                coupons = [0.0, 0.0]
+        else:
+            args = (value_dt, discount_curve)
+            coupons = [20_000.0, 20_000.0]
+
+        cash = [sign * coupon for coupon in coupons]
+        if include_principal is not False and value_dt < payment_dates[-1]:
+            cash[-1] += sign * principal * final_notional
+        dfs = [
+            exp(-0.05 * (date - value_dt) / 365.0) if date > value_dt else 0.0
+            for date in payment_dates
+        ]
+        expected_pvs = [payment * df for payment, df in zip(cash, dfs)]
+
+        scalar_pv = leg.value(*args)
+        pv, report = leg.value(*args, pv_only=False)
+        assert report["payment_date"].tolist() == payment_dates
+        assert report["payment"].tolist() == pytest.approx(cash, abs=1e-8)
+        assert report["payment_df"].tolist() == pytest.approx(dfs, rel=1e-12)
+        # The curve floors its anchor time, so allow relative rounding in PV.
+        assert report["payment_pv"].tolist() == pytest.approx(expected_pvs, rel=1e-12, abs=1e-8)
+        assert pv == pytest.approx(sum(expected_pvs), rel=1e-12, abs=1e-8)
+        assert pv == scalar_pv
+        assert leg.payments == pytest.approx(coupons, abs=1e-8)
+        assert leg.principal == principal
+
+
+@pytest.mark.parametrize("leg_class", [SwapFixedLeg, SwapFloatLeg])
+def test_legacy_leg_without_principal_flag(leg_class):
+    """Previously saved legs continue to include the configured principal fraction."""
+    start = Date(2, 1, 2025)
+    leg = leg_class(
+        start, "1Y", SwapTypes.RECEIVE, 0.0, FrequencyTypes.ANNUAL,
+        DayCountTypes.THIRTY_E_360, ONE_MILLION, 0.5,
+    )
+    del leg.include_principal
+    curve = FlatDiscountCurve(start, 0.0)
+    args = (start, curve, curve) if leg_class is SwapFloatLeg else (start, curve)
+    pv, report = leg.value(*args, pv_only=False)
+    assert pv == pytest.approx(500_000.0)
+    assert report["payment"].iloc[-1] == pytest.approx(500_000.0)
+    assert report["payment_pv"].iloc[-1] == pytest.approx(500_000.0)
+
+
+@pytest.mark.parametrize("leg_type", [SwapTypes.PAY, SwapTypes.RECEIVE])
+@pytest.mark.parametrize("include_principal", [False, True])
+@pytest.mark.parametrize("principal", [0.125, np.float64(0.0), np.float64(0.123456789)])
+def test_float_cashflow_preserves_principal_precision(
+    leg_type, include_principal, principal
+):
+    """A float32 coupon array must accommodate a wider configured redemption."""
+    start = Date(2, 1, 2025)
+    leg = SwapFloatLeg(
+        start, "1Y", leg_type, 0.0, FrequencyTypes.ANNUAL,
+        DayCountTypes.ACT_360, ONE_MILLION, principal,
+        include_principal=include_principal,
+    )
+    leg.notional_array = [np.float32(12_345_678.0)]
+    curve = FlatDiscountCurve(start, 0.0)
+    sign = -1 if leg_type == SwapTypes.PAY else 1
+    expected = sign * float(principal) * 12_345_678.0 if include_principal else 0.0
+
+    pv, report = leg.value(start, curve, curve, 0.0, pv_only=False)
+    assert pv == pytest.approx(expected, rel=1e-14, abs=1e-12)
+    assert report["payment_pv"].iloc[-1] == pytest.approx(expected, rel=1e-14, abs=1e-12)
+    assert float(report["payment"].iloc[-1]) == pytest.approx(expected, rel=1e-14, abs=1e-12)
+    assert isinstance(leg.payments[-1], np.float32)
+    if not include_principal or principal == 0.0 or type(principal) is float:
+        assert report["payment"].dtype == np.float32

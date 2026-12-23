@@ -66,6 +66,42 @@ def test_cross_currency_initial_exchange_excluded_after_effective_date():
     assert swap.value(valuation,1.17,d,f)==pytest.approx(expected, abs=1e-9)
 
 
+@pytest.mark.parametrize("direction", [SwapTypes.PAY, SwapTypes.RECEIVE])
+@pytest.mark.parametrize("exchange_principal", [False, True])
+def test_cross_currency_leg_reports_match_terminal_exchange(
+    direction, exchange_principal
+):
+    """After inception, leg reports and swap PV include only opted-in par exchange."""
+    start = Date(5, 1, 2026)
+    valuation = Date(6, 1, 2026)
+    swap = CrossCurrencyBasisSwap(
+        start, "1Y", "EURUSD", direction, 1_200_000.0, 1_000_000.0,
+        exchange_principal=exchange_principal,
+    )
+    curve = FlatDiscountCurve(valuation, 0.0)
+    spot = 1.17
+    sign = -1 if direction == SwapTypes.PAY else 1
+    domestic_cash = sign * 1_200_000.0 if exchange_principal else 0.0
+    foreign_cash = -sign * 1_000_000.0 if exchange_principal else 0.0
+
+    for leg, expected_cash in (
+        (swap.domestic_leg, domestic_cash), (swap.foreign_leg, foreign_cash)
+    ):
+        pv, report = leg.value(valuation, curve, curve, 0.0, pv_only=False)
+        assert report["payment"].iloc[:-1].tolist() == pytest.approx(
+            [0.0] * (len(report) - 1), abs=1e-8
+        )
+        assert report["payment"].iloc[-1] == pytest.approx(expected_cash, abs=1e-8)
+        assert report["payment_pv"].sum() == pytest.approx(expected_cash, abs=1e-8)
+        assert pv == pytest.approx(expected_cash, abs=1e-8)
+
+    pv = swap.value(
+        valuation, spot, curve, curve,
+        domestic_first_fixing=0.0, foreign_first_fixing=0.0,
+    )
+    assert pv == pytest.approx(domestic_cash + spot * foreign_cash, abs=1e-8)
+
+
 @pytest.mark.parametrize("domestic_notional,foreign_notional", [(0,1), (1,0), (-1,1)])
 def test_cross_currency_rejects_invalid_notionals(domestic_notional,foreign_notional):
     with pytest.raises(FinError):
