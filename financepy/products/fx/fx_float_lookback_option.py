@@ -8,7 +8,7 @@ from ...utils.math import normcdf
 from ...utils.error import FinError
 from ...models.bs_lookback_option import lookback_reflection_term
 from ...models.gbm_process_simulator import get_paths_times
-from ...products.fx.fx_option import FXOption
+from ...products.fx.fx_lookback_option import FXLookbackOption
 from ...utils.helpers import check_argument_types
 from ...utils.date import Date
 from ...utils.global_types import OptionTypes
@@ -30,7 +30,7 @@ from ...utils.valuation_log import log_value, log_table, log_row
 ##########################################################################
 
 
-class FXFloatLookbackOption(FXOption):
+class FXFloatLookbackOption(FXLookbackOption):
     """This is an FX option in which the strike of the option is not fixed
     but is set at expiry to equal the minimum fx rate in the case of a call
     or the maximum fx rate in the case of a put."""
@@ -117,27 +117,10 @@ class FXFloatLookbackOption(FXOption):
 
     ##########################################################################
 
-    def vega(
-        self,
-        value_dt: Date,
-        stock_price: float,
-        domestic_curve: DiscountCurve,
-        foreign_curve: DiscountCurve,
-        volatility: float,
-        stock_min_max: float,
-    ):
-        """Change in value for a one point rise in volatility, as in FXOption.
-        It is redefined because value() takes a volatility and not a model."""
+    def _spot_side(self):
+        """1 if the spot must be at or above the running extreme, -1 if below."""
 
-        bump = 0.01
-
-        v = self.value(value_dt, stock_price, domestic_curve, foreign_curve,
-                       volatility, stock_min_max)
-
-        v_bumped = self.value(value_dt, stock_price, domestic_curve, foreign_curve,
-                              volatility + bump, stock_min_max)
-
-        return v_bumped - v
+        return 1 if self.opt_type == OptionTypes.EUROPEAN_CALL else -1
 
     ##########################################################################
 

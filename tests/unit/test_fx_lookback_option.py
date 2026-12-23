@@ -10,6 +10,7 @@ from financepy.products.fx.fx_fixed_lookback_option import (
 from financepy.products.fx.fx_float_lookback_option import (
     FXFloatLookbackOption,
 )
+from financepy.utils.error import FinError
 from financepy.utils.global_types import OptionTypes
 
 
@@ -145,15 +146,13 @@ def test_european_put():
 ########################################################################################
 
 
-@pytest.mark.parametrize("opt_type, stock_min_max", [
-    (OptionTypes.EUROPEAN_CALL, 90.0),
-    (OptionTypes.EUROPEAN_PUT, 110.0),
+@pytest.mark.parametrize("option, stock_min_max", [
+    (FXFloatLookbackOption(expiry_dt, OptionTypes.EUROPEAN_CALL), 90.0),
+    (FXFloatLookbackOption(expiry_dt, OptionTypes.EUROPEAN_PUT), 110.0),
+    (FXFixedLookbackOption(expiry_dt, OptionTypes.EUROPEAN_CALL, 105.0), 110.0),
+    (FXFixedLookbackOption(expiry_dt, OptionTypes.EUROPEAN_PUT, 95.0), 90.0),
 ])
-def test_float_lookback_greeks_match_central_differences(opt_type, stock_min_max):
-    """The greeks inherited from FXOption could not pass stock_min_max on to
-    value(), so every one of them raised a TypeError."""
-
-    option = FXFloatLookbackOption(expiry_dt, opt_type)
+def test_lookback_greeks_match_central_differences(option, stock_min_max):
 
     def value(s=stock_price, vol=volatility, rate=domestic_rate, dt=value_dt):
         return option.value(dt, s, FlatDiscountCurve(dt, rate),
@@ -178,3 +177,38 @@ def test_float_lookback_greeks_match_central_differences(opt_type, stock_min_max
     assert greek("rho") == pytest.approx(rho, rel=1e-3)
     assert greek("vega") == pytest.approx(vega, rel=1e-10)
     assert greek("theta") == pytest.approx(theta, rel=1e-3)
+
+
+########################################################################################
+
+
+# The side of the running extreme on which the spot is allowed to be
+@pytest.mark.parametrize("option, side", [
+    (FXFloatLookbackOption(expiry_dt, OptionTypes.EUROPEAN_CALL), 1),
+    (FXFloatLookbackOption(expiry_dt, OptionTypes.EUROPEAN_PUT), -1),
+    (FXFixedLookbackOption(expiry_dt, OptionTypes.EUROPEAN_CALL, 1.20), -1),
+    (FXFixedLookbackOption(expiry_dt, OptionTypes.EUROPEAN_PUT, 1.30), 1),
+])
+def test_delta_and_gamma_with_spot_at_the_running_extreme(option, side):
+    """The running extreme of a new option equals the spot. Bumping the spot
+    then crosses it on one side, where the option cannot be valued."""
+
+    spot = 1.25
+    market = (domestic_curve, foreign_curve, 0.10)
+
+    def value(s):
+        return option.value(value_dt, s, *market, spot)
+
+    h = 1e-6
+    delta = side * (value(spot + side * h) - value(spot)) / h
+
+    # Gamma from a central difference that stays just inside the domain
+    h = 1e-3
+    s = spot + side * 2 * h
+    gamma = (value(s + h) - 2.0 * value(s) + value(s - h)) / h**2
+
+    assert option.delta(value_dt, spot, *market, spot) == pytest.approx(delta, abs=1e-4)
+    assert option.gamma(value_dt, spot, *market, spot) == pytest.approx(gamma, rel=0.02)
+
+    with pytest.raises(FinError):
+        option.delta(value_dt, spot - side * 1e-4, *market, spot)
