@@ -387,3 +387,30 @@ def test_call_dates_one_day_apart_do_not_change_the_price():
     cheaper_only = price([Date(1, 1, 2026)], [110.0])
 
     assert both == pytest.approx(cheaper_only)
+
+
+@pytest.mark.parametrize(
+    "accrual_dc_type", [DayCountTypes.ACT_ACT_ICMA, DayCountTypes.ACT_365L]
+)
+def test_value_with_day_counts_that_need_the_frequency(accrual_dc_type):
+    """ACT/ACT ICMA and ACT/365L read the coupon frequency type."""
+
+    today = Date(1, 1, 2025)
+    curve = FlatDiscountCurve(today, 0.03)
+
+    def price(dc_type):
+        convertible = BondConvertible(
+            Date(1, 1, 2030),
+            0.04,
+            FrequencyTypes.SEMI_ANNUAL,
+            Date(1, 1, 2025),
+            1.0,
+            [],
+            np.array([]),
+            [],
+            np.array([]),
+            dc_type,
+        )
+        return convertible.value(today, 120.0, 0.25, [], [], curve, 0.0, 0.40, 5)["cbprice"]
+
+    assert price(accrual_dc_type) == pytest.approx(price(DayCountTypes.ACT_365F))

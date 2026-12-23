@@ -379,7 +379,7 @@ class BondConvertible:
 
         dc = DayCount(self.accrual_dc_type)
 
-        acc_factor, num, _ = dc.year_frac(self._pcd, settle_dt, self._ncd, self.freq)
+        acc_factor, num, _ = dc.year_frac(self._pcd, settle_dt, self._ncd, self.freq_type)
 
         self.alpha = 1.0 - acc_factor * self.freq
 
