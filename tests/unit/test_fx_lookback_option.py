@@ -1,5 +1,7 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
+import pytest
+
 from financepy.utils.date import Date
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
 from financepy.products.fx.fx_fixed_lookback_option import (
@@ -138,3 +140,41 @@ def test_european_put():
 
     assert round(value, 4) == 25.6047
     assert round(value_mc, 4) == 25.0960
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize("opt_type, stock_min_max", [
+    (OptionTypes.EUROPEAN_CALL, 90.0),
+    (OptionTypes.EUROPEAN_PUT, 110.0),
+])
+def test_float_lookback_greeks_match_central_differences(opt_type, stock_min_max):
+    """The greeks inherited from FXOption could not pass stock_min_max on to
+    value(), so every one of them raised a TypeError."""
+
+    option = FXFloatLookbackOption(expiry_dt, opt_type)
+
+    def value(s=stock_price, vol=volatility, rate=domestic_rate, dt=value_dt):
+        return option.value(dt, s, FlatDiscountCurve(dt, rate),
+                            FlatDiscountCurve(dt, foreign_rate), vol, stock_min_max)
+
+    def greek(name):
+        return getattr(option, name)(value_dt, stock_price, domestic_curve, foreign_curve,
+                                     volatility, stock_min_max=stock_min_max)
+
+    h = 0.05
+    delta = (value(s=stock_price + h) - value(s=stock_price - h)) / (2.0 * h)
+    gamma = (value(s=stock_price + h) - 2.0 * value() + value(s=stock_price - h)) / h**2
+    rho = (value(rate=domestic_rate + 1e-4) - value(rate=domestic_rate - 1e-4)) / 2e-4
+
+    # Vega is the change in value for a one point rise in volatility and theta is
+    # the change over one day, annualised
+    vega = value(vol=volatility + 0.01) - value()
+    theta = (value(dt=value_dt.add_days(1)) - value()) * 365.0
+
+    assert greek("delta") == pytest.approx(delta, abs=1e-5)
+    assert greek("gamma") == pytest.approx(gamma, abs=1e-5)
+    assert greek("rho") == pytest.approx(rho, rel=1e-3)
+    assert greek("vega") == pytest.approx(vega, rel=1e-10)
+    assert greek("theta") == pytest.approx(theta, rel=1e-3)
