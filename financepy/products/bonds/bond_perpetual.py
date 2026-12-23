@@ -146,10 +146,30 @@ class BondPerpetual(Product):
             self._pcd, settle_dt, self._ncd, self.freq_type
         )
 
+        # ICMA Rule 251: a short first period is a fraction of the regular
+        # period that ends on the first coupon date, not of the short period
+        # itself. The other conventions ignore the third date.
+        full_factor = 1.0 / self.freq
+
+        if (
+            self.accrual_dc_type == DayCountTypes.ACT_ACT_ICMA
+            and self._pcd == self.issue_dt
+        ):
+            months_step = 12 // self.freq
+            ref_dt = self.first_coupon_dt.add_months(-months_step)
+            if self.first_coupon_dt.is_eom():
+                ref_dt = ref_dt.eom()
+            ref_days = self._ncd - ref_dt
+            period_days = self._ncd - self._pcd
+            if 0 < period_days < ref_days:
+                den = self.freq * ref_days
+                acc_factor = num / den
+                full_factor = period_days / den
+
         self.alpha = 1.0 - acc_factor * self.freq
 
         if settle_dt > self.ex_div_dt:
-            self.accrued_int = acc_factor - 1.0 / self.freq
+            self.accrued_int = acc_factor - full_factor
         else:
             self.accrued_int = acc_factor
 
