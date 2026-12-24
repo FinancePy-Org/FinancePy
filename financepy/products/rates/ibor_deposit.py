@@ -170,16 +170,10 @@ class IborDeposit:
         discount_curve: DiscountCurve,
         index_curve: DiscountCurve = None,
     ):
-        """
-        A long-hand method that returns various details relevant to valuation
-        in a dictionary. Slower than value(...) so should not be used when
-        performance is important
+        """Return benchmark details with the lender's net present value.
 
-        We want thre output dictionary to have  the same labels for different
-        benchmarks (depos, fras, swaps) because we want to present them
-        together so please do not stick new outputs into one of them only
-
-        TODO: make a test of this
+        The unit value is the net value per unit of notional. Use value_old
+        for the gross repayment discounted to the start date.
         """
         if value_dt > self.maturity_dt:
             raise FinError("Start date after maturity date")
@@ -194,12 +188,7 @@ class IborDeposit:
         df_settle = discount_curve.df(self.start_dt)
         df_maturity = discount_curve.df(self.maturity_dt)
 
-        value = (1.0 + acc_factor * self.deposit_rate) * self.notional
-
-        # Need to take into account spot days being zero so depo settling fwd
-        value = (
-            value * df_maturity / df_settle
-        )  # VP: ??? this looks like a start_dt - forward value? not spot value? why?
+        value = self.value(value_dt, discount_curve)
 
         out = {
             "type": type(self).__name__,
