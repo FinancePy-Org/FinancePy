@@ -212,3 +212,19 @@ def test_year_frace_simple():
     # A Julian year is 365.25 days, so this must not collapse onto ACT_365F.
     act_365f = DayCount(DayCountTypes.ACT_365F).year_frac(start, end, end, fin_freq)
     assert answer[0] != act_365f[0]
+
+
+########################################################################################
+
+
+def test_act_act_isda_intraday():
+    # The time of day counts across a year end as it does within a year.
+
+    day_count = DayCount(DayCountTypes.ACT_ACT_ISDA)
+    noon_1 = Date(31, 12, 2023, 12)
+    noon_2 = Date(1, 1, 2024, 12)
+
+    acc_factor, num, _ = day_count.year_frac(noon_1, noon_2)
+
+    assert abs(acc_factor - (0.5 / 365 + 0.5 / 366)) < 1e-10
+    assert abs(num - 1.0) < 1e-10

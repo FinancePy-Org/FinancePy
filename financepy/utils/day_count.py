@@ -5,7 +5,6 @@
 from enum import Enum
 
 from .date import Date
-from .date import datediff
 from .date import is_leap_year
 from .error import FinError
 from .frequency import FrequencyTypes, annual_frequency
@@ -208,8 +207,8 @@ class DayCount:
                 acc_factor = (dt2 - dt1) / denom1
                 return acc_factor, num, den
             else:
-                day_years_1 = datediff(dt1, Date(1, 1, y1 + 1))
-                day_years_2 = datediff(Date(1, 1, y2), dt2)
+                day_years_1 = Date(1, 1, y1 + 1) - dt1
+                day_years_2 = dt2 - Date(1, 1, y2)
                 acc_factor1 = day_years_1 / denom1
                 acc_factor2 = day_years_2 / denom2
                 year_diff = y2 - y1 - 1.0
