@@ -140,9 +140,17 @@ class IborFuture:
     ###########################################################################
 
     def basis_point_value(self):
-        """Return the cash value of one basis point move in futures price."""
+        """Return the cash value of one basis point move in futures price.
 
-        return self.contract_size * self.accrual_factor() / 10000.0
+        The contract fixes this amount. It is one basis point of interest on
+        the contract size for a quarter of a year (3M) or a twelfth of a year
+        (1M), whatever the number of days in the interest period. CME Rules
+        45202.B and 45302.B set it to 25 for the three-month contract on
+        1,000,000 and for the one-month contract on 3,000,000.
+        """
+
+        num_months = 3 if self.future_tenor == "3M" else 1
+        return self.contract_size * num_months / 12.0 / 10000.0
 
     ###########################################################################
 
@@ -152,7 +160,8 @@ class IborFuture:
         settlement_price: float,
         num_contracts: float = 1.0,
     ):
-        """Return the cash settlement amount for a futures price move.
+        """Return the cash settlement amount for a futures price move, which
+        is the number of basis points times the fixed basis point value.
 
         The amount is for a long position. Use a negative number of contracts
         for a short position. Prices are quoted in futures price points, for
@@ -160,13 +169,7 @@ class IborFuture:
         """
 
         price_change = settlement_price - futures_price
-        return (
-            num_contracts
-            * self.contract_size
-            * self.accrual_factor()
-            * price_change
-            / 100.0
-        )
+        return num_contracts * self.basis_point_value() * price_change * 100.0
 
     ###########################################################################
 
