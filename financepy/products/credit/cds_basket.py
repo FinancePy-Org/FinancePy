@@ -139,7 +139,7 @@ class CDSBasket:
         # Need to calculate Clean RPV01
         day_count = DayCount(self.accrual_dc_type)
 
-        accrual_start_dt = self.cds_contract.accrual_start_dts[0]
+        accrual_start_dt, _ = self.cds_contract.get_pcd(value_dt)
 
         accrued = day_count.year_frac(
             accrual_start_dt,
@@ -210,7 +210,7 @@ class CDSBasket:
         # Need to calculate Clean RPV01
         day_count = DayCount(self.accrual_dc_type)
 
-        accrual_start_dt = self.cds_contract.accrual_start_dts[0]
+        accrual_start_dt, _ = self.cds_contract.get_pcd(value_dt)
 
         accrued = day_count.year_frac(
             accrual_start_dt,
@@ -379,7 +379,9 @@ class CDSBasket:
         if num_trials == 0:
             raise FinError("Number of Monte Carlo trials must be positive.")
 
-        payment_dts = self.cds_contract.payment_dts
+        # The coupons paid on or before the valuation date are not valued
+        accrual_start_dt, first = self.cds_contract.get_pcd(value_dt)
+        payment_dts = self.cds_contract.payment_dts[first:]
         day_count = DayCount(self.accrual_dc_type)
 
         # Schedule times
@@ -388,7 +390,6 @@ class CDSBasket:
             for dt in payment_dts
         ])
 
-        accrual_start_dt = self.cds_contract.accrual_start_dts[0]
         accrual_start_time = (
             accrual_start_dt - value_dt
         ) / G_DAYS_IN_YEAR
