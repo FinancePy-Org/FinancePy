@@ -210,6 +210,21 @@ def test_date_range():
 ########################################################################################
 
 
+def test_date_range_month_end():
+
+    # A short month must not move the dates after it
+    assert date_range(Date(31, 1, 2023), Date(31, 5, 2023), "1M") == [
+        Date(31, 1, 2023),
+        Date(28, 2, 2023),
+        Date(31, 3, 2023),
+        Date(30, 4, 2023),
+        Date(31, 5, 2023),
+    ]
+
+
+########################################################################################
+
+
 def test_date_add_months():
 
     start_dt = Date(1, 1, 2010)
