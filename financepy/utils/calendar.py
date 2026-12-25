@@ -2959,6 +2959,10 @@ class Calendar:
         if y >= 2021 and m == 9 and d == 30:
             return True
 
+        # September 30 on a weekend -> Monday October 1 or 2
+        if y >= 2021 and m == 10 and d in (1, 2) and weekday == Date.MON:
+            return True
+
         # --------------------------------------------------------------
         # Thanksgiving
         # Second Monday in October
@@ -2976,6 +2980,10 @@ class Calendar:
         # --------------------------------------------------------------
 
         if m == 11 and d == 11:
+            return True
+
+        # November 11 on a weekend -> Monday November 12 or 13
+        if m == 11 and d in (12, 13) and weekday == Date.MON:
             return True
 
         # --------------------------------------------------------------
