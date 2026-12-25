@@ -1184,11 +1184,14 @@ def date_range(start_dt: Date, end_dt: Date, tenor: str = "1D"):
         return []
 
     date_list = []
+    tenor = Tenor.as_tenor(tenor)
 
+    # Step from the start date each time. Stepping from the previous date would
+    # keep the shorter day that a month end can be cut to, such as 28 February.
     dt = start_dt
     while dt < end_dt:
         date_list.append(dt)
-        dt = dt.add_tenor(tenor)
+        dt = start_dt.add_tenor(tenor * len(date_list))
     date_list.append(end_dt)
 
     return date_list
