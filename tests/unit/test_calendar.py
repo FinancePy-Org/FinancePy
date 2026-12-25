@@ -281,6 +281,22 @@ def test_toronto_new_year_on_saturday_observed_on_monday():
         assert cal.is_holiday(Date(3, 1, y)), y
 
 
+def test_toronto_weekend_holidays_observed_on_monday():
+    cal = Calendar(CalendarTypes.TORONTO)
+
+    # 30 September and 11 November fall on a Saturday in 2023 and on a
+    # Sunday in 2029
+    for dt in [Date(2, 10, 2023), Date(13, 11, 2023), Date(1, 10, 2029), Date(12, 11, 2029)]:
+        assert cal.is_holiday(dt), dt
+
+    # On a weekday the next day is a business day
+    for dt in [Date(1, 10, 2024), Date(12, 11, 2024)]:
+        assert cal.is_business_day(dt), dt
+
+    # The day was first observed in 2021
+    assert cal.is_business_day(Date(2, 10, 2017))
+
+
 def test_canada_boxing_day_observed():
     cal = Calendar(CalendarTypes.CANADA)
 
