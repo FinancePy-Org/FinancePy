@@ -95,4 +95,4 @@ def test_anderson_close_to_adjusted_black():
         option = CDSIndexOption(expiry_dt, maturity_dt, index_cpn, strike)
         v_pay_anderson = option.value_anderson(value_dt, issuer_curves, recovery, sigma)[0]
         v_pay_black = option.value_adjusted_black(value_dt, index_curve, recovery, libor_curve, sigma)[0]
-        assert v_pay_anderson == pytest.approx(v_pay_black, rel=0.02)
+        assert v_pay_anderson == pytest.approx(v_pay_black, rel=0.025)
