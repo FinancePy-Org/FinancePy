@@ -134,6 +134,21 @@ class ProcessSimulator:
 ###############################################################################
 
 
+@njit(cache=True)
+def num_steps_and_dt(t, dt):
+    """Number of time steps from 0 to t and their length, which is dt adjusted
+    so that the last step ends at t."""
+
+    if t == 0.0:
+        return 0, dt
+
+    num_steps = max(1, int(round(t / dt)))
+    return num_steps, t / num_steps
+
+
+###############################################################################
+
+
 @njit(
     float64[:, :](
         int64,
@@ -169,8 +184,7 @@ def get_heston_paths(
 ):
 
     np.random.seed(seed)
-    dt = 1.0 / num_annual_steps
-    num_steps = int(t / dt)
+    num_steps, dt = num_steps_and_dt(t, 1.0 / num_annual_steps)
     s_paths = np.empty(shape=(num_paths, num_steps + 1))
     s_paths[:, 0] = s0
     sdt = sqrt(dt)
@@ -296,8 +310,7 @@ def get_heston_paths(
 def get_gbm_paths(num_paths, num_annual_steps, t, mu, stock_price, sigma, scheme, seed):
 
     np.random.seed(seed)
-    dt = 1.0 / num_annual_steps
-    num_time_steps = int(t / dt + 0.50)
+    num_time_steps, dt = num_steps_and_dt(t, 1.0 / num_annual_steps)
     vsqrt_dt = sigma * sqrt(dt)
     m = exp((mu - sigma * sigma / 2.0) * dt)
 
@@ -351,8 +364,7 @@ def get_vasicek_paths(
 ):
 
     np.random.seed(seed)
-    dt = 1.0 / num_annual_steps
-    num_steps = int(t / dt)
+    num_steps, dt = num_steps_and_dt(t, 1.0 / num_annual_steps)
     sigma_sqrt_dt = sigma * sqrt(dt)
 
     if scheme == VasicekNumericalSchemeTypes.NORMAL.value:
@@ -397,8 +409,7 @@ def get_cir_paths(
 ):
 
     np.random.seed(seed)
-    dt = 1.0 / num_annual_steps
-    num_steps = int(t / dt)
+    num_steps, dt = num_steps_and_dt(t, 1.0 / num_annual_steps)
     rate_path = np.empty(shape=(num_paths, num_steps + 1))
     rate_path[:, 0] = r0
 

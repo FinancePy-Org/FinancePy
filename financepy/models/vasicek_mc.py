@@ -6,6 +6,7 @@ import numba as nb
 import numpy as np
 
 from ..utils.helpers import label_to_string
+from ..models.process_simulator import num_steps_and_dt
 
 # dr = a(b-r) + sigma dW
 
@@ -126,7 +127,7 @@ def rate_path_mc(
     """Generate a path of short rates using Vasicek model"""
 
     np.random.seed(seed)
-    num_steps = int(t / dt)
+    num_steps, dt = num_steps_and_dt(t, dt)
     rate_path = np.zeros(num_steps)
     rate_path[0] = r0
     num_paths = 1
@@ -165,7 +166,7 @@ def zero_price_mc(
 ) -> float:
     """Generate zero price by Monte Carlo using Vasicek model"""
     np.random.seed(seed)
-    num_steps = int(t / dt)
+    num_steps, dt = num_steps_and_dt(t, dt)
     sigmasqrt_dt = sigma * sqrt(dt)
     zcb = 0.0
     for _ in nb.prange(num_paths):

@@ -1,5 +1,6 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
+import numpy as np
 import pytest
 
 from financepy.models.vasicek_mc import zero_price, zero_price_mc
@@ -49,6 +50,14 @@ def test_fin_model_rates_vasicek():
     assert round(p, 4) == 0.7483
     assert round(p_mc, 4) == 0.7392
     assert round(p_mc2, 4) == 0.7471
+
+
+@pytest.mark.parametrize("t, dt", [(0.7, 0.1), (2.3, 0.1), (0.25, 0.1), (1.0, 0.3), (0.1, 0.25)])
+def test_vasicek_zero_price_mc_is_simulated_to_maturity(t, dt):
+    # With r0 = b and no volatility the short rate stays at r0. t / dt is not
+    # a whole number, or just below one in floating point (0.7 and 2.3).
+    r0 = 0.05
+    assert zero_price_mc(r0, 0.1, r0, 0.0, t, dt, 1, 1968) == pytest.approx(np.exp(-r0 * t), rel=1e-12)
 
 
 def test_vasicek_zero_price_is_stable_for_small_mean_reversion():

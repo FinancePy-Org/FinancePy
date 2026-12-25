@@ -91,6 +91,17 @@ def test_one_day_expiry_takes_one_step():
     assert_within(value, expected, 0.0012)
 
 
+def test_expiry_between_observation_dates_is_simulated_to_expiry():
+    # 12 observations a year over 0.2 years is 2.4 steps. Before the fix the
+    # simulator took two steps of a month, stopped at 1/6 years and returned
+    # 6.731 for the vanilla call, which is worth 7.079.
+    t = 0.2
+    s = 105.0
+    value = mc_value(t, BarrierTypes.DOWN_AND_IN_CALL, 110.0, s, 12)
+    expected = european_value(s, t, k, r, q, volatility, OptionTypes.EUROPEAN_CALL.value)
+    assert_within(value, expected, 0.0118)
+
+
 def test_knocked_in_call_is_vanilla_call():
     # Spot 105 is below the barrier 110, so the down-and-in call is a vanilla
     # call worth 7.536. Before the fix this branch simulated one step a year,
