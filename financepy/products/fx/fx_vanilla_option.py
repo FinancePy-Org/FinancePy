@@ -23,7 +23,6 @@ from ...models.black_scholes import BlackScholes
 from ...models.black import Black
 
 from ...models.bs_european_analytic import european_value, delta
-from ...models.bs_european_analytic import vega as european_vega
 
 from ...utils.helpers import check_argument_types, label_to_string
 
@@ -58,36 +57,6 @@ def f(volatility: float, *args):
     obj_fn = vdf - price
 
     return obj_fn
-
-
-########################################################################################
-
-
-def fvega(volatility: float, *args):
-    """This is the derivative of the objective function with respect to the
-    option volatility. It is used to speed up the determination of the FX
-    Option implied volatility which is computed in the class below. It is the
-    European vega for American options too, because theirs is zero, and no use
-    to the root search, where the option should be exercised at once."""
-
-    self = args[0]
-    value_dt = args[1]
-    spot_fx_rate = args[2]
-    domestic_curve = args[3]
-    foreign_curve = args[4]
-#    price = args[5]
-    currency_pair = args[6]
-
-    t_exp, r_d, r_f = self._spot_to_delivery(
-        value_dt, domestic_curve, foreign_curve
-    )
-
-    fprime = european_vega(
-        spot_fx_rate, t_exp, self.strike_fx_rate, r_d, r_f, volatility,
-        OptionTypes.EUROPEAN_CALL.value
-    )
-
-    return fprime
 
 
 ########################################################################################
@@ -664,32 +633,50 @@ class FXVanillaOption:
                            foreign_curve: DiscountCurve,
                            model: Model,
                            price: float):
-        """This function determines the implied volatility of an FX option
-        given a price and the other option details. It uses a one-dimensional
-        Newton root search algorith to determine the implied volatility."""
+        """Calculate the Black-Scholes implied volatility of an FX option from
+        its price, the "v" of value(). The result is zero if the price is the
+        lowest possible one, and nan if no volatility gives the price."""
 
-        s0 = spot_fx_rate
+        t_exp, r_d, r_f = self._spot_to_delivery(
+            value_dt, domestic_curve, foreign_curve
+        )
+
+        if t_exp <= 0.0:
+            return np.nan
 
         argtuple = (
             self,
             value_dt,
-            s0,
+            spot_fx_rate,
             domestic_curve,
             foreign_curve,
-            price,
-            self.currency_pair
+            price
         )
 
-        sigma = optimize.newton(
-            f,
-            x0=0.2,
-            fprime=fvega,
-            args=argtuple,
-            tol=1e-6,
-            maxiter=50,
-            fprime2=None,
-        )
-        return sigma
+        low = 1e-4
+
+        if self._is_american():
+            # The tree has 100 steps a year, so below |r_d - r_f| / 10 it has
+            # no valid probabilities
+            low = max(low, 0.11 * abs(r_d - r_f))
+
+        price_diff = f(low, *argtuple)
+
+        if abs(price_diff) <= 1e-14 * self.strike_fx_rate:
+            return 0.0
+
+        if price_diff > 0.0:
+            return np.nan
+
+        # The value rises with the volatility
+        high = max(0.2, 2.0 * low)
+
+        while f(high, *argtuple) < 0.0:
+            high *= 2.0
+            if high > 10.0:
+                return np.nan
+
+        return optimize.brentq(f, low, high, args=argtuple, xtol=1e-8)
 
     ###########################################################################
 
