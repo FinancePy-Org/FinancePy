@@ -9,6 +9,7 @@ if EAGER_IMPORTS:
     from .equity_chooser_option import *
     from .equity_cliquet_option import *
     from .equity_compound_option import *
+    from .equity_cppi_note import *
     from .equity_digital_option import *
     from .equity_fixed_lookback_option import *
     from .equity_float_lookback_option import *
