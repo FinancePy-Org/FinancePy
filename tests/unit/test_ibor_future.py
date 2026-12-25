@@ -64,7 +64,7 @@ def test_fin_ibor_future_settlement_amount():
 
     assert fut.last_trading_dt == Date(15, 6, 2020)
     assert fut.accrual_factor() == pytest.approx(91.0 / 360.0)
-    assert fut.basis_point_value() == pytest.approx(25.2777777778)
+    assert fut.basis_point_value() == pytest.approx(25.0)
     assert fut.settlement_amount(97.50, 97.51) == pytest.approx(
         fut.basis_point_value()
     )
@@ -74,6 +74,42 @@ def test_fin_ibor_future_settlement_amount():
     assert fut.settlement_amount(97.50, 97.51, 3.0) == pytest.approx(
         3.0 * fut.basis_point_value()
     )
+
+
+@pytest.mark.parametrize(
+    "future_number, tenor, contract_size, num_days, expected",
+    [
+        # CME Rule 45202.B: three-month Eurodollar, 1,000,000, 25 per basis point
+        (1, "3M", 1_000_000.0, 91, 25.0),
+        (9, "3M", 1_000_000.0, 98, 25.0),
+        # CME Rule 45302.B: one-month Eurodollar, 3,000,000, 25 per basis point
+        (1, "1M", 3_000_000.0, 28, 25.0),
+        (3, "1M", 3_000_000.0, 35, 25.0),
+        # A twelfth of a year of one basis point on 5,000,000
+        (3, "1M", 5_000_000.0, 35, 41.666666666666667),
+    ],
+)
+def test_fin_ibor_future_basis_point_value_is_fixed_by_the_contract(
+    future_number, tenor, contract_size, num_days, expected
+):
+
+    fut = IborFuture(
+        Date(5, 5, 2020), future_number, tenor, contract_size=contract_size
+    )
+
+    # The interest period still counts its actual days
+    assert fut.end_of_interest_period - fut.delivery_dt == num_days
+    assert fut.accrual_factor() == pytest.approx(num_days / 360.0)
+
+    assert fut.basis_point_value() == pytest.approx(expected, rel=1e-12)
+
+    # Ten contracts bought at 97.50 and settled at 97.00 lose 50bp each
+    assert fut.settlement_amount(97.50, 97.00, 10.0) == pytest.approx(
+        -10.0 * 50.0 * expected, rel=1e-12
+    )
+
+
+########################################################################################
 
 
 def test_fin_ibor_future_invalid_inputs():
