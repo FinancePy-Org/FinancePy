@@ -306,9 +306,13 @@ class BondParametricDiscountCurve(DiscountCurve):
                 bond.cpn_dts, bond.payment_dts, bond.flow_amounts
             ):
 
-                if pmt_dt > self.anchor_dt:
+                if bond._is_owed(cpn_dt, self.anchor_dt):  # pylint: disable=protected-access
 
                     amt = flow
+
+                    # Exclude the next coupon if trading ex-dividend
+                    if cpn_dt == bond._ncd and self.anchor_dt > bond.ex_div_dt:  # pylint: disable=protected-access
+                        amt = 0.0
 
                     if pmt_dt == bond.payment_dts[-1]:
                         amt += bond.par / 100.0
