@@ -60,6 +60,37 @@ class BondZero:
 
     ###########################################################################
 
+    def _years_to_maturity(self, start_dt: Date) -> float:
+        """Year fraction from start_dt to maturity in the chosen day count.
+
+        ACT/ACT ICMA is defined on coupon periods and a zero coupon bond has
+        none, so count annual periods back from maturity, which matches the
+        annual compounding of the yield.
+        """
+
+        if self.curve_dc_type != DayCountTypes.ACT_ACT_ICMA:
+            dc = DayCount(self.curve_dc_type)
+            return dc.year_frac(
+                start_dt,
+                self.maturity_dt,
+                self.maturity_dt,
+                FrequencyTypes.ZERO,
+            )[0]
+
+        years = 0
+        period_start_dt = self.maturity_dt.add_years(-1)
+        period_end_dt = self.maturity_dt
+
+        while period_start_dt >= start_dt:
+            years += 1
+            period_end_dt = period_start_dt
+            period_start_dt = self.maturity_dt.add_years(-(years + 1))
+
+        stub = (period_end_dt - start_dt) / (period_end_dt - period_start_dt)
+        return years + stub
+
+    ###########################################################################
+
     def dirty_price_from_ytm(
         self,
         settle_dt: Date,
@@ -75,8 +106,7 @@ class BondZero:
         check_yield(ytm)
 
         # year fraction from settlement to maturity
-        dc = DayCount(self.curve_dc_type)
-        T, _, _ = dc.year_frac(settle_dt, self.maturity_dt, self.maturity_dt, FrequencyTypes.ZERO)
+        T = self._years_to_maturity(settle_dt)
 
         ytm = np.asarray(ytm)  # keep vectorisation
 
@@ -115,13 +145,7 @@ class BondZero:
 
         clean_price = np.asarray(clean_price)
 
-        dc = DayCount(self.curve_dc_type)
-        T, _, _ = dc.year_frac(
-            settle_dt,
-            self.maturity_dt,
-            self.maturity_dt,
-            FrequencyTypes.ZERO,
-        )
+        T = self._years_to_maturity(settle_dt)
 
         if T <= 0.0:
             raise FinError("Invalid time to maturity")
@@ -148,14 +172,7 @@ class BondZero:
         The cpn of a zero cpn bond is defined as:
         (par - issue_price) / tenor
         """
-        dc = DayCount(self.curve_dc_type)
-
-        T, _, _ = dc.year_frac(
-            self.issue_dt,
-            self.maturity_dt,
-            self.maturity_dt,
-            FrequencyTypes.ZERO,
-        )
+        T = self._years_to_maturity(self.issue_dt)
         virtual_cpn = (self.par - self.issue_price) / T
         y = virtual_cpn / clean_price
         return y
@@ -183,13 +200,7 @@ class BondZero:
         dirty_price = clean_price + accrued
 
         # time to maturity
-        dc = DayCount(self.curve_dc_type)
-        T, _, _ = dc.year_frac(
-            settle_dt,
-            self.maturity_dt,
-            self.maturity_dt,
-            FrequencyTypes.ZERO,
-        )
+        T = self._years_to_maturity(settle_dt)
 
         if T <= 0:
             raise FinError("Invalid time to maturity")
@@ -227,13 +238,7 @@ class BondZero:
         dirty_price = clean_price + accrued
 
         # time to maturity
-        dc = DayCount(self.curve_dc_type)
-        T, _, _ = dc.year_frac(
-            settle_dt,
-            self.maturity_dt,
-            self.maturity_dt,
-            FrequencyTypes.ZERO,
-        )
+        T = self._years_to_maturity(settle_dt)
 
         if T <= 0:
             raise FinError("Invalid time to maturity")
@@ -338,14 +343,7 @@ class BondZero:
         if settle_dt < self.issue_dt or settle_dt >= self.maturity_dt:
             raise FinError("Invalid settlement date")
 
-        dc = DayCount(self.curve_dc_type)
-
-        tau, _, _ = dc.year_frac(
-            settle_dt,
-            self.maturity_dt,
-            self.maturity_dt,
-            FrequencyTypes.ZERO,
-        )
+        tau = self._years_to_maturity(settle_dt)
 
         return tau
 

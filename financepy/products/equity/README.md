@@ -16,6 +16,9 @@ Handles call and put options on a basket of assets, with an analytical and Monte
 ## EquityCompoundOption
 Handles options to choose to enter into a call or put option. Has an analytical valuation model for European style options and a tree model if either or both options are American style exercise.
 
+## EquityCPPINote
+Handles a note on a portfolio of a stock and a riskless bond that follows constant proportion portfolio insurance, with a guaranteed minimum payoff at maturity. Has a Monte-Carlo valuation, and an exact one if the exposure has no limit or one that is never reached. Both include the risk that the portfolio falls below its floor between two rebalancing dates.
+
 ## EquityDigitalOption
 Handles European-style options to receive cash or nothing, or to receive the asset or nothing. Has an analytical valuation model for European style options.
 
