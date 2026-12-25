@@ -324,6 +324,29 @@ def test_canada_boxing_day_observed():
     assert cal.add_business_days(Date(24, 12, 2026), 1) == Date(29, 12, 2026)
 
 
+@pytest.mark.parametrize("calendar_type", [CalendarTypes.CANADA, CalendarTypes.TORONTO])
+def test_canada_national_day_for_truth_and_reconciliation(calendar_type):
+    cal = Calendar(calendar_type)
+
+    for y in [2021, 2022, 2024, 2025, 2026, 2027]:
+        assert cal.is_holiday(Date(30, 9, y)), y
+        assert not cal.is_holiday(Date(1, 10, y)), y
+
+    # 30 September falls on a Saturday in 2023 and on a Sunday in 2029, so
+    # the banks close on the Monday after it
+    assert cal.is_holiday(Date(2, 10, 2023))
+    assert cal.is_business_day(Date(3, 10, 2023))
+    assert cal.is_holiday(Date(1, 10, 2029))
+    assert cal.is_business_day(Date(2, 10, 2029))
+
+    assert cal.adjust(Date(30, 9, 2026), BusDayAdjustTypes.FOLLOWING) == Date(1, 10, 2026)
+    assert cal.add_business_days(Date(29, 9, 2023), 1) == Date(3, 10, 2023)
+
+    # It was a working day before 2021
+    assert cal.is_business_day(Date(30, 9, 2020))
+    assert cal.is_business_day(Date(1, 10, 2018))
+
+
 def test_italy_st_francis_national_holiday_from_2026():
     cal = Calendar(CalendarTypes.ITALY)
 

@@ -2799,6 +2799,14 @@ class Calendar:
         if m == 9 and d < 8 and weekday == Date.MON:  # Labor
             return True
 
+        # National Day for Truth and Reconciliation, since 2021. It moves to
+        # Monday when 30 September falls on a weekend.
+        if y >= 2021 and m == 9 and d == 30:
+            return True
+
+        if y >= 2021 and m == 10 and d in (1, 2) and weekday == Date.MON:
+            return True
+
         if m == 10 and d >= 8 and d < 15 and weekday == Date.MON:  # THANKS
             return True
 
