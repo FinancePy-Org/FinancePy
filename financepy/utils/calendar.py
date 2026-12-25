@@ -2299,6 +2299,9 @@ class Calendar:
         # --------------------------------------------------------------
 
         special_holidays = {
+            # 2018
+            (2018, 12, 5),  # National Day of Mourning for George H. W. Bush
+
             # 2026
             (2026, 4, 3),   # Good Friday - no SOFR publication
             (2026, 7, 3),   # Independence Day observed / SIFMA close
@@ -2450,12 +2453,8 @@ class Calendar:
         if m == 11 and d == 11:
             return True
 
-        if (
-            m == 11
-            and d == 10
-            and weekday == Date.FRI
-        ):
-            return True
+        # No Friday observation when Nov 11 falls on a Saturday. The market
+        # is open on Nov 10 (e.g. 2017, 2023, 2028)
 
         if (
             m == 11
@@ -2967,7 +2966,7 @@ class Calendar:
         if y >= 2021 and m == 9 and d == 30:
             return True
 
-        # September 30 Saturday or Sunday -> Monday October 2 or 1
+        # September 30 on a weekend -> Monday October 1 or 2
         if y >= 2021 and m == 10 and d in (1, 2) and weekday == Date.MON:
             return True
 
@@ -2988,6 +2987,10 @@ class Calendar:
         # --------------------------------------------------------------
 
         if m == 11 and d == 11:
+            return True
+
+        # November 11 on a weekend -> Monday November 12 or 13
+        if m == 11 and d in (12, 13) and weekday == Date.MON:
             return True
 
         # --------------------------------------------------------------

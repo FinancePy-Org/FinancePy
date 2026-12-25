@@ -196,6 +196,27 @@ def test_us_government_securities_new_year_on_saturday():
     assert cal.add_business_days(Date(30, 12, 2021), 1) == Date(31, 12, 2021)
 
 
+def test_us_government_securities_veterans_day_on_saturday():
+    cal = Calendar(CalendarTypes.US_GOVERNMENT_SECURITIES)
+
+    # When 11 November is a Saturday the market is open on the Friday before.
+    # The New York Fed published SOFR for 10 November 2023
+    for dt in [Date(10, 11, 2017), Date(10, 11, 2023), Date(10, 11, 2028)]:
+        assert not cal.is_holiday(dt), dt
+        assert cal.is_business_day(dt), dt
+
+    # On a weekday it is a holiday, and a Sunday is observed on Monday
+    assert cal.is_holiday(Date(11, 11, 2022))
+    assert cal.is_holiday(Date(12, 11, 2018))
+
+
+def test_us_government_securities_day_of_mourning_2018():
+    cal = Calendar(CalendarTypes.US_GOVERNMENT_SECURITIES)
+
+    assert cal.is_holiday(Date(5, 12, 2018))
+    assert cal.add_business_days(Date(4, 12, 2018), 1) == Date(6, 12, 2018)
+
+
 def test_us_new_year_on_saturday():
     cal = Calendar(CalendarTypes.UNITED_STATES)
 
@@ -258,6 +279,22 @@ def test_toronto_new_year_on_saturday_observed_on_monday():
 
     for y in [2011, 2022, 2028]:
         assert cal.is_holiday(Date(3, 1, y)), y
+
+
+def test_toronto_weekend_holidays_observed_on_monday():
+    cal = Calendar(CalendarTypes.TORONTO)
+
+    # 30 September and 11 November fall on a Saturday in 2023 and on a
+    # Sunday in 2029
+    for dt in [Date(2, 10, 2023), Date(13, 11, 2023), Date(1, 10, 2029), Date(12, 11, 2029)]:
+        assert cal.is_holiday(dt), dt
+
+    # On a weekday the next day is a business day
+    for dt in [Date(1, 10, 2024), Date(12, 11, 2024)]:
+        assert cal.is_business_day(dt), dt
+
+    # The day was first observed in 2021
+    assert cal.is_business_day(Date(2, 10, 2017))
 
 
 def test_canada_boxing_day_observed():
