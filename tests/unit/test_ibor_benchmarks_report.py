@@ -291,7 +291,8 @@ def test_forward_benchmark_report_with_distinct_curves():
     df_end = exp(-0.05)
     df_value = exp(-0.05 * 90 / 365)
     forward = expm1(0.01 * 184 / 365) / 0.5
-    deposit_unit = 1.02 * df_end - df_start
+    deposit_unit = (1.02 * df_end - df_start) / df_value
+    assert deposit.value(value_dt, discount) == pytest.approx(face * deposit_unit, abs=1e-7)
     payer_unit = 0.5 * (forward - 0.04) * df_end / df_value
     units = [deposit_unit, payer_unit, -payer_unit]
     assert report["unit_value"].tolist() == pytest.approx(units, abs=1e-12)
@@ -302,10 +303,22 @@ def test_forward_benchmark_report_with_distinct_curves():
     assert report["spot_pvbp"].tolist() == pytest.approx([0.5 * df_end] * 3, abs=1e-12)
     assert report["fwd_pvbp"].tolist() == pytest.approx([0.5 * df_end / df_start] * 3, abs=1e-12)
 
-    # Once the lender has paid the principal, only the repayment remains.
-    seasoned = deposit.valuation_details(Date(2, 10, 2025), discount)
-    assert seasoned["value"] == pytest.approx(face * 1.02 * df_end, abs=1e-7)
-    assert seasoned["unit_value"] == pytest.approx(1.02 * df_end, abs=1e-12)
+    # The initial outlay is still due on the start date.
+    start_unit = 1.02 * df_end / df_start - 1.0
+    assert deposit.value(start, discount) == pytest.approx(face * start_unit, abs=1e-7)
+
+    # After settlement, discount only the repayment to 2 October (day 273).
+    seasoned_dt = Date(2, 10, 2025)
+    seasoned_unit = 1.02 * exp(-0.05 * (365 - 273) / 365)
+    seasoned = deposit.valuation_details(seasoned_dt, discount)
+    assert seasoned["value"] == pytest.approx(face * seasoned_unit, abs=1e-7)
+    assert seasoned["unit_value"] == pytest.approx(seasoned_unit, abs=1e-12)
+
+    # On maturity the full repayment is due today, with no discounting.
+    assert deposit.value(end, discount) == pytest.approx(1_020_000.0, abs=1e-7)
+    maturity = benchmarks_report([deposit], end, discount).iloc[0]
+    assert maturity["value"] == pytest.approx(1_020_000.0, abs=1e-7)
+    assert maturity["unit_value"] == pytest.approx(1.02, abs=1e-12)
 
     # A zero-sized FRA still has a signed value per unit of notional.
     zero = IborFRA(start, end, 0.04, dc, 0.0, pay_fixed_rate=False)

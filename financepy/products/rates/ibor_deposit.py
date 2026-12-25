@@ -124,9 +124,11 @@ class IborDeposit:
     ####################################################################################
 
     def value(self, value_dt: Date, libor_curve: DiscountCurve):
-        """Return the net present value of the deposit from the
-        perspective of the lender. Cashflows occurring before
-        the valuation date are excluded."""
+        """Return the lender's net present value at value_dt.
+
+        Include cash flows due on the valuation date and discount the
+        remaining payments from their dates to value_dt.
+        """
 
         if value_dt > self.maturity_dt:
             raise FinError("Valuation date after maturity date")
@@ -147,7 +149,7 @@ class IborDeposit:
         if value_dt <= self.start_dt:
             value -= self.notional * libor_curve.df(self.start_dt)
 
-        return value
+        return value / libor_curve.df(value_dt)
 
     ####################################################################################
 
