@@ -115,6 +115,17 @@ class IborLMMProducts:
 
     ###########################################################################
 
+    def _fwd_rates(self, discount_curve: DiscountCurve) -> np.ndarray:
+        """Forward rates between the grid dates, one for each accrual period."""
+
+        fwd_rates = [
+            discount_curve.fwd_rate(start_dt, end_dt, self.float_dc_type)
+            for start_dt, end_dt in zip(self.grid_dts[:-1], self.grid_dts[1:])
+        ]
+        return np.array(fwd_rates)
+
+    ###########################################################################
+
     def simulate_1f(
         self,
         discount_curve: DiscountCurve,
@@ -137,21 +148,11 @@ class IborLMMProducts:
         self.numeraire_index = numeraire_index
         self.use_sobol = use_sobol
 
-        num_grid_points = len(self.grid_dts)
+        self.fwd_curve = self._fwd_rates(discount_curve)
 
-        self.num_fwds = num_grid_points
-        self.fwd_curve = []
-
-        for i in range(1, num_grid_points):
-            start_dt = self.grid_dts[i - 1]
-            end_dt = self.grid_dts[i]
-            fwd_rate = discount_curve.fwd_rate(start_dt, end_dt, self.float_dc_type)
-            self.fwd_curve.append(fwd_rate)
-
-        self.fwd_curve = np.array(self.fwd_curve)
-
-        gammas = np.zeros(num_grid_points)
-        for ix in range(1, num_grid_points):
+        # The forward that fixes today has no volatility
+        gammas = np.zeros(self.num_fwds)
+        for ix in range(1, self.num_fwds):
             dt = self.grid_dts[ix]
             gammas[ix] = vol_curve.caplet_vol(dt)
 
@@ -191,8 +192,6 @@ class IborLMMProducts:
 
         check_curve_dt(self.start_dt, discount_curve)
 
-        print("LEN LAMBDAS", len(lambdas))
-        print("LEN", len(lambdas[0]))
         # We pass a vector of vol discount, one for each factor
         if num_factors != len(lambdas):
             raise FinError("Lambda doesn't have specified number of factors.")
@@ -205,16 +204,10 @@ class IborLMMProducts:
         self.numeraire_index = numeraire_index
         self.use_sobol = use_sobol
 
-        self.num_fwds = len(self.grid_dts) - 1
-        self.fwd_curve = []
+        self.fwd_curve = self._fwd_rates(discount_curve)
 
-        for i in range(1, self.num_fwds):
-            start_dt = self.grid_dts[i - 1]
-            end_dt = self.grid_dts[i]
-            fwd_rate = discount_curve.fwd_rate(start_dt, end_dt, self.float_dc_type)
-            self.fwd_curve.append(fwd_rate)
-
-        self.fwd_curve = np.array(self.fwd_curve)
+        # No forward fixes at the last grid time
+        lambdas = lambdas[:, : self.num_fwds]
 
         self.fwds = lmm_simulate_fwds_mf(
             self.num_fwds,
@@ -245,7 +238,7 @@ class IborLMMProducts:
         rate paths using a full factor reduction of the fwd-fwd correlation
         matrix using Cholesky decomposition."""
 
-        check_argument_types(self.__init__, locals())
+        check_argument_types(self.simulate_nf, locals())
 
         if num_paths < 2 or num_paths > 1000000:
             raise FinError("NumPaths must be between 2 and 1 million")
@@ -253,8 +246,7 @@ class IborLMMProducts:
         if isinstance(model_type, LMMModelTypes) is False:
             raise FinError("Model type must be type FinRateModelLMMModelTypes")
 
-        check_curve_dt(value_dt, discount_curve)
-        check_curve_dt(value_dt, index_curve)
+        check_curve_dt(self.start_dt, discount_curve)
 
         self.num_paths = num_paths
         self.vol_curves = vol_curve
@@ -263,21 +255,11 @@ class IborLMMProducts:
         self.numeraire_index = numeraire_index
         self.use_sobol = use_sobol
 
-        num_grid_points = len(self.grid_times)
+        self.fwd_curve = self._fwd_rates(discount_curve)
 
-        self.num_fwds = num_grid_points - 1
-        self.fwd_curve = []
-
-        for i in range(1, num_grid_points):
-            start_dt = self.grid_dts[i - 1]
-            end_dt = self.grid_dts[i]
-            fwd_rate = discount_curve.forward_rate(start_dt, end_dt, self.float_dc_type)
-            self.fwd_curve.append(fwd_rate)
-
-        self.fwd_curve = np.array(self.fwd_curve)
-
-        zetas = np.zeros(num_grid_points)
-        for ix in range(1, num_grid_points):
+        # The forward that fixes today has no volatility
+        zetas = np.zeros(self.num_fwds)
+        for ix in range(1, self.num_fwds):
             dt = self.grid_dts[ix]
             zetas[ix] = vol_curve.caplet_vol(dt)
 
@@ -400,7 +382,7 @@ class IborLMMProducts:
             if found_dt is False:
                 raise FinError("CapFloor date not on grid.")
 
-        num_fwds = len(cap_floor_dts)
+        num_fwds = len(cap_floor_dts) - 1
         num_paths = self.num_paths
 
         is_cap = 0
