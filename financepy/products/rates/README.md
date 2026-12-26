@@ -84,3 +84,9 @@ This is a contract to buy or sell an option to enter into a swap to either pay o
 - Black-Derman-Toy Tree Model
 
 It is also possible to price this using a Ibor Market Model. However for the moment this must be done directly via the Monte-Carlo implementation of the LMM found in FinModelRatesLMM.
+
+## Counterparty Risk
+
+### IborSwapCVA
+
+This is the credit valuation adjustment (CVA) of one fixed versus Ibor swap, i.e. the value today of the loss if the counterparty defaults. It is a sum over periods of the probability of default times the value of a swaption on the remaining swap. Netting, collateral, the default of the holder and wrong-way risk are not included.

@@ -10,6 +10,7 @@ if EAGER_IMPORTS:
     from .ibor_future import *
     from .ibor_conventions import *
     from .ibor_swap import *
+    from .ibor_swap_cva import *
     from .ibor_swaption import *
     from .inflation_swap import *
     from .ois_basis_swap import *
