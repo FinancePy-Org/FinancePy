@@ -158,3 +158,34 @@ def test_composite_df_t_returns_float_for_scalar_and_array_for_array():
     df_dt = composite_curve.df(value_dt.add_years(1))
     assert isinstance(df_dt, float)
     assert abs(df_dt - df_scalar) < 1e-12
+
+
+########################################################################################
+
+
+def test_composite_bump_parallel():
+    """A parallel bump adds the bump to the continuously compounded zero rates
+    and leaves the children unchanged, as the other discount curves do"""
+    import numpy as np
+
+    from financepy.products.bonds.bond import Bond
+    from financepy.products.bonds.bond_portfolio import BondPortfolio
+
+    value_dt = Date(6, 10, 2022)
+    ibor_curve = build_ibor_single_curve(value_dt, last_tenor="10Y")
+    spread_curve = FlatDiscountCurve(value_dt, 0.01)
+    composite_curve = CompositeDiscountCurve([ibor_curve, spread_curve])
+
+    bump = 0.0001
+    bumped = composite_curve.bump_parallel(bump)
+    times = np.array([0.25, 1.0, 5.0, 30.0])
+    expected = composite_curve.df_t(times) * np.exp(-bump * times)
+    assert np.allclose(bumped.df_t(times), expected, rtol=0.0, atol=1e-14)
+    assert composite_curve.df_t(5.0) == ibor_curve.df_t(5.0) * spread_curve.df_t(5.0)
+
+    bond = Bond(Date(6, 10, 2020), Date(6, 10, 2032), 0.04, FrequencyTypes.SEMI_ANNUAL, DayCountTypes.ACT_ACT_ICMA)
+    portfolio = BondPortfolio([bond], [1_000_000.0])
+    flat_curves = [FlatDiscountCurve(value_dt, 0.03), spread_curve]
+    duration = portfolio.effective_duration(value_dt, CompositeDiscountCurve(flat_curves))
+    flat_duration = portfolio.effective_duration(value_dt, FlatDiscountCurve(value_dt, 0.04))
+    assert abs(duration - flat_duration) < 1e-10
