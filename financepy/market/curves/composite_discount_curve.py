@@ -10,6 +10,8 @@ from ...utils.helpers import label_to_string
 from ...utils.helpers import check_argument_types
 
 from ...market.curves.discount_curve import DiscountCurve
+from ...market.curves.flat_discount_curve import FlatDiscountCurve
+from ...utils.frequency import FrequencyTypes
 
 ###############################################################################
 
@@ -73,6 +75,22 @@ class CompositeDiscountCurve(DiscountCurve):
             return float(dfs[0])
 
         return dfs
+
+    ###########################################################################
+
+    def bump_parallel(self, bump_size: float):
+        """Return a composite curve whose continuously compounded zero rates
+        are those of this curve plus the bump size. The base class bump reads
+        node discount factors, which a composite curve does not store."""
+
+        bump_curve = FlatDiscountCurve(
+            self.anchor_dt,
+            bump_size,
+            freq_type=FrequencyTypes.CONTINUOUS,
+            curve_dc_type=self.curve_dc_type,
+        )
+
+        return CompositeDiscountCurve(self._children + [bump_curve])
 
     ###########################################################################
 
