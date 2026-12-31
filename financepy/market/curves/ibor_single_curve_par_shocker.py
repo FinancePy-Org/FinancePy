@@ -87,6 +87,7 @@ class IborSingleCurveParShocker:
             bumped_fras,
             bumped_swaps,
             interp_type=self._base_curve._interp_type,
+            curve_dc_type=self._base_curve.curve_dc_type,
             check_refit_flag=self._base_curve.check_refit_flag,
             do_build=True,
             **self._base_curve._optional_interp_params
