@@ -7,6 +7,7 @@ import add_fp_to_path
 
 from financepy.utils.global_types import SwapTypes
 from financepy.utils.date import Date
+from financepy.utils.date_format import DateFormatTypes, set_date_format
 from financepy.utils.day_count import DayCountTypes
 from financepy.utils.frequency import FrequencyTypes
 from financepy.market.curves.cds_curve import CDSCurve
@@ -141,6 +142,7 @@ def load_hetero_spread_curves(value_dt, libor_curve):
 
 def test_cds_tranche():
 
+    set_date_format(DateFormatTypes.US_LONG)
     trade_dt = Date(1, 3, 2007)
     step_in_dt = trade_dt.add_days(1)
     value_dt = trade_dt.add_days(1)

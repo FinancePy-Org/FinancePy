@@ -7,6 +7,7 @@ import add_fp_to_path
 from financepy.utils.global_types import SwapTypes
 from financepy.utils.global_vars import CLEAN, DIRTY
 from financepy.utils.date import Date
+from financepy.utils.date_format import DateFormatTypes, set_date_format
 from financepy.utils.day_count import DayCountTypes
 from financepy.utils.frequency import FrequencyTypes
 from financepy.market.curves.cds_curve import CDSCurve
@@ -220,6 +221,7 @@ def build_full_issuer_curve(value_dt):
 
 def test_dirty_price_cd_swaption():
 
+    set_date_format(DateFormatTypes.US_LONG)
     # This reproduces example on page 38 of Open Gamma note on CDS Option
     trade_dt = Date(5, 2, 2014)
     _, issuer_curve = build_full_issuer_curve(trade_dt)

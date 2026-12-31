@@ -4,6 +4,7 @@ import add_fp_to_path
 
 from financepy.products.bonds.bond_annuity import BondAnnuity
 from financepy.utils.date import Date
+from financepy.utils.date_format import DateFormatTypes, set_date_format
 from financepy.utils.frequency import FrequencyTypes
 from financepy.utils.calendar import CalendarTypes
 from financepy.utils.day_count import DayCountTypes
@@ -20,6 +21,8 @@ test_cases = FinTestCases(__file__, global_test_case_mode)
 def test_bond_annuity():
     """Test"""
 
+    # The golden cash flow dates include the weekday.
+    set_date_format(DateFormatTypes.UK_LONGEST)
     settle_dt = Date(20, 6, 2018)
 
     #   print("==============================================================")
