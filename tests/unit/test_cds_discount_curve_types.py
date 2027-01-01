@@ -72,7 +72,7 @@ def _legs(libor_curve, cds_model):
 
 
 @pytest.mark.parametrize(
-    "cds_model", [CDSModelTypes.OKANE_TURNBULL, CDSModelTypes.ISDA]
+    "cds_model", [CDSModelTypes.MIDPOINT, CDSModelTypes.ISDA]
 )
 @pytest.mark.parametrize("name", CURVES)
 def test_cds_legs_use_the_curve_discount_factors(name, cds_model):

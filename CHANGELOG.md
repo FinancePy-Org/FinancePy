@@ -10,7 +10,7 @@ These are my changes and so do not include Pull Requests which are documented on
 - CDSIndexPortfolio - removed dependency on index_recovery 
 - CDSIndexPortfolio - added intrinsic upfront 
 - CDSIndexPortfolio - sped up spread and hazard rate adjustment functions
-- Remnoved set_plot_style() call from init file in utils
+- Removed set_plot_style() call from init file in utils
 
 29 Dec 2026
 - Added base correlation surface for CDS index tranches
