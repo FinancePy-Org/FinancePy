@@ -48,6 +48,9 @@ def _f_slow(df, *args):
 
 def _f_fast(df, *args):
 
+    if not np.isfinite(df) or df <= 0.0:
+        return 1.0e10
+
     curve, bond_index, mkt_clean_price = args
 
     curve.set_last_df(df)
@@ -347,11 +350,13 @@ class BondBootstrapDiscountCurve(DiscountCurve):
         self._build_curve_using_1d_solver()
         self.check_refit_flag = orig_check_refit_flag
 
+        upper_bound = max(5.0, float(np.max(self._dfs[1:])) * 2.0)
+
         if FAST:
             res = optimize.least_squares(
                 _obj_f_curve_build_ls_fast,
                 self._dfs[1:],
-                bounds=(0, 1.0),
+                bounds=(1.0e-8, upper_bound),
                 ftol=1e-4,
                 xtol=1e-5,
             )
@@ -359,7 +364,7 @@ class BondBootstrapDiscountCurve(DiscountCurve):
             res = optimize.least_squares(
                 _obj_f_curve_build_ls_slow,
                 self._dfs[1:],
-                bounds=(0, 1.0),
+                bounds=(1.0e-8, upper_bound),
                 ftol=1e-4,
                 xtol=1e-5,
             )
