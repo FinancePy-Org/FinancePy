@@ -529,3 +529,29 @@ def test_comparison_with_non_date_returns_not_implemented():
     # Comparing against lists of dates must keep working.
     assert dt == [Date(1, 1, 2024), Date(3, 1, 2024)][0]
     assert dt - [Date(2, 1, 2024), Date(4, 1, 2024)] == [-1, -3]
+
+
+########################################################################################
+
+
+def test_numpy_array_of_dates():
+    """A Date on the left of an array gives an array, as for a list."""
+
+    dt = Date(2, 1, 2024)
+    dates = [Date(1, 1, 2024), Date(2, 1, 2024), Date(4, 1, 2024)]
+    array = np.array(dates)
+
+    for actual, expected in (
+        (dt < array, dt < dates),
+        (dt <= array, dt <= dates),
+        (dt > array, dt > dates),
+        (dt >= array, dt >= dates),
+        (dt == array, dt == dates),
+        (dt != array, dt != dates),
+        (dt - array, dt - dates),
+    ):
+        assert isinstance(actual, np.ndarray)
+        assert actual.tolist() == expected
+
+    assert array[dt < array].tolist() == [Date(4, 1, 2024)]
+    assert (dt != dates) == [True, False, True]
