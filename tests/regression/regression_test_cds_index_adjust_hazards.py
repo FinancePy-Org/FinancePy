@@ -12,7 +12,7 @@ from financepy.market.curves.cds_curve import CDSCurve
 from financepy.market.curves.ibor_single_curve import IborSingleCurve
 from financepy.products.rates.ibor_swap import IborSwap
 from financepy.products.credit.cds import CDS
-from financepy.products.credit.cds_index_portfolio import CDSIndexPortfolio
+from financepy.products.credit.cds_portfolio import CDSPortfolio
 
 from FinTestCases import FinTestCases, global_test_case_mode
 
@@ -125,7 +125,7 @@ def test_perform_cds_index_hazard_rate_adjustment():
 
     # Now determine the average spread of the index
 
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     avg_spd_3yr = cds_index.average_spread(value_dt, step_in_dt, maturity_3yr, issuer_curves) * 10000.0
 
@@ -145,7 +145,7 @@ def test_perform_cds_index_hazard_rate_adjustment():
     # Now determine the intrinsic spread of the index to same maturity dates
     # As the single name CDS contracts
 
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     intrinsic_spd_3yr = cds_index.intrinsic_spread(value_dt, step_in_dt, maturity_3yr, issuer_curves) * 10000.0
 
@@ -180,7 +180,7 @@ def test_perform_cds_index_hazard_rate_adjustment():
 
     start = time.time()
 
-    index_portfolio = CDSIndexPortfolio()
+    index_portfolio = CDSPortfolio()
     adjusted_issuer_curves = index_portfolio.hazard_rate_adjust_intrinsic(
         value_dt,
         issuer_curves,
@@ -202,7 +202,7 @@ def test_perform_cds_index_hazard_rate_adjustment():
     #            adjustedSpread = cds.par_spread(value_dt,adjusted_issuer_curves[m])
     #            test_cases.print(m,str(cds.maturity_dt),"%10.3f"%(unadjustedSpread*10000),"%10.3f" %(adjustedSpread*10000))
 
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     intrinsic_spd_3yr = (
         cds_index.intrinsic_spread(value_dt, step_in_dt, index_maturity_dts[0], adjusted_issuer_curves) * 10000.0

@@ -14,7 +14,7 @@ from financepy.market.curves.ibor_single_curve import IborSingleCurve
 from financepy.products.rates.ibor_swap import IborSwap
 from financepy.products.credit.cds import CDS
 from financepy.products.credit.cds_index_option import CDSIndexOption
-from financepy.products.credit.cds_index_portfolio import CDSIndexPortfolio
+from financepy.products.credit.cds_portfolio import CDSPortfolio
 
 from FinTestCases import FinTestCases, global_test_case_mode
 
@@ -174,7 +174,7 @@ def test_dirty_price_cds_index_option():
 
             index_spreads = [index / 10000.0] * 4
 
-            index_portfolio = CDSIndexPortfolio()
+            index_portfolio = CDSPortfolio()
 
             start = time.time()
 

@@ -1,3 +1,4 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_equity_basket_option 
+Row#  16  WARNING: Calculation time has changed by 60.26  percent. 
 Analysis of  regression_test_equity_basket_option  completed with  0  errors and  44  warnings. 
 NUM LINES: 49 ====> ERRORS: 0  WARNINGS: 44 

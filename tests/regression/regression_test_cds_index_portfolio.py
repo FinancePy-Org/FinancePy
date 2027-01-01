@@ -12,7 +12,7 @@ from financepy.market.curves.cds_curve import CDSCurve
 from financepy.market.curves.ibor_single_curve import IborSingleCurve
 from financepy.products.rates.ibor_swap import IborSwap
 from financepy.products.credit.cds import CDS
-from financepy.products.credit.cds_index_portfolio import CDSIndexPortfolio
+from financepy.products.credit.cds_portfolio import CDSPortfolio
 
 from FinTestCases import FinTestCases, global_test_case_mode
 
@@ -85,7 +85,7 @@ def build_issuer_curve(trade_dt, libor_curve):
 ########################################################################################
 
 
-def test_cds_index_portfolio():
+def test_cds_portfolio():
 
     trade_dt = Date(1, 8, 2007)
     step_in_dt = trade_dt.add_days(1)
@@ -125,7 +125,7 @@ def test_cds_index_portfolio():
 
     # Now determine the average spread of the index
 
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     avg_spd_3yr = cds_index.average_spread(value_dt, step_in_dt, maturity_3yr, issuer_curves) * 10000.0
 
@@ -144,7 +144,7 @@ def test_cds_index_portfolio():
     # Now determine the intrinsic spread of the index to the same maturity
     # dates. As the single name CDS contracts
 
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     intrinsic_spd_3yr = cds_index.intrinsic_spread(value_dt, step_in_dt, maturity_3yr, issuer_curves) * 10000.0
 
@@ -163,5 +163,5 @@ def test_cds_index_portfolio():
 
 ########################################################################################
 
-test_cds_index_portfolio()
+test_cds_portfolio()
 test_cases.compare_test_cases()

@@ -6,7 +6,7 @@ from financepy.utils.date import Date
 from financepy.market.curves.cds_curve import CDSCurve
 from financepy.products.credit.cds import CDS
 from financepy.products.credit.cds_index_option import CDSIndexOption
-from financepy.products.credit.cds_index_portfolio import CDSIndexPortfolio
+from financepy.products.credit.cds_portfolio import CDSPortfolio
 
 from .helpers import build_ibor_curve
 
@@ -90,7 +90,7 @@ def test_dirty_price_cds_index_option():
 
         index_spreads = [index / 10000.0] * 4
 
-        index_portfolio = CDSIndexPortfolio()
+        index_portfolio = CDSPortfolio()
         adjusted_issuer_curves = index_portfolio.hazard_rate_adjust_intrinsic(
             value_dt,
             issuer_curves,

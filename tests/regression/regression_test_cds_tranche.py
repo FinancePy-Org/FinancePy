@@ -14,7 +14,7 @@ from financepy.market.curves.ibor_single_curve import IborSingleCurve
 from financepy.products.rates.ibor_swap import IborSwap
 from financepy.products.credit.cds import CDS
 from financepy.products.credit.cds_tranche import CDSTranche
-from financepy.products.credit.cds_index_portfolio import CDSIndexPortfolio
+from financepy.products.credit.cds_portfolio import CDSPortfolio
 from financepy.products.credit.cds_tranche import DefaultLossDbnAlgoTypes
 
 from FinTestCases import FinTestCases, global_test_case_mode
@@ -175,7 +175,7 @@ def test_cds_tranche():
     upfront = 0.0
     spd = 0.0
 
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     test_cases.banner(
         "==================================================================="

@@ -1,24 +1,3 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_cds_index_adjust_hazards 
-Row#  14  WARNING: Calculation time has changed by -74.67  percent. 
-Row#  16  ERROR -  1  DIFFERENCE(S) IN ROW  16 
-Row#  16  HEADER:  ==> ['HEADER', 'LABEL', 'VALUE'] 
-Row#  16  GOLDEN : ==> RESULTS,ADJUSTED INTRINSIC SPD 3Y,19.99841698 
-Row#  16  COMPARE: ==> RESULTS,ADJUSTED INTRINSIC SPD 3Y,20.00000000 
- 
-Row#  17  ERROR -  1  DIFFERENCE(S) IN ROW  17 
-Row#  17  HEADER:  ==> ['HEADER', 'LABEL', 'VALUE'] 
-Row#  17  GOLDEN : ==> RESULTS,ADJUSTED INTRINSIC SPD 5Y,36.99767556 
-Row#  17  COMPARE: ==> RESULTS,ADJUSTED INTRINSIC SPD 5Y,37.00000186 
- 
-Row#  18  ERROR -  1  DIFFERENCE(S) IN ROW  18 
-Row#  18  HEADER:  ==> ['HEADER', 'LABEL', 'VALUE'] 
-Row#  18  GOLDEN : ==> RESULTS,ADJUSTED INTRINSIC SPD 7Y,49.99612717 
-Row#  18  COMPARE: ==> RESULTS,ADJUSTED INTRINSIC SPD 7Y,50.00000000 
- 
-Row#  19  ERROR -  1  DIFFERENCE(S) IN ROW  19 
-Row#  19  HEADER:  ==> ['HEADER', 'LABEL', 'VALUE'] 
-Row#  19  GOLDEN : ==> RESULTS,ADJUSTED INTRINSIC SPD 10Y,62.99523532 
-Row#  19  COMPARE: ==> RESULTS,ADJUSTED INTRINSIC SPD 10Y,62.99999953 
- 
-Analysis of  regression_test_cds_index_adjust_hazards  completed with  4  errors and  1  warnings. 
-NUM LINES: 20 ====> ERRORS: 4  WARNINGS: 1 
+Analysis of  regression_test_cds_index_adjust_hazards  completed with  0  errors and  1  warnings. 
+NUM LINES: 20 ====> ERRORS: 0  WARNINGS: 1 
