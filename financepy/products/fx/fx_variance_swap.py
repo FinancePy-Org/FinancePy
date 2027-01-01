@@ -147,8 +147,8 @@ class FinFXVarianceSwap:
         if t_mat <= 0.0:
             raise FinError("Valuation date must be before maturity date.")
 
-        r = discount_curve.zero_rate_cc(self.maturity_dt)
-        q = dividend_curve.zero_rate_cc(self.maturity_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.maturity_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.maturity_dt)
 
         s0 = stock_price
         g = np.exp((r - q) * t_mat)

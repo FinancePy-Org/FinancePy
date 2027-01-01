@@ -93,8 +93,8 @@ class FXPowerOption(FXOption):
         check_curve_dt(value_dt, domestic_curve)
         check_curve_dt(value_dt, foreign_curve)
 
-        r_d = domestic_curve.zero_rate_cc(self.expiry_dt)
-        r_f = foreign_curve.zero_rate_cc(self.expiry_dt)
+        r_d = domestic_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        r_f = foreign_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
         k = self.strike_fx_rate
         s0 = spot_fx_rate
         n = self.power
@@ -133,8 +133,8 @@ class FXPowerOption(FXOption):
         check_curve_dt(value_dt, domestic_curve)
         check_curve_dt(value_dt, foreign_curve)
 
-        r_d = domestic_curve.zero_rate_cc(self.expiry_dt)
-        r_f = foreign_curve.zero_rate_cc(self.expiry_dt)
+        r_d = domestic_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        r_f = foreign_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
         k = self.strike_fx_rate
         s0 = spot_fx_rate
         n = self.power
@@ -181,8 +181,8 @@ class FXPowerOption(FXOption):
         check_curve_dt(value_dt, foreign_curve)
         check_shapes(spot_fx_rate, self.strike_fx_rate, t_exp)
 
-        r_d = domestic_curve.zero_rate_cc(self.expiry_dt)
-        r_f = foreign_curve.zero_rate_cc(self.expiry_dt)
+        r_d = domestic_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        r_f = foreign_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         if isinstance(spot_fx_rate, (list, np.ndarray)):
             s_arr = np.asarray(spot_fx_rate, dtype=float)
@@ -262,8 +262,8 @@ class FXPowerOption(FXOption):
         if num_paths <= 0:
             raise FinError("Number of paths must be positive")
 
-        r_d = domestic_curve.zero_rate_cc(self.expiry_dt)
-        r_f = foreign_curve.zero_rate_cc(self.expiry_dt)
+        r_d = domestic_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        r_f = foreign_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         s0 = float(spot_fx_rate)
         k = float(self.strike_fx_rate)

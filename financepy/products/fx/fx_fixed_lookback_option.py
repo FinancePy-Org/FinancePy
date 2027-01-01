@@ -62,11 +62,11 @@ class FXFixedLookbackOption(FXLookbackOption):
         check_curve_dt(value_dt, domestic_curve)
         check_curve_dt(value_dt, foreign_curve)
 
-        df = domestic_curve.df(self.expiry_dt)
-        dq = foreign_curve.df(self.expiry_dt)
+        df = domestic_curve.df(self.expiry_dt) / domestic_curve.df(value_dt)
+        dq = foreign_curve.df(self.expiry_dt) / foreign_curve.df(value_dt)
 
-        r_d = domestic_curve.zero_rate_cc(self.expiry_dt)
-        r_f = foreign_curve.zero_rate_cc(self.expiry_dt)
+        r_d = domestic_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        r_f = foreign_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         v = volatility
         s0 = stock_price
@@ -157,8 +157,8 @@ class FXFixedLookbackOption(FXLookbackOption):
         check_curve_dt(value_dt, domestic_curve)
         check_curve_dt(value_dt, foreign_curve)
 
-        r_d = domestic_curve.zero_rate_cc(self.expiry_dt)
-        r_f = foreign_curve.zero_rate_cc(self.expiry_dt)
+        r_d = domestic_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        r_f = foreign_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
         s0 = spot_fx_rate
         mu = r_d - r_f
 

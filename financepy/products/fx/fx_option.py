@@ -117,15 +117,19 @@ class FXOption:
 
         next_dt = value_dt.add_days(1)
 
-        domestic_curve.anchor_dt = next_dt
-        foreign_curve.anchor_dt = next_dt
+        old_domestic_anchor_dt = domestic_curve.anchor_dt
+        old_foreign_anchor_dt = foreign_curve.anchor_dt
+
+        # The curves move with the valuation date, also if they start before it.
+        domestic_curve.anchor_dt = old_domestic_anchor_dt.add_days(1)
+        foreign_curve.anchor_dt = old_foreign_anchor_dt.add_days(1)
 
         try:
             v_bumped = self.value(next_dt, spot_fx_rate, domestic_curve, foreign_curve, model, **kwargs)
         finally:
-            # Always reset the value dates, even if the valuation raises
-            domestic_curve.anchor_dt = value_dt
-            foreign_curve.anchor_dt = value_dt
+            # Always restore the curves, even if the valuation raises
+            domestic_curve.anchor_dt = old_domestic_anchor_dt
+            foreign_curve.anchor_dt = old_foreign_anchor_dt
 
         # Careful the bump here is not BUMP
         bump = 1.0 / G_DAYS_IN_YEAR

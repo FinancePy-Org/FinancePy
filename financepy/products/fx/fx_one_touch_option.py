@@ -192,9 +192,9 @@ class FXOneTouchOption(FXOption):
 
         sqrt_t_exp = np.sqrt(t_exp)
 
-        df = domestic_curve.df(self.expiry_dt)
-        r_d = domestic_curve.zero_rate_cc(self.expiry_dt)
-        r_f = foreign_curve.zero_rate_cc(self.expiry_dt)
+        df = domestic_curve.df(self.expiry_dt) / domestic_curve.df(value_dt)
+        r_d = domestic_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        r_f = foreign_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         v = model.volatility
         v = max(v, 1e-6)
@@ -441,8 +441,8 @@ class FXOneTouchOption(FXOption):
         check_curve_dt(value_dt, domestic_curve)
         check_curve_dt(value_dt, foreign_curve)
 
-        r_d = domestic_curve.zero_rate_cc_t(t_exp)
-        r_f = foreign_curve.zero_rate_cc_t(t_exp)
+        r_d = domestic_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        r_f = foreign_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         num_time_steps = int(t_exp * num_steps_per_year) + 1
         dt = t_exp / num_time_steps

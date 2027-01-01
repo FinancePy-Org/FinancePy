@@ -216,7 +216,7 @@ class FXRainbowOption(FXOption):
         # Use result by Stulz (1982) given by Haug Page 211
         t_exp = option_years(value_dt, self.expiry_dt)
 
-        r = domestic_curve.zero_rate_cc(self.expiry_dt)
+        r = domestic_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         q1 = foreign_rates[0]
         q2 = foreign_rates[1]
@@ -297,7 +297,7 @@ class FXRainbowOption(FXOption):
 
         self.validate(stock_prices, foreign_rates, volatilities, betas)
 
-        r = discount_curve.zero_rate_cc(expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, expiry_dt)
 
         v = value_mc_fast(
             t_exp,
