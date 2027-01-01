@@ -230,9 +230,10 @@ def lmm_fwd_fwd_correlation(num_fwds, num_paths, i_time, fwds):
             covii = avgfwdifwdi - avgfwdi * avgfwdi
             covjj = avgfwdjfwdj - avgfwdj * avgfwdj
             covij = avgfwdifwdj - avgfwdi * avgfwdj
-            corr = covij / np.sqrt(covii * covjj)
+            denom_sq = covii * covjj
 
-            if abs(covii * covjj) > 1e-20:
+            if covii > 0.0 and covjj > 0.0 and denom_sq > 1e-20:
+                corr = covij / np.sqrt(denom_sq)
                 fwd_corr[i_fwd - i_time][j_fwd - i_time] = corr
                 fwd_corr[j_fwd - i_time][i_fwd - i_time] = corr
             else:
@@ -251,32 +252,48 @@ def lmm_fwd_fwd_correlation(num_fwds, num_paths, i_time, fwds):
     fastmath=True,
 )
 def lmm_price_caps_black(fwd0, vol_caplet, p, k, taus):
-    """Price a strip of capfloorlets using Black's model using the time grid
-    of the LMM model. The prices can be compared with the LMM model prices."""
+    """Price a strip of p caplets using Black's model at strike k on the time
+    grid of the LMM model. Caplet i fixes at T_i = sum(taus[0:i]) and pays at
+    T_i+1, matching the indexing of lmm_cap_flr_pricer."""
 
-    caplet = np.zeros(p + 1)
-    disc_fwd = np.zeros(p + 1)
+    if p <= 0:
+        raise FinError("Number of caplets p must be positive.")
+
+    if p > len(fwd0) or p > len(vol_caplet) or p > len(taus):
+        raise FinError("Number of caplets p exceeds input vector length.")
 
     if k <= 0.0:
-        raise FinError("Negative strike not allowed.")
+        raise FinError("Negative or zero strike not allowed.")
 
-    # Set up initial term structure
+    caplet = np.zeros(p)
+    disc_fwd = np.zeros(p)
+
+    # Set up initial discount factors P(0, T_i+1)
     disc_fwd[0] = 1.0 / (1.0 + fwd0[0] * taus[0])
     for i in range(1, p):
         disc_fwd[i] = disc_fwd[i - 1] / (1.0 + fwd0[i] * taus[i])
 
-    # Price ATM caplets
+    # Caplet 0 fixes today at T_0 = 0 so it is worth its discounted intrinsic value
+    intrinsic_0 = max(fwd0[0] - k, 0.0)
+    caplet[0] = intrinsic_0 * taus[0] * disc_fwd[0]
+
+    # Price caplets fixing at T_i = sum(taus[0:i]) for i = 1 .. p - 1
     t_exp = 0.0
 
-    for i in range(1, p):  # 1 to p-1
+    for i in range(1, p):
 
-        k = fwd0[i]
-        t_exp += taus[i]
+        t_exp += taus[i - 1]
         vol = vol_caplet[i]
         f = fwd0[i]
-        d1 = (np.log(f / k) + vol * vol * t_exp / 2.0) / vol / np.sqrt(t_exp)
-        d2 = d1 - vol * np.sqrt(t_exp)
-        caplet[i] = (f * normcdf(d1) - k * normcdf(d2)) * taus[i] * disc_fwd[i]
+
+        if vol <= 0.0:
+            intrinsic = max(f - k, 0.0)
+            caplet[i] = intrinsic * taus[i] * disc_fwd[i]
+        else:
+            sd = vol * np.sqrt(t_exp)
+            d1 = (np.log(f / k) + 0.5 * sd * sd) / sd
+            d2 = d1 - sd
+            caplet[i] = (f * normcdf(d1) - k * normcdf(d2)) * taus[i] * disc_fwd[i]
 
     return caplet
 
@@ -729,57 +746,43 @@ def lmm_swap_pricer(cpn, num_periods, num_paths, fwd0, fwds, taus):
     max_paths = len(fwds)
     max_fwds = len(fwds[0])
 
+    if num_periods <= 0:
+        raise FinError("NumPeriods must be positive.")
+
     if num_periods > max_fwds:
         raise FinError("NumPeriods > num_fwds")
+
+    if num_paths <= 0:
+        raise FinError("NumPaths must be positive.")
 
     if num_paths > max_paths:
         raise FinError("NumPaths > MaxPaths")
 
-    df = np.zeros(max_fwds)
-    numeraire = np.zeros(max_fwds)
     sum_fixed = 0.0
-    sun_float = 0.0
-    fixed_flows = np.zeros(max_fwds)
-    float_flows = np.zeros(max_fwds)
-
-    # Set up initial term structure
-    df[0] = 1.0 / (1.0 + fwd0[0] * taus[0])
-    for ix in range(1, max_fwds):
-        df[ix] = df[ix - 1] / (1.0 + fwd0[ix] * taus[ix])
+    sum_float = 0.0
+    sum_pv01 = 0.0
 
     for i_path in range(0, num_paths):
 
-        period_roll = 1.0
-        libor = fwds[i_path, 0, 0]
-        float_flows[0] = libor * taus[0]
-        fixed_flows[0] = cpn * taus[0]
-        numeraire[0] = 1.0 / df[0]
+        numeraire = 1.0
 
-        for j in range(1, num_periods):  # TIME LOOP
+        for j in range(0, num_periods):
 
             libor = fwds[i_path, j, j]
-
-            if j == 1:
-                fixed_flows[j] = cpn * taus[j]
-                float_flows[j] = libor * taus[j]
-            else:
-                fixed_flows[j] = fixed_flows[j - 1] * period_roll + cpn * taus[j]
-                float_flows[j] = float_flows[j - 1] * period_roll + libor * taus[j]
-
             period_roll = 1.0 + libor * taus[j]
-            numeraire[j] = numeraire[j - 1] * period_roll
+            numeraire *= period_roll
 
-        for i_fwd in range(0, num_periods):
-            sun_float += float_flows[i_fwd] / numeraire[i_fwd]
-            sum_fixed += fixed_flows[i_fwd] / numeraire[i_fwd]
+            sum_float += libor * taus[j] / numeraire
+            sum_pv01 += taus[j] / numeraire
 
-    sun_float /= num_paths
-    sum_fixed /= num_paths
-    v = sum_fixed - sun_float
-    pv01 = sum_fixed / cpn
-    swap_rate = sun_float / pv01
+    sum_float /= num_paths
+    sum_pv01 /= num_paths
+    sum_fixed = cpn * sum_pv01
 
-    print("FLOAT LEG:", sun_float)
+    v = sum_fixed - sum_float
+    swap_rate = sum_float / sum_pv01
+
+    print("FLOAT LEG:", sum_float)
     print("FIXED LEG:", sum_fixed)
     print("SWAP RATE:", swap_rate)
     print("NET VALUE:", v)
