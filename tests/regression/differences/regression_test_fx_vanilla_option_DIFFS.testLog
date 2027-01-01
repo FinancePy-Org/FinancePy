@@ -4,6 +4,21 @@ Row#  6  HEADER:  ==> ['HEADER', 'value', 'delta']
 Row#  6  GOLDEN : ==> RESULTS,0.06001386,0.36708164 
 Row#  6  COMPARE: ==> RESULTS,0.06001386,0.36649457 
  
+Row#  9  ERROR -  1  DIFFERENCE(S) IN ROW  9 
+Row#  9  HEADER:  ==> ['HEADER', 'NUMPATHS', 'VALUE_BS', 'VALUE_MC'] 
+Row#  9  GOLDEN : ==> RESULTS,20000,0.04272656,0.04296751 
+Row#  9  COMPARE: ==> RESULTS,20000,0.04272656,0.04275713 
+ 
+Row#  10  ERROR -  1  DIFFERENCE(S) IN ROW  10 
+Row#  10  HEADER:  ==> ['HEADER', 'NUMPATHS', 'VALUE_BS', 'VALUE_MC'] 
+Row#  10  GOLDEN : ==> RESULTS,40000,0.04272656,0.04264803 
+Row#  10  COMPARE: ==> RESULTS,40000,0.04272656,0.04299067 
+ 
+Row#  12  ERROR -  1  DIFFERENCE(S) IN ROW  12 
+Row#  12  HEADER:  ==> ['HEADER', 'NUMPATHS', 'VALUE_BS', 'VALUE_MC'] 
+Row#  12  GOLDEN : ==> RESULTS,160000,0.04272656,0.04272900 
+Row#  12  COMPARE: ==> RESULTS,160000,0.04272656,0.04289355 
+ 
 Row#  183  ERROR -  1  DIFFERENCE(S) IN ROW  183 
 Row#  183  HEADER:  ==> ['HEADER', 'spot fx rate', 'value'] 
 Row#  183  GOLDEN : ==> RESULTS,104.88488488,911995.72131510 
@@ -2169,5 +2184,5 @@ Row#  615  HEADER:  ==> ['HEADER', 'spot fx rate', 'value']
 Row#  615  GOLDEN : ==> RESULTS,200.02002002,4465470185.37852764 
 Row#  615  COMPARE: ==> RESULTS,200.02002002,4465470185.37862873 
  
-Analysis of  regression_test_fx_vanilla_option  completed with  434  errors and  0  warnings. 
-NUM LINES: 1070 ====> ERRORS: 434  WARNINGS: 0 
+Analysis of  regression_test_fx_vanilla_option  completed with  437  errors and  0  warnings. 
+NUM LINES: 1070 ====> ERRORS: 437  WARNINGS: 0 

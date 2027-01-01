@@ -299,6 +299,7 @@ financepy.products.credit.cds_tranche
 <div><code>ADJUSTED_BINOMIAL</code> = <code>2</code></div>
 <div><code>GAUSSIAN</code> = <code>3</code></div>
 <div><code>LHP</code> = <code>4</code></div>
+<div><code>SADDLEPOINT</code> = <code>5</code></div>
 </div>
 
 </section>
@@ -344,12 +345,12 @@ financepy.products.credit.cds_tranche
 value_bc(
     self,
     value_dt: Date,
-    issuer_curves: list[financepy.market.curves.discount_curve.DiscountCurve],
+    issuer_curves: list[financepy.market.curves.cds_curve.CDSCurve],
     upfront,
     running_cpn: float,
     corr1,
-    corr2,
-    num_points: int = 50,
+    corr2 = None,
+    num_points: int = 32,
     algorithm: DefaultLossDbnAlgoTypes = &lt;DefaultLossDbnAlgoTypes.RECURSION: 1&gt;,
 )
 </code>
@@ -358,6 +359,68 @@ value_bc(
 
 
 <p><em>No description available.</em></p>
+
+</div>
+
+<div class="member">
+
+<h4>scenario_analysis</h4>
+
+
+<div class="signature">
+
+<code>
+scenario_analysis(
+    self,
+    num_credits: int,
+    annual_default_rate: float,
+    recovery_rate: float,
+    upfront: float = 0.0,
+    amortise: bool = True,
+)
+</code>
+
+</div>
+
+
+<div class="docstring">Generate deterministic tranche cash flows assuming a
+constant annual default fraction (linear cumulative defaults)
+and recovery rate.
+
+Positive cash flows are receipts by the holder.
+Negative cash flows are payments by the holder.
+
+Credit events are grouped into coupon periods.
+Premium accrual on reductions in tranche notional is
+approximated using the midpoint of the coupon period.
+
+Results are reported using ValuationLog.</div>
+
+</div>
+
+<div class="member">
+
+<h4>adjusted_tranche_points</h4>
+
+
+<div class="signature">
+
+<code>
+adjusted_tranche_points(
+    k1: float,
+    k2: float,
+    portfolio_loss: float,
+    portfolio_recovery: float,
+)
+</code>
+
+</div>
+
+
+<div class="docstring">Return adjusted attachment and detachment points
+and the remaining fraction of original tranche notional.
+
+All inputs are relative to original portfolio notional.</div>
 
 </div>
 

@@ -1,5 +1,25 @@
 ## CHANGE LOG
+These are my changes and so do not include Pull Requests which are documented on Github. 
 
+1 Jan 2027
+- Regenerated doc files
+- Renamed OKANE_TURNBULL to MIDPOINT CDS Model
+- GaussCopula_One_Factor code improvements 
+- Indep_Loss_Dbn_Builder code improvements - faster recursion 
+- CDS code switched to new model names 
+- CDSIndexPortfolio - removed dependency on index_recovery 
+- CDSIndexPortfolio - added intrinsic upfront 
+- CDSIndexPortfolio - sped up spread and hazard rate adjustment functions
+- Remnoved set_plot_style() call from init file in utils
+
+29 Dec 2026
+- Added base correlation surface for CDS index tranches
+- Added compound correlation surface for CDS index tranches
+- Improved gauss_copula_lhp 
+- Added gauss_copula_saddlepoint 
+- Cleaned up CDSIndexPortfolio class 
+- Added choice of fast approximate models to CDS tranche
+- 
 2 Dec 2026
 - Renamed all df_dates to df_dts in line with avoidance of word date
 - Renamed all cal_type to calendar_type

@@ -1,4 +1,18 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_equity_digital_option 
-Row#  5  WARNING: Calculation time has changed by 56.40  percent. 
-Analysis of  regression_test_equity_digital_option  completed with  0  errors and  4  warnings. 
-NUM LINES: 6 ====> ERRORS: 0  WARNINGS: 4 
+Row#  2  ERROR -  1  DIFFERENCE(S) IN ROW  2 
+Row#  2  HEADER:  ==> ['HEADER', 'NumLoops', 'ValueBS', 'ValueMC', 'TIME'] 
+Row#  2  GOLDEN : ==> RESULTS,10000,0.46929021,0.46957441,0.00059509 
+Row#  2  COMPARE: ==> RESULTS,10000,0.46929021,0.46886098,0.00040245 
+ 
+Row#  3  ERROR -  1  DIFFERENCE(S) IN ROW  3 
+Row#  3  HEADER:  ==> ['HEADER', 'NumLoops', 'ValueBS', 'ValueMC', 'TIME'] 
+Row#  3  GOLDEN : ==> RESULTS,20000,0.46929021,0.46974087,0.00104618 
+Row#  3  COMPARE: ==> RESULTS,20000,0.46929021,0.46943172,0.00057435 
+ 
+Row#  4  ERROR -  1  DIFFERENCE(S) IN ROW  4 
+Row#  4  HEADER:  ==> ['HEADER', 'NumLoops', 'ValueBS', 'ValueMC', 'TIME'] 
+Row#  4  GOLDEN : ==> RESULTS,40000,0.46929021,0.46940794,0.00187755 
+Row#  4  COMPARE: ==> RESULTS,40000,0.46929021,0.46924148,0.00098634 
+ 
+Analysis of  regression_test_equity_digital_option  completed with  3  errors and  4  warnings. 
+NUM LINES: 6 ====> ERRORS: 3  WARNINGS: 4 

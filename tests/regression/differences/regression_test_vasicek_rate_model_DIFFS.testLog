@@ -1,9 +1,3 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_vasicek_rate_model 
-Row#  14  WARNING: Calculation time has changed by 57.20  percent. 
-Row#  16  WARNING: Calculation time has changed by 67.07  percent. 
-Row#  18  WARNING: Calculation time has changed by 56.66  percent. 
-Row#  19  WARNING: Calculation time has changed by 59.35  percent. 
-Row#  20  WARNING: Calculation time has changed by 56.85  percent. 
-Row#  21  WARNING: Calculation time has changed by 55.74  percent. 
 Analysis of  regression_test_vasicek_rate_model  completed with  0  errors and  21  warnings. 
 NUM LINES: 23 ====> ERRORS: 0  WARNINGS: 21 

@@ -1,5 +1,5 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_cds_index_adjust_hazards 
-Row#  14  WARNING: Calculation time has changed by -50.41  percent. 
+Row#  14  WARNING: Calculation time has changed by -74.67  percent. 
 Row#  16  ERROR -  1  DIFFERENCE(S) IN ROW  16 
 Row#  16  HEADER:  ==> ['HEADER', 'LABEL', 'VALUE'] 
 Row#  16  GOLDEN : ==> RESULTS,ADJUSTED INTRINSIC SPD 3Y,19.99841698 

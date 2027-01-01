@@ -16,8 +16,7 @@ from .helpers import *
 from .math import *
 from .schedule import *
 from .error import *
+from .plot_style import *
 
 __all__ = [name for name in globals() if not name.startswith("_")]
 
-from .plot_style import *
-set_plot_style()

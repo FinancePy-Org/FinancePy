@@ -335,6 +335,37 @@ american_value(
 
 </div>
 
+<div class="member">
+
+<h3>crr_tree_greeks</h3>
+
+<div class="signature">
+
+<code>
+crr_tree_greeks(
+    spot_price: float,
+    time_to_expiry: float,
+    strike_price: float,
+    risk_free_rate: float,
+    dividend_rate: float,
+    volatility: float,
+    opt_type: OptionTypes,
+    algo_type: BlackScholesAlgorithmTypes = &lt;BlackScholesAlgorithmTypes.DEFAULT: 0&gt;,
+    **params,
+) -&gt; dict | None
+</code>
+
+</div>
+
+<div class="docstring">Delta, gamma and theta read from the nodes of the CRR tree that
+american_value uses for the same arguments, or None if it does not use one.
+
+The price from a CRR tree is piecewise linear in the spot, so bumping the
+spot by less than the node spacing does not measure its curvature. Theta
+is the change in value per year as time passes.</div>
+
+</div>
+
 <div class="generated">
 
 Generated automatically from the FinancePy source code.

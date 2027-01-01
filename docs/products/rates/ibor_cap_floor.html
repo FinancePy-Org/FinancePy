@@ -357,8 +357,11 @@ value(
 
 
 <div class="docstring">Value the cap or floor using the chosen model which specifies
-the volatility of the Ibor rate to the cap start date. Bachelier and
-NormalSABR permit negative strikes.</div>
+the volatility of the Ibor rate to the cap start date. Bachelier,
+NormalSABR and the shifted models permit negative strikes.
+
+A valuation date inside an accrual period needs last_fixing, since the
+rate for that period was fixed before the curve begins.</div>
 
 </div>
 

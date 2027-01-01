@@ -281,7 +281,7 @@ class CDSFixedRecovery(CDS):
                 "valuation date."
             )
 
-        eff_dt = self._get_eff_dt(value_dt, CDSModelTypes.OKANE_TURNBULL)
+        eff_dt = self._get_eff_dt(value_dt, CDSModelTypes.MIDPOINT)
 
         t_eff = (eff_dt - value_dt) / G_DAYS_IN_YEAR
 

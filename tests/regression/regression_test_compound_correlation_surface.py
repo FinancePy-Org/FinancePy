@@ -159,7 +159,6 @@ def build_adjusted_heterogeneous_curves(ibor_curve, index_spreads):
         index_coupons,
         index_upfronts,
         INDEX_DATES,
-        RECOVERY_RATE,
     )
 
     # Calculate intrinsic spreads after adjustment

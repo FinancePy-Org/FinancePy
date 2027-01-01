@@ -156,8 +156,7 @@ def test_cds_index_spread_adjust_intrinsic_reprices_index():
     cds_index = CDSIndexPortfolio()
 
     adjusted_curves = cds_index.spread_adjust_intrinsic(
-        value_dt, issuer_curves, index_cpns, index_upfronts, maturity_dts, 0.4
-    )
+        value_dt, issuer_curves, index_cpns, index_upfronts, maturity_dts)
 
     for mat_dt, cpn in zip(maturity_dts, index_cpns):
         before = cds_index.intrinsic_spread(value_dt, step_in_dt, mat_dt, issuer_curves)
@@ -168,8 +167,8 @@ def test_cds_index_spread_adjust_intrinsic_reprices_index():
     # With a non-zero upfront the adjusted curves must reprice the index value
     index_upfronts = [0.01, -0.005]
     adjusted_curves = cds_index.spread_adjust_intrinsic(
-        value_dt, issuer_curves, index_cpns, index_upfronts, maturity_dts, 0.4
-    )
+        value_dt, issuer_curves, index_cpns, index_upfronts, maturity_dts)
+
     for mat_dt, cpn, upfront in zip(maturity_dts, index_cpns, index_upfronts):
         index_cds = CDS(value_dt, mat_dt, cpn)
         clean_values = [index_cds.value(value_dt, c, 0.4)[1] for c in adjusted_curves]

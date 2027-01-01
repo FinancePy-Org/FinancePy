@@ -1,3 +1,3007 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_calendar 
-Analysis of  regression_test_calendar  completed with  0  errors and  0  warnings. 
-NUM LINES: 4294 ====> ERRORS: 0  WARNINGS: 0 
+File lengths not the same 
+Number of COMPARE lines:  4382 
+Number of GOLDEN lines:  4307 
+ERROR: Mismatch in number of fields 
+Row#  1199  ERROR -  1  DIFFERENCE(S) IN ROW  1199 
+Row#  1199  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1199  GOLDEN : ==> BANNER,=============================== 
+Row#  1199  COMPARE: ==> RESULTS,CANADA,TUE DEC 28 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1200  ERROR -  1  DIFFERENCE(S) IN ROW  1200 
+Row#  1200  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1200  GOLDEN : ==> RESULTS,CANADA,SAT JAN 01 2022 
+Row#  1200  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1213  ERROR -  1  DIFFERENCE(S) IN ROW  1213 
+Row#  1213  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1213  GOLDEN : ==> BANNER,=============================== 
+Row#  1213  COMPARE: ==> RESULTS,CANADA,MON DEC 26 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1215  ERROR -  1  DIFFERENCE(S) IN ROW  1215 
+Row#  1215  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1215  GOLDEN : ==> RESULTS,CANADA,MON JAN 02 2023 
+Row#  1215  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1228  ERROR -  1  DIFFERENCE(S) IN ROW  1228 
+Row#  1228  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1228  GOLDEN : ==> BANNER,=============================== 
+Row#  1228  COMPARE: ==> RESULTS,CANADA,SAT NOV 11 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1232  ERROR -  1  DIFFERENCE(S) IN ROW  1232 
+Row#  1232  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1232  GOLDEN : ==> RESULTS,CANADA,MON MAY 20 2024 
+Row#  1232  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1240  ERROR -  1  DIFFERENCE(S) IN ROW  1240 
+Row#  1240  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1240  GOLDEN : ==> BANNER,=============================== 
+Row#  1240  COMPARE: ==> RESULTS,CANADA,MON SEP 30 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1245  ERROR -  1  DIFFERENCE(S) IN ROW  1245 
+Row#  1245  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1245  GOLDEN : ==> RESULTS,CANADA,TUE JUL 01 2025 
+Row#  1245  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1252  ERROR -  1  DIFFERENCE(S) IN ROW  1252 
+Row#  1252  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1252  GOLDEN : ==> BANNER,=============================== 
+Row#  1252  COMPARE: ==> RESULTS,CANADA,MON SEP 01 2025 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1258  ERROR -  1  DIFFERENCE(S) IN ROW  1258 
+Row#  1258  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1258  GOLDEN : ==> RESULTS,CANADA,MON AUG 03 2026 
+Row#  1258  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1265  ERROR -  1  DIFFERENCE(S) IN ROW  1265 
+Row#  1265  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1265  GOLDEN : ==> BANNER,=============================== 
+Row#  1265  COMPARE: ==> RESULTS,CANADA,MON SEP 07 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1272  ERROR -  1  DIFFERENCE(S) IN ROW  1272 
+Row#  1272  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1272  GOLDEN : ==> RESULTS,CANADA,MON SEP 06 2027 
+Row#  1272  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1279  ERROR -  1  DIFFERENCE(S) IN ROW  1279 
+Row#  1279  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1279  GOLDEN : ==> BANNER,=============================== 
+Row#  1279  COMPARE: ==> RESULTS,CANADA,MON SEP 06 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1287  ERROR -  1  DIFFERENCE(S) IN ROW  1287 
+Row#  1287  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1287  GOLDEN : ==> RESULTS,CANADA,MON AUG 07 2028 
+Row#  1287  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1294  ERROR -  1  DIFFERENCE(S) IN ROW  1294 
+Row#  1294  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1294  GOLDEN : ==> BANNER,=============================== 
+Row#  1294  COMPARE: ==> RESULTS,CANADA,MON JUL 03 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1304  ERROR -  1  DIFFERENCE(S) IN ROW  1304 
+Row#  1304  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1304  GOLDEN : ==> RESULTS,CANADA,SUN NOV 11 2029 
+Row#  1304  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1308  ERROR -  1  DIFFERENCE(S) IN ROW  1308 
+Row#  1308  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1308  GOLDEN : ==> BANNER,=============================== 
+Row#  1308  COMPARE: ==> RESULTS,CANADA,MON MAY 21 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1321  ERROR -  1  DIFFERENCE(S) IN ROW  1321 
+Row#  1321  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1321  GOLDEN : ==> BANNER,=============================== 
+Row#  1321  COMPARE: ==> RESULTS,CANADA,TUE JAN 01 2030 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  1322  ERROR -  1  DIFFERENCE(S) IN ROW  1322 
+Row#  1322  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1322  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  1322  COMPARE: ==> RESULTS,CANADA,MON FEB 18 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1324  ERROR -  1  DIFFERENCE(S) IN ROW  1324 
+Row#  1324  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1324  GOLDEN : ==> BANNER,=============================== 
+Row#  1324  COMPARE: ==> RESULTS,CANADA,MON MAY 20 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1333  ERROR -  1  DIFFERENCE(S) IN ROW  1333 
+Row#  1333  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1333  GOLDEN : ==> RESULTS,FRANCE,SUN AUG 15 2021 
+Row#  1333  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1334  ERROR -  1  DIFFERENCE(S) IN ROW  1334 
+Row#  1334  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1334  GOLDEN : ==> RESULTS,FRANCE,MON NOV 01 2021 
+Row#  1334  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT RESULTS HEADER 
+Row#  1335  ERROR -  1  DIFFERENCE(S) IN ROW  1335 
+Row#  1335  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1335  GOLDEN : ==> RESULTS,FRANCE,THU NOV 11 2021 
+Row#  1335  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1337  ERROR -  1  DIFFERENCE(S) IN ROW  1337 
+Row#  1337  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1337  GOLDEN : ==> RESULTS,FRANCE,SUN DEC 26 2021 
+Row#  1337  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1338  ERROR -  1  DIFFERENCE(S) IN ROW  1338 
+Row#  1338  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1338  GOLDEN : ==> BANNER,=============================== 
+Row#  1338  COMPARE: ==> RESULTS,FRANCE,FRI JAN 01 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1351  ERROR -  1  DIFFERENCE(S) IN ROW  1351 
+Row#  1351  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1351  GOLDEN : ==> RESULTS,FRANCE,MON DEC 26 2022 
+Row#  1351  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1352  ERROR -  1  DIFFERENCE(S) IN ROW  1352 
+Row#  1352  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1352  GOLDEN : ==> BANNER,=============================== 
+Row#  1352  COMPARE: ==> RESULTS,FRANCE,SAT JAN 01 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1365  ERROR -  1  DIFFERENCE(S) IN ROW  1365 
+Row#  1365  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1365  GOLDEN : ==> RESULTS,FRANCE,TUE DEC 26 2023 
+Row#  1365  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1366  ERROR -  1  DIFFERENCE(S) IN ROW  1366 
+Row#  1366  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1366  GOLDEN : ==> BANNER,=============================== 
+Row#  1366  COMPARE: ==> RESULTS,FRANCE,SUN JAN 01 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1379  ERROR -  1  DIFFERENCE(S) IN ROW  1379 
+Row#  1379  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1379  GOLDEN : ==> RESULTS,FRANCE,THU DEC 26 2024 
+Row#  1379  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1380  ERROR -  1  DIFFERENCE(S) IN ROW  1380 
+Row#  1380  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1380  GOLDEN : ==> BANNER,=============================== 
+Row#  1380  COMPARE: ==> RESULTS,FRANCE,MON JAN 01 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1393  ERROR -  1  DIFFERENCE(S) IN ROW  1393 
+Row#  1393  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1393  GOLDEN : ==> RESULTS,FRANCE,FRI DEC 26 2025 
+Row#  1393  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1394  ERROR -  1  DIFFERENCE(S) IN ROW  1394 
+Row#  1394  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1394  GOLDEN : ==> BANNER,=============================== 
+Row#  1394  COMPARE: ==> RESULTS,FRANCE,WED JAN 01 2025 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1407  ERROR -  1  DIFFERENCE(S) IN ROW  1407 
+Row#  1407  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1407  GOLDEN : ==> RESULTS,FRANCE,SAT DEC 26 2026 
+Row#  1407  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1408  ERROR -  1  DIFFERENCE(S) IN ROW  1408 
+Row#  1408  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1408  GOLDEN : ==> BANNER,=============================== 
+Row#  1408  COMPARE: ==> RESULTS,FRANCE,THU JAN 01 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1421  ERROR -  1  DIFFERENCE(S) IN ROW  1421 
+Row#  1421  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1421  GOLDEN : ==> RESULTS,FRANCE,SUN DEC 26 2027 
+Row#  1421  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1422  ERROR -  1  DIFFERENCE(S) IN ROW  1422 
+Row#  1422  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1422  GOLDEN : ==> BANNER,=============================== 
+Row#  1422  COMPARE: ==> RESULTS,FRANCE,FRI JAN 01 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1435  ERROR -  1  DIFFERENCE(S) IN ROW  1435 
+Row#  1435  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1435  GOLDEN : ==> RESULTS,FRANCE,TUE DEC 26 2028 
+Row#  1435  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1436  ERROR -  1  DIFFERENCE(S) IN ROW  1436 
+Row#  1436  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1436  GOLDEN : ==> BANNER,=============================== 
+Row#  1436  COMPARE: ==> RESULTS,FRANCE,SAT JAN 01 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1449  ERROR -  1  DIFFERENCE(S) IN ROW  1449 
+Row#  1449  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1449  GOLDEN : ==> RESULTS,FRANCE,WED DEC 26 2029 
+Row#  1449  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1450  ERROR -  1  DIFFERENCE(S) IN ROW  1450 
+Row#  1450  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1450  GOLDEN : ==> BANNER,=============================== 
+Row#  1450  COMPARE: ==> RESULTS,FRANCE,MON JAN 01 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1463  ERROR -  1  DIFFERENCE(S) IN ROW  1463 
+Row#  1463  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1463  GOLDEN : ==> RESULTS,FRANCE,THU DEC 26 2030 
+Row#  1463  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1464  ERROR -  1  DIFFERENCE(S) IN ROW  1464 
+Row#  1464  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1464  GOLDEN : ==> BANNER,=============================== 
+Row#  1464  COMPARE: ==> RESULTS,FRANCE,TUE JAN 01 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1465  ERROR -  1  DIFFERENCE(S) IN ROW  1465 
+Row#  1465  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1465  GOLDEN : ==> BANNER,=============================== 
+Row#  1465  COMPARE: ==> RESULTS,FRANCE,FRI APR 19 2030 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  1466  ERROR -  1  DIFFERENCE(S) IN ROW  1466 
+Row#  1466  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1466  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  1466  COMPARE: ==> RESULTS,FRANCE,MON APR 22 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1468  ERROR -  1  DIFFERENCE(S) IN ROW  1468 
+Row#  1468  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1468  GOLDEN : ==> BANNER,=============================== 
+Row#  1468  COMPARE: ==> RESULTS,FRANCE,WED MAY 08 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1477  ERROR -  1  DIFFERENCE(S) IN ROW  1477 
+Row#  1477  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1477  GOLDEN : ==> RESULTS,GERMANY,SAT DEC 25 2021 
+Row#  1477  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1478  ERROR -  1  DIFFERENCE(S) IN ROW  1478 
+Row#  1478  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1478  GOLDEN : ==> RESULTS,GERMANY,SUN DEC 26 2021 
+Row#  1478  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1479  ERROR -  1  DIFFERENCE(S) IN ROW  1479 
+Row#  1479  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1479  GOLDEN : ==> BANNER,=============================== 
+Row#  1479  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1481  ERROR -  1  DIFFERENCE(S) IN ROW  1481 
+Row#  1481  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1481  GOLDEN : ==> RESULTS,GERMANY,FRI APR 15 2022 
+Row#  1481  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1490  ERROR -  1  DIFFERENCE(S) IN ROW  1490 
+Row#  1490  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1490  GOLDEN : ==> BANNER,=============================== 
+Row#  1490  COMPARE: ==> RESULTS,GERMANY,SAT DEC 25 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1492  ERROR -  1  DIFFERENCE(S) IN ROW  1492 
+Row#  1492  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1492  GOLDEN : ==> RESULTS,GERMANY,FRI APR 07 2023 
+Row#  1492  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1501  ERROR -  1  DIFFERENCE(S) IN ROW  1501 
+Row#  1501  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1501  GOLDEN : ==> BANNER,=============================== 
+Row#  1501  COMPARE: ==> RESULTS,GERMANY,SUN DEC 25 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1503  ERROR -  1  DIFFERENCE(S) IN ROW  1503 
+Row#  1503  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1503  GOLDEN : ==> RESULTS,GERMANY,FRI MAR 29 2024 
+Row#  1503  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1512  ERROR -  1  DIFFERENCE(S) IN ROW  1512 
+Row#  1512  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1512  GOLDEN : ==> BANNER,=============================== 
+Row#  1512  COMPARE: ==> RESULTS,GERMANY,MON DEC 25 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1514  ERROR -  1  DIFFERENCE(S) IN ROW  1514 
+Row#  1514  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1514  GOLDEN : ==> RESULTS,GERMANY,FRI APR 18 2025 
+Row#  1514  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1523  ERROR -  1  DIFFERENCE(S) IN ROW  1523 
+Row#  1523  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1523  GOLDEN : ==> BANNER,=============================== 
+Row#  1523  COMPARE: ==> RESULTS,GERMANY,WED DEC 25 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1525  ERROR -  1  DIFFERENCE(S) IN ROW  1525 
+Row#  1525  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1525  GOLDEN : ==> RESULTS,GERMANY,FRI APR 03 2026 
+Row#  1525  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1534  ERROR -  1  DIFFERENCE(S) IN ROW  1534 
+Row#  1534  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1534  GOLDEN : ==> BANNER,=============================== 
+Row#  1534  COMPARE: ==> RESULTS,GERMANY,THU DEC 25 2025 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1536  ERROR -  1  DIFFERENCE(S) IN ROW  1536 
+Row#  1536  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1536  GOLDEN : ==> RESULTS,GERMANY,FRI MAR 26 2027 
+Row#  1536  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1545  ERROR -  1  DIFFERENCE(S) IN ROW  1545 
+Row#  1545  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1545  GOLDEN : ==> BANNER,=============================== 
+Row#  1545  COMPARE: ==> RESULTS,GERMANY,FRI DEC 25 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1547  ERROR -  1  DIFFERENCE(S) IN ROW  1547 
+Row#  1547  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1547  GOLDEN : ==> RESULTS,GERMANY,FRI APR 14 2028 
+Row#  1547  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1556  ERROR -  1  DIFFERENCE(S) IN ROW  1556 
+Row#  1556  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1556  GOLDEN : ==> BANNER,=============================== 
+Row#  1556  COMPARE: ==> RESULTS,GERMANY,SAT DEC 25 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1558  ERROR -  1  DIFFERENCE(S) IN ROW  1558 
+Row#  1558  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1558  GOLDEN : ==> RESULTS,GERMANY,FRI MAR 30 2029 
+Row#  1558  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1567  ERROR -  1  DIFFERENCE(S) IN ROW  1567 
+Row#  1567  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1567  GOLDEN : ==> BANNER,=============================== 
+Row#  1567  COMPARE: ==> RESULTS,GERMANY,MON DEC 25 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1569  ERROR -  1  DIFFERENCE(S) IN ROW  1569 
+Row#  1569  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1569  GOLDEN : ==> RESULTS,GERMANY,FRI APR 19 2030 
+Row#  1569  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1578  ERROR -  1  DIFFERENCE(S) IN ROW  1578 
+Row#  1578  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1578  GOLDEN : ==> BANNER,=============================== 
+Row#  1578  COMPARE: ==> RESULTS,GERMANY,TUE DEC 25 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1579  ERROR -  1  DIFFERENCE(S) IN ROW  1579 
+Row#  1579  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1579  GOLDEN : ==> BANNER,=============================== 
+Row#  1579  COMPARE: ==> RESULTS,GERMANY,WED DEC 26 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1580  ERROR -  1  DIFFERENCE(S) IN ROW  1580 
+Row#  1580  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1580  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  1580  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1582  ERROR -  1  DIFFERENCE(S) IN ROW  1582 
+Row#  1582  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1582  GOLDEN : ==> BANNER,=============================== 
+Row#  1582  COMPARE: ==> RESULTS,GERMANY,FRI APR 19 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1591  ERROR -  1  DIFFERENCE(S) IN ROW  1591 
+Row#  1591  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1591  GOLDEN : ==> RESULTS,ITALY,MON NOV 01 2021 
+Row#  1591  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1592  ERROR -  1  DIFFERENCE(S) IN ROW  1592 
+Row#  1592  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1592  GOLDEN : ==> RESULTS,ITALY,WED DEC 08 2021 
+Row#  1592  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT RESULTS HEADER 
+Row#  1593  ERROR -  1  DIFFERENCE(S) IN ROW  1593 
+Row#  1593  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1593  GOLDEN : ==> RESULTS,ITALY,SAT DEC 25 2021 
+Row#  1593  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1660  ERROR -  1  DIFFERENCE(S) IN ROW  1660 
+Row#  1660  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1660  GOLDEN : ==> RESULTS,ITALY,SAT DEC 26 2026 
+Row#  1660  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1661  ERROR -  1  DIFFERENCE(S) IN ROW  1661 
+Row#  1661  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1661  GOLDEN : ==> BANNER,=============================== 
+Row#  1661  COMPARE: ==> RESULTS,ITALY,THU JAN 01 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1674  ERROR -  1  DIFFERENCE(S) IN ROW  1674 
+Row#  1674  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1674  GOLDEN : ==> RESULTS,ITALY,SUN DEC 26 2027 
+Row#  1674  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1675  ERROR -  1  DIFFERENCE(S) IN ROW  1675 
+Row#  1675  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1675  GOLDEN : ==> BANNER,=============================== 
+Row#  1675  COMPARE: ==> RESULTS,ITALY,FRI JAN 01 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1688  ERROR -  1  DIFFERENCE(S) IN ROW  1688 
+Row#  1688  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1688  GOLDEN : ==> RESULTS,ITALY,TUE DEC 26 2028 
+Row#  1688  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1689  ERROR -  1  DIFFERENCE(S) IN ROW  1689 
+Row#  1689  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1689  GOLDEN : ==> BANNER,=============================== 
+Row#  1689  COMPARE: ==> RESULTS,ITALY,SAT JAN 01 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1702  ERROR -  1  DIFFERENCE(S) IN ROW  1702 
+Row#  1702  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1702  GOLDEN : ==> RESULTS,ITALY,WED DEC 26 2029 
+Row#  1702  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1703  ERROR -  1  DIFFERENCE(S) IN ROW  1703 
+Row#  1703  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1703  GOLDEN : ==> BANNER,=============================== 
+Row#  1703  COMPARE: ==> RESULTS,ITALY,MON JAN 01 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1716  ERROR -  1  DIFFERENCE(S) IN ROW  1716 
+Row#  1716  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1716  GOLDEN : ==> RESULTS,ITALY,THU DEC 26 2030 
+Row#  1716  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1717  ERROR -  1  DIFFERENCE(S) IN ROW  1717 
+Row#  1717  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1717  GOLDEN : ==> BANNER,=============================== 
+Row#  1717  COMPARE: ==> RESULTS,ITALY,TUE JAN 01 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1718  ERROR -  1  DIFFERENCE(S) IN ROW  1718 
+Row#  1718  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1718  GOLDEN : ==> BANNER,=============================== 
+Row#  1718  COMPARE: ==> RESULTS,ITALY,SUN JAN 06 2030 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  1719  ERROR -  1  DIFFERENCE(S) IN ROW  1719 
+Row#  1719  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1719  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  1719  COMPARE: ==> RESULTS,ITALY,FRI APR 19 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1721  ERROR -  1  DIFFERENCE(S) IN ROW  1721 
+Row#  1721  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1721  GOLDEN : ==> BANNER,=============================== 
+Row#  1721  COMPARE: ==> RESULTS,ITALY,THU APR 25 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1730  ERROR -  1  DIFFERENCE(S) IN ROW  1730 
+Row#  1730  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1730  GOLDEN : ==> RESULTS,JAPAN,WED MAY 05 2021 
+Row#  1730  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1731  ERROR -  1  DIFFERENCE(S) IN ROW  1731 
+Row#  1731  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1731  GOLDEN : ==> RESULTS,JAPAN,THU JUL 22 2021 
+Row#  1731  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT RESULTS HEADER 
+Row#  1732  ERROR -  1  DIFFERENCE(S) IN ROW  1732 
+Row#  1732  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1732  GOLDEN : ==> RESULTS,JAPAN,FRI JUL 23 2021 
+Row#  1732  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1734  ERROR -  1  DIFFERENCE(S) IN ROW  1734 
+Row#  1734  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1734  GOLDEN : ==> RESULTS,JAPAN,MON AUG 09 2021 
+Row#  1734  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1739  ERROR -  1  DIFFERENCE(S) IN ROW  1739 
+Row#  1739  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1739  GOLDEN : ==> BANNER,=============================== 
+Row#  1739  COMPARE: ==> RESULTS,JAPAN,SAT MAR 20 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1752  ERROR -  1  DIFFERENCE(S) IN ROW  1752 
+Row#  1752  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1752  GOLDEN : ==> RESULTS,JAPAN,FRI SEP 23 2022 
+Row#  1752  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1756  ERROR -  1  DIFFERENCE(S) IN ROW  1756 
+Row#  1756  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1756  GOLDEN : ==> BANNER,=============================== 
+Row#  1756  COMPARE: ==> RESULTS,JAPAN,WED FEB 23 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1769  ERROR -  1  DIFFERENCE(S) IN ROW  1769 
+Row#  1769  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1769  GOLDEN : ==> RESULTS,JAPAN,MON SEP 18 2023 
+Row#  1769  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1774  ERROR -  1  DIFFERENCE(S) IN ROW  1774 
+Row#  1774  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1774  GOLDEN : ==> BANNER,=============================== 
+Row#  1774  COMPARE: ==> RESULTS,JAPAN,THU FEB 23 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1787  ERROR -  1  DIFFERENCE(S) IN ROW  1787 
+Row#  1787  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1787  GOLDEN : ==> RESULTS,JAPAN,SUN AUG 11 2024 
+Row#  1787  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1796  ERROR -  1  DIFFERENCE(S) IN ROW  1796 
+Row#  1796  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1796  GOLDEN : ==> BANNER,=============================== 
+Row#  1796  COMPARE: ==> RESULTS,JAPAN,SAT MAY 04 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1809  ERROR -  1  DIFFERENCE(S) IN ROW  1809 
+Row#  1809  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1809  GOLDEN : ==> RESULTS,JAPAN,MON AUG 11 2025 
+Row#  1809  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1816  ERROR -  1  DIFFERENCE(S) IN ROW  1816 
+Row#  1816  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1816  GOLDEN : ==> BANNER,=============================== 
+Row#  1816  COMPARE: ==> RESULTS,JAPAN,TUE APR 29 2025 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1829  ERROR -  1  DIFFERENCE(S) IN ROW  1829 
+Row#  1829  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1829  GOLDEN : ==> RESULTS,JAPAN,MON SEP 21 2026 
+Row#  1829  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1835  ERROR -  1  DIFFERENCE(S) IN ROW  1835 
+Row#  1835  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1835  GOLDEN : ==> BANNER,=============================== 
+Row#  1835  COMPARE: ==> RESULTS,JAPAN,WED APR 29 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1848  ERROR -  1  DIFFERENCE(S) IN ROW  1848 
+Row#  1848  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1848  GOLDEN : ==> RESULTS,JAPAN,MON SEP 20 2027 
+Row#  1848  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1853  ERROR -  1  DIFFERENCE(S) IN ROW  1853 
+Row#  1853  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1853  GOLDEN : ==> BANNER,=============================== 
+Row#  1853  COMPARE: ==> RESULTS,JAPAN,SUN MAR 21 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1866  ERROR -  1  DIFFERENCE(S) IN ROW  1866 
+Row#  1866  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1866  GOLDEN : ==> RESULTS,JAPAN,FRI SEP 22 2028 
+Row#  1866  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1870  ERROR -  1  DIFFERENCE(S) IN ROW  1870 
+Row#  1870  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1870  GOLDEN : ==> BANNER,=============================== 
+Row#  1870  COMPARE: ==> RESULTS,JAPAN,WED FEB 23 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1883  ERROR -  1  DIFFERENCE(S) IN ROW  1883 
+Row#  1883  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1883  GOLDEN : ==> RESULTS,JAPAN,SAT AUG 11 2029 
+Row#  1883  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1890  ERROR -  1  DIFFERENCE(S) IN ROW  1890 
+Row#  1890  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1890  GOLDEN : ==> BANNER,=============================== 
+Row#  1890  COMPARE: ==> RESULTS,JAPAN,SUN APR 29 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1903  ERROR -  1  DIFFERENCE(S) IN ROW  1903 
+Row#  1903  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1903  GOLDEN : ==> RESULTS,JAPAN,MON AUG 12 2030 
+Row#  1903  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1910  ERROR -  1  DIFFERENCE(S) IN ROW  1910 
+Row#  1910  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1910  GOLDEN : ==> BANNER,=============================== 
+Row#  1910  COMPARE: ==> RESULTS,JAPAN,FRI MAY 03 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1911  ERROR -  1  DIFFERENCE(S) IN ROW  1911 
+Row#  1911  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1911  GOLDEN : ==> BANNER,=============================== 
+Row#  1911  COMPARE: ==> RESULTS,JAPAN,SAT MAY 04 2030 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  1912  ERROR -  1  DIFFERENCE(S) IN ROW  1912 
+Row#  1912  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1912  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  1912  COMPARE: ==> RESULTS,JAPAN,SUN MAY 05 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1914  ERROR -  1  DIFFERENCE(S) IN ROW  1914 
+Row#  1914  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1914  GOLDEN : ==> BANNER,=============================== 
+Row#  1914  COMPARE: ==> RESULTS,JAPAN,MON JUL 15 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1923  ERROR -  1  DIFFERENCE(S) IN ROW  1923 
+Row#  1923  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1923  GOLDEN : ==> RESULTS,NEW_ZEALAND,MON APR 26 2021 
+Row#  1923  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1924  ERROR -  1  DIFFERENCE(S) IN ROW  1924 
+Row#  1924  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1924  GOLDEN : ==> RESULTS,NEW_ZEALAND,MON JUN 07 2021 
+Row#  1924  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT RESULTS HEADER 
+Row#  1925  ERROR -  1  DIFFERENCE(S) IN ROW  1925 
+Row#  1925  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1925  GOLDEN : ==> RESULTS,NEW_ZEALAND,MON OCT 25 2021 
+Row#  1925  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1927  ERROR -  1  DIFFERENCE(S) IN ROW  1927 
+Row#  1927  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1927  GOLDEN : ==> RESULTS,NEW_ZEALAND,SUN DEC 26 2021 
+Row#  1927  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1930  ERROR -  1  DIFFERENCE(S) IN ROW  1930 
+Row#  1930  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1930  GOLDEN : ==> BANNER,=============================== 
+Row#  1930  COMPARE: ==> RESULTS,NEW_ZEALAND,MON JAN 04 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1943  ERROR -  1  DIFFERENCE(S) IN ROW  1943 
+Row#  1943  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1943  GOLDEN : ==> RESULTS,NEW_ZEALAND,MON OCT 24 2022 
+Row#  1943  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1947  ERROR -  1  DIFFERENCE(S) IN ROW  1947 
+Row#  1947  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1947  GOLDEN : ==> BANNER,=============================== 
+Row#  1947  COMPARE: ==> RESULTS,NEW_ZEALAND,TUE JAN 04 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1972  ERROR -  1  DIFFERENCE(S) IN ROW  1972 
+Row#  1972  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1972  GOLDEN : ==> BANNER,=============================== 
+Row#  1972  COMPARE: ==> RESULTS,NEW_ZEALAND,TUE DEC 26 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1973  ERROR -  1  DIFFERENCE(S) IN ROW  1973 
+Row#  1973  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1973  GOLDEN : ==> RESULTS,NEW_ZEALAND,WED JAN 01 2025 
+Row#  1973  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1984  ERROR -  1  DIFFERENCE(S) IN ROW  1984 
+Row#  1984  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1984  GOLDEN : ==> BANNER,=============================== 
+Row#  1984  COMPARE: ==> RESULTS,NEW_ZEALAND,THU DEC 26 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1985  ERROR -  1  DIFFERENCE(S) IN ROW  1985 
+Row#  1985  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1985  GOLDEN : ==> RESULTS,NEW_ZEALAND,THU JAN 01 2026 
+Row#  1985  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1997  ERROR -  1  DIFFERENCE(S) IN ROW  1997 
+Row#  1997  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1997  GOLDEN : ==> RESULTS,NEW_ZEALAND,MON DEC 28 2026 
+Row#  1997  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  1998  ERROR -  1  DIFFERENCE(S) IN ROW  1998 
+Row#  1998  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  1998  GOLDEN : ==> BANNER,=============================== 
+Row#  1998  COMPARE: ==> RESULTS,NEW_ZEALAND,THU JAN 01 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2011  ERROR -  1  DIFFERENCE(S) IN ROW  2011 
+Row#  2011  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2011  GOLDEN : ==> RESULTS,NEW_ZEALAND,SAT DEC 25 2027 
+Row#  2011  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2015  ERROR -  1  DIFFERENCE(S) IN ROW  2015 
+Row#  2015  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2015  GOLDEN : ==> BANNER,=============================== 
+Row#  2015  COMPARE: ==> RESULTS,NEW_ZEALAND,SAT FEB 06 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2028  ERROR -  1  DIFFERENCE(S) IN ROW  2028 
+Row#  2028  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2028  GOLDEN : ==> RESULTS,NEW_ZEALAND,MON DEC 25 2028 
+Row#  2028  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2030  ERROR -  1  DIFFERENCE(S) IN ROW  2030 
+Row#  2030  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2030  GOLDEN : ==> BANNER,=============================== 
+Row#  2030  COMPARE: ==> RESULTS,NEW_ZEALAND,SUN JAN 02 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2042  ERROR -  1  DIFFERENCE(S) IN ROW  2042 
+Row#  2042  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2042  GOLDEN : ==> BANNER,=============================== 
+Row#  2042  COMPARE: ==> RESULTS,NEW_ZEALAND,TUE DEC 26 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2043  ERROR -  1  DIFFERENCE(S) IN ROW  2043 
+Row#  2043  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2043  GOLDEN : ==> RESULTS,NEW_ZEALAND,TUE JAN 01 2030 
+Row#  2043  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2054  ERROR -  1  DIFFERENCE(S) IN ROW  2054 
+Row#  2054  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2054  GOLDEN : ==> BANNER,=============================== 
+Row#  2054  COMPARE: ==> RESULTS,NEW_ZEALAND,WED DEC 26 2029 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  2056  ERROR -  1  DIFFERENCE(S) IN ROW  2056 
+Row#  2056  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2056  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  2056  COMPARE: ==> RESULTS,NEW_ZEALAND,TUE JAN 01 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2058  ERROR -  1  DIFFERENCE(S) IN ROW  2058 
+Row#  2058  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2058  GOLDEN : ==> BANNER,=============================== 
+Row#  2058  COMPARE: ==> RESULTS,NEW_ZEALAND,WED FEB 06 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2067  ERROR -  1  DIFFERENCE(S) IN ROW  2067 
+Row#  2067  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2067  GOLDEN : ==> RESULTS,NORWAY,SAT DEC 25 2021 
+Row#  2067  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2068  ERROR -  1  DIFFERENCE(S) IN ROW  2068 
+Row#  2068  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2068  GOLDEN : ==> RESULTS,NORWAY,SUN DEC 26 2021 
+Row#  2068  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2069  ERROR -  1  DIFFERENCE(S) IN ROW  2069 
+Row#  2069  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2069  GOLDEN : ==> BANNER,=============================== 
+Row#  2069  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2071  ERROR -  1  DIFFERENCE(S) IN ROW  2071 
+Row#  2071  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2071  GOLDEN : ==> RESULTS,NORWAY,THU APR 14 2022 
+Row#  2071  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2080  ERROR -  1  DIFFERENCE(S) IN ROW  2080 
+Row#  2080  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2080  GOLDEN : ==> BANNER,=============================== 
+Row#  2080  COMPARE: ==> RESULTS,NORWAY,SAT DEC 25 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2082  ERROR -  1  DIFFERENCE(S) IN ROW  2082 
+Row#  2082  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2082  GOLDEN : ==> RESULTS,NORWAY,THU APR 06 2023 
+Row#  2082  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2091  ERROR -  1  DIFFERENCE(S) IN ROW  2091 
+Row#  2091  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2091  GOLDEN : ==> BANNER,=============================== 
+Row#  2091  COMPARE: ==> RESULTS,NORWAY,SUN DEC 25 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2093  ERROR -  1  DIFFERENCE(S) IN ROW  2093 
+Row#  2093  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2093  GOLDEN : ==> RESULTS,NORWAY,THU MAR 28 2024 
+Row#  2093  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2102  ERROR -  1  DIFFERENCE(S) IN ROW  2102 
+Row#  2102  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2102  GOLDEN : ==> BANNER,=============================== 
+Row#  2102  COMPARE: ==> RESULTS,NORWAY,MON DEC 25 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2104  ERROR -  1  DIFFERENCE(S) IN ROW  2104 
+Row#  2104  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2104  GOLDEN : ==> RESULTS,NORWAY,THU APR 17 2025 
+Row#  2104  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2113  ERROR -  1  DIFFERENCE(S) IN ROW  2113 
+Row#  2113  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2113  GOLDEN : ==> BANNER,=============================== 
+Row#  2113  COMPARE: ==> RESULTS,NORWAY,WED DEC 25 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2115  ERROR -  1  DIFFERENCE(S) IN ROW  2115 
+Row#  2115  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2115  GOLDEN : ==> RESULTS,NORWAY,THU APR 02 2026 
+Row#  2115  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2124  ERROR -  1  DIFFERENCE(S) IN ROW  2124 
+Row#  2124  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2124  GOLDEN : ==> BANNER,=============================== 
+Row#  2124  COMPARE: ==> RESULTS,NORWAY,THU DEC 25 2025 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2126  ERROR -  1  DIFFERENCE(S) IN ROW  2126 
+Row#  2126  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2126  GOLDEN : ==> RESULTS,NORWAY,THU MAR 25 2027 
+Row#  2126  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2134  ERROR -  1  DIFFERENCE(S) IN ROW  2134 
+Row#  2134  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2134  GOLDEN : ==> BANNER,=============================== 
+Row#  2134  COMPARE: ==> RESULTS,NORWAY,MON MAY 25 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2137  ERROR -  1  DIFFERENCE(S) IN ROW  2137 
+Row#  2137  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2137  GOLDEN : ==> RESULTS,NORWAY,FRI APR 14 2028 
+Row#  2137  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2145  ERROR -  1  DIFFERENCE(S) IN ROW  2145 
+Row#  2145  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2145  GOLDEN : ==> BANNER,=============================== 
+Row#  2145  COMPARE: ==> RESULTS,NORWAY,SAT DEC 25 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2147  ERROR -  1  DIFFERENCE(S) IN ROW  2147 
+Row#  2147  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2147  GOLDEN : ==> RESULTS,NORWAY,THU MAR 29 2029 
+Row#  2147  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2156  ERROR -  1  DIFFERENCE(S) IN ROW  2156 
+Row#  2156  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2156  GOLDEN : ==> BANNER,=============================== 
+Row#  2156  COMPARE: ==> RESULTS,NORWAY,MON DEC 25 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2158  ERROR -  1  DIFFERENCE(S) IN ROW  2158 
+Row#  2158  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2158  GOLDEN : ==> RESULTS,NORWAY,THU APR 18 2030 
+Row#  2158  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2167  ERROR -  1  DIFFERENCE(S) IN ROW  2167 
+Row#  2167  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2167  GOLDEN : ==> BANNER,=============================== 
+Row#  2167  COMPARE: ==> RESULTS,NORWAY,TUE DEC 25 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2168  ERROR -  1  DIFFERENCE(S) IN ROW  2168 
+Row#  2168  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2168  GOLDEN : ==> BANNER,=============================== 
+Row#  2168  COMPARE: ==> RESULTS,NORWAY,WED DEC 26 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2169  ERROR -  1  DIFFERENCE(S) IN ROW  2169 
+Row#  2169  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2169  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  2169  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2171  ERROR -  1  DIFFERENCE(S) IN ROW  2171 
+Row#  2171  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2171  GOLDEN : ==> BANNER,=============================== 
+Row#  2171  COMPARE: ==> RESULTS,NORWAY,THU APR 18 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2180  ERROR -  1  DIFFERENCE(S) IN ROW  2180 
+Row#  2180  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2180  GOLDEN : ==> RESULTS,SWEDEN,FRI DEC 24 2021 
+Row#  2180  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2181  ERROR -  1  DIFFERENCE(S) IN ROW  2181 
+Row#  2181  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2181  GOLDEN : ==> RESULTS,SWEDEN,SAT DEC 25 2021 
+Row#  2181  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT RESULTS HEADER 
+Row#  2182  ERROR -  1  DIFFERENCE(S) IN ROW  2182 
+Row#  2182  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2182  GOLDEN : ==> RESULTS,SWEDEN,SUN DEC 26 2021 
+Row#  2182  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2302  ERROR -  1  DIFFERENCE(S) IN ROW  2302 
+Row#  2302  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2302  GOLDEN : ==> BANNER,=============================== 
+Row#  2302  COMPARE: ==> RESULTS,SWEDEN,TUE JAN 01 2030 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  2303  ERROR -  1  DIFFERENCE(S) IN ROW  2303 
+Row#  2303  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2303  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  2303  COMPARE: ==> RESULTS,SWEDEN,SUN JAN 06 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2305  ERROR -  1  DIFFERENCE(S) IN ROW  2305 
+Row#  2305  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2305  GOLDEN : ==> BANNER,=============================== 
+Row#  2305  COMPARE: ==> RESULTS,SWEDEN,MON APR 22 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2314  ERROR -  1  DIFFERENCE(S) IN ROW  2314 
+Row#  2314  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2314  GOLDEN : ==> RESULTS,SWITZERLAND,SAT DEC 25 2021 
+Row#  2314  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2315  ERROR -  1  DIFFERENCE(S) IN ROW  2315 
+Row#  2315  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2315  GOLDEN : ==> RESULTS,SWITZERLAND,SUN DEC 26 2021 
+Row#  2315  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2316  ERROR -  1  DIFFERENCE(S) IN ROW  2316 
+Row#  2316  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2316  GOLDEN : ==> BANNER,=============================== 
+Row#  2316  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2318  ERROR -  1  DIFFERENCE(S) IN ROW  2318 
+Row#  2318  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2318  GOLDEN : ==> RESULTS,SWITZERLAND,SUN JAN 02 2022 
+Row#  2318  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2327  ERROR -  1  DIFFERENCE(S) IN ROW  2327 
+Row#  2327  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2327  GOLDEN : ==> BANNER,=============================== 
+Row#  2327  COMPARE: ==> RESULTS,SWITZERLAND,SAT DEC 25 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2329  ERROR -  1  DIFFERENCE(S) IN ROW  2329 
+Row#  2329  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2329  GOLDEN : ==> RESULTS,SWITZERLAND,MON JAN 02 2023 
+Row#  2329  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2338  ERROR -  1  DIFFERENCE(S) IN ROW  2338 
+Row#  2338  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2338  GOLDEN : ==> BANNER,=============================== 
+Row#  2338  COMPARE: ==> RESULTS,SWITZERLAND,SUN DEC 25 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2340  ERROR -  1  DIFFERENCE(S) IN ROW  2340 
+Row#  2340  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2340  GOLDEN : ==> RESULTS,SWITZERLAND,TUE JAN 02 2024 
+Row#  2340  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2349  ERROR -  1  DIFFERENCE(S) IN ROW  2349 
+Row#  2349  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2349  GOLDEN : ==> BANNER,=============================== 
+Row#  2349  COMPARE: ==> RESULTS,SWITZERLAND,MON DEC 25 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2351  ERROR -  1  DIFFERENCE(S) IN ROW  2351 
+Row#  2351  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2351  GOLDEN : ==> RESULTS,SWITZERLAND,THU JAN 02 2025 
+Row#  2351  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2360  ERROR -  1  DIFFERENCE(S) IN ROW  2360 
+Row#  2360  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2360  GOLDEN : ==> BANNER,=============================== 
+Row#  2360  COMPARE: ==> RESULTS,SWITZERLAND,WED DEC 25 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2362  ERROR -  1  DIFFERENCE(S) IN ROW  2362 
+Row#  2362  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2362  GOLDEN : ==> RESULTS,SWITZERLAND,FRI JAN 02 2026 
+Row#  2362  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2371  ERROR -  1  DIFFERENCE(S) IN ROW  2371 
+Row#  2371  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2371  GOLDEN : ==> BANNER,=============================== 
+Row#  2371  COMPARE: ==> RESULTS,SWITZERLAND,THU DEC 25 2025 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2373  ERROR -  1  DIFFERENCE(S) IN ROW  2373 
+Row#  2373  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2373  GOLDEN : ==> RESULTS,SWITZERLAND,SAT JAN 02 2027 
+Row#  2373  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2382  ERROR -  1  DIFFERENCE(S) IN ROW  2382 
+Row#  2382  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2382  GOLDEN : ==> BANNER,=============================== 
+Row#  2382  COMPARE: ==> RESULTS,SWITZERLAND,FRI DEC 25 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2384  ERROR -  1  DIFFERENCE(S) IN ROW  2384 
+Row#  2384  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2384  GOLDEN : ==> RESULTS,SWITZERLAND,SUN JAN 02 2028 
+Row#  2384  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2393  ERROR -  1  DIFFERENCE(S) IN ROW  2393 
+Row#  2393  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2393  GOLDEN : ==> BANNER,=============================== 
+Row#  2393  COMPARE: ==> RESULTS,SWITZERLAND,SAT DEC 25 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2395  ERROR -  1  DIFFERENCE(S) IN ROW  2395 
+Row#  2395  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2395  GOLDEN : ==> RESULTS,SWITZERLAND,TUE JAN 02 2029 
+Row#  2395  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2404  ERROR -  1  DIFFERENCE(S) IN ROW  2404 
+Row#  2404  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2404  GOLDEN : ==> BANNER,=============================== 
+Row#  2404  COMPARE: ==> RESULTS,SWITZERLAND,MON DEC 25 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2406  ERROR -  1  DIFFERENCE(S) IN ROW  2406 
+Row#  2406  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2406  GOLDEN : ==> RESULTS,SWITZERLAND,WED JAN 02 2030 
+Row#  2406  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2415  ERROR -  1  DIFFERENCE(S) IN ROW  2415 
+Row#  2415  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2415  GOLDEN : ==> BANNER,=============================== 
+Row#  2415  COMPARE: ==> RESULTS,SWITZERLAND,TUE DEC 25 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2416  ERROR -  1  DIFFERENCE(S) IN ROW  2416 
+Row#  2416  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2416  GOLDEN : ==> BANNER,=============================== 
+Row#  2416  COMPARE: ==> RESULTS,SWITZERLAND,WED DEC 26 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2417  ERROR -  1  DIFFERENCE(S) IN ROW  2417 
+Row#  2417  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2417  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  2417  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2419  ERROR -  1  DIFFERENCE(S) IN ROW  2419 
+Row#  2419  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2419  GOLDEN : ==> BANNER,=============================== 
+Row#  2419  COMPARE: ==> RESULTS,SWITZERLAND,WED JAN 02 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2426  ERROR -  1  DIFFERENCE(S) IN ROW  2426 
+Row#  2426  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2426  GOLDEN : ==> BANNER,=============================== 
+Row#  2426  COMPARE: ==> RESULTS,SWITZERLAND,WED DEC 25 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2428  ERROR -  1  DIFFERENCE(S) IN ROW  2428 
+Row#  2428  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2428  GOLDEN : ==> RESULTS,TARGET,FRI APR 15 2022 
+Row#  2428  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2429  ERROR -  1  DIFFERENCE(S) IN ROW  2429 
+Row#  2429  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2429  GOLDEN : ==> RESULTS,TARGET,MON APR 18 2022 
+Row#  2429  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT RESULTS HEADER 
+Row#  2430  ERROR -  1  DIFFERENCE(S) IN ROW  2430 
+Row#  2430  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2430  GOLDEN : ==> RESULTS,TARGET,SUN MAY 01 2022 
+Row#  2430  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2432  ERROR -  1  DIFFERENCE(S) IN ROW  2432 
+Row#  2432  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2432  GOLDEN : ==> RESULTS,TARGET,MON DEC 26 2022 
+Row#  2432  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2433  ERROR -  1  DIFFERENCE(S) IN ROW  2433 
+Row#  2433  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2433  GOLDEN : ==> BANNER,=============================== 
+Row#  2433  COMPARE: ==> RESULTS,TARGET,FRI JAN 01 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2439  ERROR -  1  DIFFERENCE(S) IN ROW  2439 
+Row#  2439  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2439  GOLDEN : ==> RESULTS,TARGET,TUE DEC 26 2023 
+Row#  2439  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2440  ERROR -  1  DIFFERENCE(S) IN ROW  2440 
+Row#  2440  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2440  GOLDEN : ==> BANNER,=============================== 
+Row#  2440  COMPARE: ==> RESULTS,TARGET,SAT JAN 01 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2446  ERROR -  1  DIFFERENCE(S) IN ROW  2446 
+Row#  2446  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2446  GOLDEN : ==> RESULTS,TARGET,THU DEC 26 2024 
+Row#  2446  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2447  ERROR -  1  DIFFERENCE(S) IN ROW  2447 
+Row#  2447  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2447  GOLDEN : ==> BANNER,=============================== 
+Row#  2447  COMPARE: ==> RESULTS,TARGET,SUN JAN 01 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2453  ERROR -  1  DIFFERENCE(S) IN ROW  2453 
+Row#  2453  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2453  GOLDEN : ==> RESULTS,TARGET,FRI DEC 26 2025 
+Row#  2453  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2454  ERROR -  1  DIFFERENCE(S) IN ROW  2454 
+Row#  2454  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2454  GOLDEN : ==> BANNER,=============================== 
+Row#  2454  COMPARE: ==> RESULTS,TARGET,MON JAN 01 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2460  ERROR -  1  DIFFERENCE(S) IN ROW  2460 
+Row#  2460  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2460  GOLDEN : ==> RESULTS,TARGET,SAT DEC 26 2026 
+Row#  2460  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2461  ERROR -  1  DIFFERENCE(S) IN ROW  2461 
+Row#  2461  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2461  GOLDEN : ==> BANNER,=============================== 
+Row#  2461  COMPARE: ==> RESULTS,TARGET,WED JAN 01 2025 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2467  ERROR -  1  DIFFERENCE(S) IN ROW  2467 
+Row#  2467  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2467  GOLDEN : ==> RESULTS,TARGET,SUN DEC 26 2027 
+Row#  2467  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2468  ERROR -  1  DIFFERENCE(S) IN ROW  2468 
+Row#  2468  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2468  GOLDEN : ==> BANNER,=============================== 
+Row#  2468  COMPARE: ==> RESULTS,TARGET,THU JAN 01 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2474  ERROR -  1  DIFFERENCE(S) IN ROW  2474 
+Row#  2474  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2474  GOLDEN : ==> RESULTS,TARGET,TUE DEC 26 2028 
+Row#  2474  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2475  ERROR -  1  DIFFERENCE(S) IN ROW  2475 
+Row#  2475  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2475  GOLDEN : ==> BANNER,=============================== 
+Row#  2475  COMPARE: ==> RESULTS,TARGET,FRI JAN 01 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2481  ERROR -  1  DIFFERENCE(S) IN ROW  2481 
+Row#  2481  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2481  GOLDEN : ==> RESULTS,TARGET,WED DEC 26 2029 
+Row#  2481  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2482  ERROR -  1  DIFFERENCE(S) IN ROW  2482 
+Row#  2482  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2482  GOLDEN : ==> BANNER,=============================== 
+Row#  2482  COMPARE: ==> RESULTS,TARGET,SAT JAN 01 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2488  ERROR -  1  DIFFERENCE(S) IN ROW  2488 
+Row#  2488  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2488  GOLDEN : ==> RESULTS,TARGET,THU DEC 26 2030 
+Row#  2488  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2489  ERROR -  1  DIFFERENCE(S) IN ROW  2489 
+Row#  2489  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2489  GOLDEN : ==> BANNER,=============================== 
+Row#  2489  COMPARE: ==> RESULTS,TARGET,MON JAN 01 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2490  ERROR -  1  DIFFERENCE(S) IN ROW  2490 
+Row#  2490  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2490  GOLDEN : ==> BANNER,=============================== 
+Row#  2490  COMPARE: ==> RESULTS,TARGET,FRI MAR 30 2029 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  2491  ERROR -  1  DIFFERENCE(S) IN ROW  2491 
+Row#  2491  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2491  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  2491  COMPARE: ==> RESULTS,TARGET,MON APR 02 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2493  ERROR -  1  DIFFERENCE(S) IN ROW  2493 
+Row#  2493  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2493  GOLDEN : ==> BANNER,=============================== 
+Row#  2493  COMPARE: ==> RESULTS,TARGET,TUE DEC 25 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2495  ERROR -  1  DIFFERENCE(S) IN ROW  2495 
+Row#  2495  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2495  GOLDEN : ==> RESULTS,UNITED_STATES,MON JAN 18 2021 
+Row#  2495  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2502  ERROR -  1  DIFFERENCE(S) IN ROW  2502 
+Row#  2502  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2502  GOLDEN : ==> RESULTS,UNITED_STATES,MON SEP 06 2021 
+Row#  2502  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2503  ERROR -  1  DIFFERENCE(S) IN ROW  2503 
+Row#  2503  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2503  GOLDEN : ==> RESULTS,UNITED_STATES,MON OCT 11 2021 
+Row#  2503  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT RESULTS HEADER 
+Row#  2504  ERROR -  1  DIFFERENCE(S) IN ROW  2504 
+Row#  2504  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2504  GOLDEN : ==> RESULTS,UNITED_STATES,THU NOV 11 2021 
+Row#  2504  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2506  ERROR -  1  DIFFERENCE(S) IN ROW  2506 
+Row#  2506  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2506  GOLDEN : ==> RESULTS,UNITED_STATES,FRI DEC 24 2021 
+Row#  2506  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2509  ERROR -  1  DIFFERENCE(S) IN ROW  2509 
+Row#  2509  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2509  GOLDEN : ==> BANNER,=============================== 
+Row#  2509  COMPARE: ==> RESULTS,UNITED_STATES,MON FEB 15 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2522  ERROR -  1  DIFFERENCE(S) IN ROW  2522 
+Row#  2522  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2522  GOLDEN : ==> RESULTS,UNITED_STATES,MON DEC 26 2022 
+Row#  2522  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2523  ERROR -  1  DIFFERENCE(S) IN ROW  2523 
+Row#  2523  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2523  GOLDEN : ==> BANNER,=============================== 
+Row#  2523  COMPARE: ==> RESULTS,UNITED_STATES,SAT JAN 01 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2536  ERROR -  1  DIFFERENCE(S) IN ROW  2536 
+Row#  2536  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2536  GOLDEN : ==> RESULTS,UNITED_STATES,MON DEC 25 2023 
+Row#  2536  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2537  ERROR -  1  DIFFERENCE(S) IN ROW  2537 
+Row#  2537  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2537  GOLDEN : ==> BANNER,=============================== 
+Row#  2537  COMPARE: ==> RESULTS,UNITED_STATES,SUN JAN 01 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2549  ERROR -  1  DIFFERENCE(S) IN ROW  2549 
+Row#  2549  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2549  GOLDEN : ==> BANNER,=============================== 
+Row#  2549  COMPARE: ==> RESULTS,UNITED_STATES,MON DEC 25 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2550  ERROR -  1  DIFFERENCE(S) IN ROW  2550 
+Row#  2550  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2550  GOLDEN : ==> RESULTS,UNITED_STATES,WED JAN 01 2025 
+Row#  2550  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2561  ERROR -  1  DIFFERENCE(S) IN ROW  2561 
+Row#  2561  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2561  GOLDEN : ==> BANNER,=============================== 
+Row#  2561  COMPARE: ==> RESULTS,UNITED_STATES,WED DEC 25 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2562  ERROR -  1  DIFFERENCE(S) IN ROW  2562 
+Row#  2562  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2562  GOLDEN : ==> RESULTS,UNITED_STATES,THU JAN 01 2026 
+Row#  2562  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2587  ERROR -  1  DIFFERENCE(S) IN ROW  2587 
+Row#  2587  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2587  GOLDEN : ==> RESULTS,UNITED_STATES,FRI DEC 24 2027 
+Row#  2587  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2590  ERROR -  1  DIFFERENCE(S) IN ROW  2590 
+Row#  2590  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2590  GOLDEN : ==> BANNER,=============================== 
+Row#  2590  COMPARE: ==> RESULTS,UNITED_STATES,MON FEB 15 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2628  ERROR -  1  DIFFERENCE(S) IN ROW  2628 
+Row#  2628  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2628  GOLDEN : ==> BANNER,=============================== 
+Row#  2628  COMPARE: ==> RESULTS,UNITED_STATES,TUE DEC 25 2029 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  2630  ERROR -  1  DIFFERENCE(S) IN ROW  2630 
+Row#  2630  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2630  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  2630  COMPARE: ==> RESULTS,UNITED_STATES,TUE JAN 01 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2632  ERROR -  1  DIFFERENCE(S) IN ROW  2632 
+Row#  2632  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2632  GOLDEN : ==> BANNER,=============================== 
+Row#  2632  COMPARE: ==> RESULTS,UNITED_STATES,MON FEB 18 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2641  ERROR -  1  DIFFERENCE(S) IN ROW  2641 
+Row#  2641  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2641  GOLDEN : ==> RESULTS,NEW_YORK,MON SEP 06 2021 
+Row#  2641  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2642  ERROR -  1  DIFFERENCE(S) IN ROW  2642 
+Row#  2642  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2642  GOLDEN : ==> RESULTS,NEW_YORK,MON OCT 11 2021 
+Row#  2642  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT RESULTS HEADER 
+Row#  2643  ERROR -  1  DIFFERENCE(S) IN ROW  2643 
+Row#  2643  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2643  GOLDEN : ==> RESULTS,NEW_YORK,THU NOV 11 2021 
+Row#  2643  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2645  ERROR -  1  DIFFERENCE(S) IN ROW  2645 
+Row#  2645  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2645  GOLDEN : ==> RESULTS,NEW_YORK,FRI DEC 24 2021 
+Row#  2645  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2647  ERROR -  1  DIFFERENCE(S) IN ROW  2647 
+Row#  2647  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2647  GOLDEN : ==> BANNER,=============================== 
+Row#  2647  COMPARE: ==> RESULTS,NEW_YORK,MON JAN 18 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2660  ERROR -  1  DIFFERENCE(S) IN ROW  2660 
+Row#  2660  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2660  GOLDEN : ==> RESULTS,NEW_YORK,MON DEC 26 2022 
+Row#  2660  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2661  ERROR -  1  DIFFERENCE(S) IN ROW  2661 
+Row#  2661  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2661  GOLDEN : ==> BANNER,=============================== 
+Row#  2661  COMPARE: ==> RESULTS,NEW_YORK,SAT JAN 01 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2674  ERROR -  1  DIFFERENCE(S) IN ROW  2674 
+Row#  2674  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2674  GOLDEN : ==> RESULTS,NEW_YORK,MON DEC 25 2023 
+Row#  2674  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2675  ERROR -  1  DIFFERENCE(S) IN ROW  2675 
+Row#  2675  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2675  GOLDEN : ==> BANNER,=============================== 
+Row#  2675  COMPARE: ==> RESULTS,NEW_YORK,SUN JAN 01 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2687  ERROR -  1  DIFFERENCE(S) IN ROW  2687 
+Row#  2687  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2687  GOLDEN : ==> BANNER,=============================== 
+Row#  2687  COMPARE: ==> RESULTS,NEW_YORK,MON DEC 25 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2688  ERROR -  1  DIFFERENCE(S) IN ROW  2688 
+Row#  2688  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2688  GOLDEN : ==> RESULTS,NEW_YORK,WED JAN 01 2025 
+Row#  2688  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2699  ERROR -  1  DIFFERENCE(S) IN ROW  2699 
+Row#  2699  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2699  GOLDEN : ==> BANNER,=============================== 
+Row#  2699  COMPARE: ==> RESULTS,NEW_YORK,WED DEC 25 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2700  ERROR -  1  DIFFERENCE(S) IN ROW  2700 
+Row#  2700  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2700  GOLDEN : ==> RESULTS,NEW_YORK,THU JAN 01 2026 
+Row#  2700  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2725  ERROR -  1  DIFFERENCE(S) IN ROW  2725 
+Row#  2725  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2725  GOLDEN : ==> RESULTS,NEW_YORK,FRI DEC 24 2027 
+Row#  2725  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2727  ERROR -  1  DIFFERENCE(S) IN ROW  2727 
+Row#  2727  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2727  GOLDEN : ==> BANNER,=============================== 
+Row#  2727  COMPARE: ==> RESULTS,NEW_YORK,MON JAN 18 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2765  ERROR -  1  DIFFERENCE(S) IN ROW  2765 
+Row#  2765  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2765  GOLDEN : ==> BANNER,=============================== 
+Row#  2765  COMPARE: ==> RESULTS,NEW_YORK,TUE DEC 25 2029 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  2767  ERROR -  1  DIFFERENCE(S) IN ROW  2767 
+Row#  2767  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2767  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  2767  COMPARE: ==> RESULTS,NEW_YORK,TUE JAN 01 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2769  ERROR -  1  DIFFERENCE(S) IN ROW  2769 
+Row#  2769  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2769  GOLDEN : ==> BANNER,=============================== 
+Row#  2769  COMPARE: ==> RESULTS,NEW_YORK,MON FEB 18 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2778  ERROR -  1  DIFFERENCE(S) IN ROW  2778 
+Row#  2778  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2778  GOLDEN : ==> RESULTS,LONDON,MON DEC 27 2021 
+Row#  2778  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2779  ERROR -  1  DIFFERENCE(S) IN ROW  2779 
+Row#  2779  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2779  GOLDEN : ==> RESULTS,LONDON,TUE DEC 28 2021 
+Row#  2779  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2780  ERROR -  1  DIFFERENCE(S) IN ROW  2780 
+Row#  2780  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2780  GOLDEN : ==> BANNER,=============================== 
+Row#  2780  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2782  ERROR -  1  DIFFERENCE(S) IN ROW  2782 
+Row#  2782  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2782  GOLDEN : ==> RESULTS,LONDON,MON JAN 03 2022 
+Row#  2782  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2804  ERROR -  1  DIFFERENCE(S) IN ROW  2804 
+Row#  2804  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2804  GOLDEN : ==> BANNER,=============================== 
+Row#  2804  COMPARE: ==> RESULTS,LONDON,MON DEC 26 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2806  ERROR -  1  DIFFERENCE(S) IN ROW  2806 
+Row#  2806  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2806  GOLDEN : ==> RESULTS,LONDON,FRI MAR 29 2024 
+Row#  2806  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2813  ERROR -  1  DIFFERENCE(S) IN ROW  2813 
+Row#  2813  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2813  GOLDEN : ==> BANNER,=============================== 
+Row#  2813  COMPARE: ==> RESULTS,LONDON,MON MAY 29 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2817  ERROR -  1  DIFFERENCE(S) IN ROW  2817 
+Row#  2817  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2817  GOLDEN : ==> RESULTS,LONDON,MON MAY 05 2025 
+Row#  2817  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2822  ERROR -  1  DIFFERENCE(S) IN ROW  2822 
+Row#  2822  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2822  GOLDEN : ==> BANNER,=============================== 
+Row#  2822  COMPARE: ==> RESULTS,LONDON,MON MAY 27 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2826  ERROR -  1  DIFFERENCE(S) IN ROW  2826 
+Row#  2826  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2826  GOLDEN : ==> RESULTS,LONDON,MON MAY 04 2026 
+Row#  2826  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2832  ERROR -  1  DIFFERENCE(S) IN ROW  2832 
+Row#  2832  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2832  GOLDEN : ==> BANNER,=============================== 
+Row#  2832  COMPARE: ==> RESULTS,LONDON,MON AUG 25 2025 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2835  ERROR -  1  DIFFERENCE(S) IN ROW  2835 
+Row#  2835  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2835  GOLDEN : ==> RESULTS,LONDON,MON MAR 29 2027 
+Row#  2835  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2843  ERROR -  1  DIFFERENCE(S) IN ROW  2843 
+Row#  2843  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2843  GOLDEN : ==> BANNER,=============================== 
+Row#  2843  COMPARE: ==> RESULTS,LONDON,SAT DEC 26 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2845  ERROR -  1  DIFFERENCE(S) IN ROW  2845 
+Row#  2845  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2845  GOLDEN : ==> RESULTS,LONDON,MON JAN 03 2028 
+Row#  2845  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2853  ERROR -  1  DIFFERENCE(S) IN ROW  2853 
+Row#  2853  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2853  GOLDEN : ==> BANNER,=============================== 
+Row#  2853  COMPARE: ==> RESULTS,LONDON,SUN DEC 26 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2856  ERROR -  1  DIFFERENCE(S) IN ROW  2856 
+Row#  2856  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2856  GOLDEN : ==> RESULTS,LONDON,MON APR 02 2029 
+Row#  2856  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2862  ERROR -  1  DIFFERENCE(S) IN ROW  2862 
+Row#  2862  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2862  GOLDEN : ==> BANNER,=============================== 
+Row#  2862  COMPARE: ==> RESULTS,LONDON,MON MAY 29 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2866  ERROR -  1  DIFFERENCE(S) IN ROW  2866 
+Row#  2866  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2866  GOLDEN : ==> RESULTS,LONDON,MON MAY 06 2030 
+Row#  2866  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2871  ERROR -  1  DIFFERENCE(S) IN ROW  2871 
+Row#  2871  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2871  GOLDEN : ==> BANNER,=============================== 
+Row#  2871  COMPARE: ==> RESULTS,LONDON,MON MAY 28 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2872  ERROR -  1  DIFFERENCE(S) IN ROW  2872 
+Row#  2872  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2872  GOLDEN : ==> BANNER,=============================== 
+Row#  2872  COMPARE: ==> RESULTS,LONDON,MON AUG 27 2029 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  2873  ERROR -  1  DIFFERENCE(S) IN ROW  2873 
+Row#  2873  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2873  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  2873  COMPARE: ==> RESULTS,LONDON,TUE DEC 25 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2884  ERROR -  1  DIFFERENCE(S) IN ROW  2884 
+Row#  2884  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2884  GOLDEN : ==> RESULTS,UNITED_KINGDOM,MON DEC 27 2021 
+Row#  2884  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2885  ERROR -  1  DIFFERENCE(S) IN ROW  2885 
+Row#  2885  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2885  GOLDEN : ==> RESULTS,UNITED_KINGDOM,TUE DEC 28 2021 
+Row#  2885  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2886  ERROR -  1  DIFFERENCE(S) IN ROW  2886 
+Row#  2886  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2886  GOLDEN : ==> BANNER,=============================== 
+Row#  2886  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2888  ERROR -  1  DIFFERENCE(S) IN ROW  2888 
+Row#  2888  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2888  GOLDEN : ==> RESULTS,UNITED_KINGDOM,MON JAN 03 2022 
+Row#  2888  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2910  ERROR -  1  DIFFERENCE(S) IN ROW  2910 
+Row#  2910  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2910  GOLDEN : ==> BANNER,=============================== 
+Row#  2910  COMPARE: ==> RESULTS,UNITED_KINGDOM,MON DEC 26 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2912  ERROR -  1  DIFFERENCE(S) IN ROW  2912 
+Row#  2912  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2912  GOLDEN : ==> RESULTS,UNITED_KINGDOM,FRI MAR 29 2024 
+Row#  2912  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2919  ERROR -  1  DIFFERENCE(S) IN ROW  2919 
+Row#  2919  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2919  GOLDEN : ==> BANNER,=============================== 
+Row#  2919  COMPARE: ==> RESULTS,UNITED_KINGDOM,MON MAY 29 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2923  ERROR -  1  DIFFERENCE(S) IN ROW  2923 
+Row#  2923  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2923  GOLDEN : ==> RESULTS,UNITED_KINGDOM,MON MAY 05 2025 
+Row#  2923  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2928  ERROR -  1  DIFFERENCE(S) IN ROW  2928 
+Row#  2928  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2928  GOLDEN : ==> BANNER,=============================== 
+Row#  2928  COMPARE: ==> RESULTS,UNITED_KINGDOM,MON MAY 27 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2932  ERROR -  1  DIFFERENCE(S) IN ROW  2932 
+Row#  2932  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2932  GOLDEN : ==> RESULTS,UNITED_KINGDOM,MON MAY 04 2026 
+Row#  2932  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2938  ERROR -  1  DIFFERENCE(S) IN ROW  2938 
+Row#  2938  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2938  GOLDEN : ==> BANNER,=============================== 
+Row#  2938  COMPARE: ==> RESULTS,UNITED_KINGDOM,MON AUG 25 2025 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2941  ERROR -  1  DIFFERENCE(S) IN ROW  2941 
+Row#  2941  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2941  GOLDEN : ==> RESULTS,UNITED_KINGDOM,MON MAR 29 2027 
+Row#  2941  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2949  ERROR -  1  DIFFERENCE(S) IN ROW  2949 
+Row#  2949  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2949  GOLDEN : ==> BANNER,=============================== 
+Row#  2949  COMPARE: ==> RESULTS,UNITED_KINGDOM,SAT DEC 26 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2951  ERROR -  1  DIFFERENCE(S) IN ROW  2951 
+Row#  2951  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2951  GOLDEN : ==> RESULTS,UNITED_KINGDOM,MON JAN 03 2028 
+Row#  2951  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2959  ERROR -  1  DIFFERENCE(S) IN ROW  2959 
+Row#  2959  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2959  GOLDEN : ==> BANNER,=============================== 
+Row#  2959  COMPARE: ==> RESULTS,UNITED_KINGDOM,SUN DEC 26 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2962  ERROR -  1  DIFFERENCE(S) IN ROW  2962 
+Row#  2962  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2962  GOLDEN : ==> RESULTS,UNITED_KINGDOM,MON APR 02 2029 
+Row#  2962  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2968  ERROR -  1  DIFFERENCE(S) IN ROW  2968 
+Row#  2968  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2968  GOLDEN : ==> BANNER,=============================== 
+Row#  2968  COMPARE: ==> RESULTS,UNITED_KINGDOM,MON MAY 29 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2972  ERROR -  1  DIFFERENCE(S) IN ROW  2972 
+Row#  2972  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2972  GOLDEN : ==> RESULTS,UNITED_KINGDOM,MON MAY 06 2030 
+Row#  2972  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2977  ERROR -  1  DIFFERENCE(S) IN ROW  2977 
+Row#  2977  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2977  GOLDEN : ==> BANNER,=============================== 
+Row#  2977  COMPARE: ==> RESULTS,UNITED_KINGDOM,MON MAY 28 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2978  ERROR -  1  DIFFERENCE(S) IN ROW  2978 
+Row#  2978  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2978  GOLDEN : ==> BANNER,=============================== 
+Row#  2978  COMPARE: ==> RESULTS,UNITED_KINGDOM,MON AUG 27 2029 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  2979  ERROR -  1  DIFFERENCE(S) IN ROW  2979 
+Row#  2979  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2979  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  2979  COMPARE: ==> RESULTS,UNITED_KINGDOM,TUE DEC 25 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2990  ERROR -  1  DIFFERENCE(S) IN ROW  2990 
+Row#  2990  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2990  GOLDEN : ==> RESULTS,US_GOVERNMENT_SECURITIES,MON OCT 11 2021 
+Row#  2990  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2991  ERROR -  1  DIFFERENCE(S) IN ROW  2991 
+Row#  2991  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2991  GOLDEN : ==> RESULTS,US_GOVERNMENT_SECURITIES,THU NOV 11 2021 
+Row#  2991  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT RESULTS HEADER 
+Row#  2992  ERROR -  1  DIFFERENCE(S) IN ROW  2992 
+Row#  2992  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2992  GOLDEN : ==> RESULTS,US_GOVERNMENT_SECURITIES,THU NOV 25 2021 
+Row#  2992  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2994  ERROR -  1  DIFFERENCE(S) IN ROW  2994 
+Row#  2994  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2994  GOLDEN : ==> RESULTS,US_GOVERNMENT_SECURITIES,SAT DEC 25 2021 
+Row#  2994  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  2995  ERROR -  1  DIFFERENCE(S) IN ROW  2995 
+Row#  2995  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  2995  GOLDEN : ==> BANNER,=============================== 
+Row#  2995  COMPARE: ==> RESULTS,US_GOVERNMENT_SECURITIES,FRI JAN 01 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3008  ERROR -  1  DIFFERENCE(S) IN ROW  3008 
+Row#  3008  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3008  GOLDEN : ==> RESULTS,US_GOVERNMENT_SECURITIES,SUN DEC 25 2022 
+Row#  3008  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3010  ERROR -  1  DIFFERENCE(S) IN ROW  3010 
+Row#  3010  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3010  GOLDEN : ==> BANNER,=============================== 
+Row#  3010  COMPARE: ==> RESULTS,US_GOVERNMENT_SECURITIES,MON JAN 17 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3023  ERROR -  1  DIFFERENCE(S) IN ROW  3023 
+Row#  3023  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3023  GOLDEN : ==> RESULTS,US_GOVERNMENT_SECURITIES,MON DEC 25 2023 
+Row#  3023  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3024  ERROR -  1  DIFFERENCE(S) IN ROW  3024 
+Row#  3024  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3024  GOLDEN : ==> BANNER,=============================== 
+Row#  3024  COMPARE: ==> RESULTS,US_GOVERNMENT_SECURITIES,SUN JAN 01 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3063  ERROR -  1  DIFFERENCE(S) IN ROW  3063 
+Row#  3063  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3063  GOLDEN : ==> RESULTS,US_GOVERNMENT_SECURITIES,FRI DEC 25 2026 
+Row#  3063  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3064  ERROR -  1  DIFFERENCE(S) IN ROW  3064 
+Row#  3064  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3064  GOLDEN : ==> BANNER,=============================== 
+Row#  3064  COMPARE: ==> RESULTS,US_GOVERNMENT_SECURITIES,THU JAN 01 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3077  ERROR -  1  DIFFERENCE(S) IN ROW  3077 
+Row#  3077  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3077  GOLDEN : ==> RESULTS,US_GOVERNMENT_SECURITIES,THU NOV 25 2027 
+Row#  3077  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3080  ERROR -  1  DIFFERENCE(S) IN ROW  3080 
+Row#  3080  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3080  GOLDEN : ==> BANNER,=============================== 
+Row#  3080  COMPARE: ==> RESULTS,US_GOVERNMENT_SECURITIES,MON FEB 15 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3106  ERROR -  1  DIFFERENCE(S) IN ROW  3106 
+Row#  3106  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3106  GOLDEN : ==> RESULTS,US_GOVERNMENT_SECURITIES,TUE DEC 25 2029 
+Row#  3106  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3107  ERROR -  1  DIFFERENCE(S) IN ROW  3107 
+Row#  3107  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3107  GOLDEN : ==> BANNER,=============================== 
+Row#  3107  COMPARE: ==> RESULTS,US_GOVERNMENT_SECURITIES,MON JAN 01 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3121  ERROR -  1  DIFFERENCE(S) IN ROW  3121 
+Row#  3121  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3121  GOLDEN : ==> BANNER,=============================== 
+Row#  3121  COMPARE: ==> RESULTS,US_GOVERNMENT_SECURITIES,TUE JAN 01 2030 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  3122  ERROR -  1  DIFFERENCE(S) IN ROW  3122 
+Row#  3122  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3122  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  3122  COMPARE: ==> RESULTS,US_GOVERNMENT_SECURITIES,MON JAN 21 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3124  ERROR -  1  DIFFERENCE(S) IN ROW  3124 
+Row#  3124  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3124  GOLDEN : ==> BANNER,=============================== 
+Row#  3124  COMPARE: ==> RESULTS,US_GOVERNMENT_SECURITIES,FRI APR 19 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3133  ERROR -  1  DIFFERENCE(S) IN ROW  3133 
+Row#  3133  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3133  GOLDEN : ==> RESULTS,US_FEDERAL_RESERVE,MON OCT 11 2021 
+Row#  3133  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3134  ERROR -  1  DIFFERENCE(S) IN ROW  3134 
+Row#  3134  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3134  GOLDEN : ==> RESULTS,US_FEDERAL_RESERVE,THU NOV 11 2021 
+Row#  3134  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT RESULTS HEADER 
+Row#  3135  ERROR -  1  DIFFERENCE(S) IN ROW  3135 
+Row#  3135  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3135  GOLDEN : ==> RESULTS,US_FEDERAL_RESERVE,THU NOV 25 2021 
+Row#  3135  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3150  ERROR -  1  DIFFERENCE(S) IN ROW  3150 
+Row#  3150  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3150  GOLDEN : ==> RESULTS,US_FEDERAL_RESERVE,MON DEC 26 2022 
+Row#  3150  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3151  ERROR -  1  DIFFERENCE(S) IN ROW  3151 
+Row#  3151  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3151  GOLDEN : ==> BANNER,=============================== 
+Row#  3151  COMPARE: ==> RESULTS,US_FEDERAL_RESERVE,SAT JAN 01 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3176  ERROR -  1  DIFFERENCE(S) IN ROW  3176 
+Row#  3176  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3176  GOLDEN : ==> BANNER,=============================== 
+Row#  3176  COMPARE: ==> RESULTS,US_FEDERAL_RESERVE,MON DEC 25 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3177  ERROR -  1  DIFFERENCE(S) IN ROW  3177 
+Row#  3177  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3177  GOLDEN : ==> RESULTS,US_FEDERAL_RESERVE,WED JAN 01 2025 
+Row#  3177  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3188  ERROR -  1  DIFFERENCE(S) IN ROW  3188 
+Row#  3188  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3188  GOLDEN : ==> BANNER,=============================== 
+Row#  3188  COMPARE: ==> RESULTS,US_FEDERAL_RESERVE,WED DEC 25 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3189  ERROR -  1  DIFFERENCE(S) IN ROW  3189 
+Row#  3189  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3189  GOLDEN : ==> RESULTS,US_FEDERAL_RESERVE,THU JAN 01 2026 
+Row#  3189  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3200  ERROR -  1  DIFFERENCE(S) IN ROW  3200 
+Row#  3200  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3200  GOLDEN : ==> BANNER,=============================== 
+Row#  3200  COMPARE: ==> RESULTS,US_FEDERAL_RESERVE,THU DEC 25 2025 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3201  ERROR -  1  DIFFERENCE(S) IN ROW  3201 
+Row#  3201  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3201  GOLDEN : ==> RESULTS,US_FEDERAL_RESERVE,FRI JAN 01 2027 
+Row#  3201  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3225  ERROR -  1  DIFFERENCE(S) IN ROW  3225 
+Row#  3225  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3225  GOLDEN : ==> BANNER,=============================== 
+Row#  3225  COMPARE: ==> RESULTS,US_FEDERAL_RESERVE,SAT DEC 25 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3226  ERROR -  1  DIFFERENCE(S) IN ROW  3226 
+Row#  3226  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3226  GOLDEN : ==> RESULTS,US_FEDERAL_RESERVE,MON JAN 01 2029 
+Row#  3226  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3250  ERROR -  1  DIFFERENCE(S) IN ROW  3250 
+Row#  3250  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3250  GOLDEN : ==> BANNER,=============================== 
+Row#  3250  COMPARE: ==> RESULTS,US_FEDERAL_RESERVE,TUE DEC 25 2029 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  3252  ERROR -  1  DIFFERENCE(S) IN ROW  3252 
+Row#  3252  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3252  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  3252  COMPARE: ==> RESULTS,US_FEDERAL_RESERVE,TUE JAN 01 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3254  ERROR -  1  DIFFERENCE(S) IN ROW  3254 
+Row#  3254  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3254  GOLDEN : ==> BANNER,=============================== 
+Row#  3254  COMPARE: ==> RESULTS,US_FEDERAL_RESERVE,MON FEB 18 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3263  ERROR -  1  DIFFERENCE(S) IN ROW  3263 
+Row#  3263  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3263  GOLDEN : ==> RESULTS,SYDNEY,SAT DEC 25 2021 
+Row#  3263  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3264  ERROR -  1  DIFFERENCE(S) IN ROW  3264 
+Row#  3264  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3264  GOLDEN : ==> RESULTS,SYDNEY,SUN DEC 26 2021 
+Row#  3264  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT RESULTS HEADER 
+Row#  3265  ERROR -  1  DIFFERENCE(S) IN ROW  3265 
+Row#  3265  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3265  GOLDEN : ==> RESULTS,SYDNEY,MON DEC 27 2021 
+Row#  3265  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3280  ERROR -  1  DIFFERENCE(S) IN ROW  3280 
+Row#  3280  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3280  GOLDEN : ==> RESULTS,SYDNEY,TUE DEC 27 2022 
+Row#  3280  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3281  ERROR -  1  DIFFERENCE(S) IN ROW  3281 
+Row#  3281  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3281  GOLDEN : ==> BANNER,=============================== 
+Row#  3281  COMPARE: ==> RESULTS,SYDNEY,SAT JAN 01 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3293  ERROR -  1  DIFFERENCE(S) IN ROW  3293 
+Row#  3293  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3293  GOLDEN : ==> BANNER,=============================== 
+Row#  3293  COMPARE: ==> RESULTS,SYDNEY,TUE DEC 27 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3294  ERROR -  1  DIFFERENCE(S) IN ROW  3294 
+Row#  3294  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3294  GOLDEN : ==> RESULTS,SYDNEY,MON JAN 01 2024 
+Row#  3294  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3304  ERROR -  1  DIFFERENCE(S) IN ROW  3304 
+Row#  3304  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3304  GOLDEN : ==> BANNER,=============================== 
+Row#  3304  COMPARE: ==> RESULTS,SYDNEY,MON DEC 25 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3306  ERROR -  1  DIFFERENCE(S) IN ROW  3306 
+Row#  3306  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3306  GOLDEN : ==> RESULTS,SYDNEY,SUN JAN 26 2025 
+Row#  3306  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3316  ERROR -  1  DIFFERENCE(S) IN ROW  3316 
+Row#  3316  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3316  GOLDEN : ==> BANNER,=============================== 
+Row#  3316  COMPARE: ==> RESULTS,SYDNEY,THU DEC 26 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3317  ERROR -  1  DIFFERENCE(S) IN ROW  3317 
+Row#  3317  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3317  GOLDEN : ==> RESULTS,SYDNEY,THU JAN 01 2026 
+Row#  3317  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3342  ERROR -  1  DIFFERENCE(S) IN ROW  3342 
+Row#  3342  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3342  GOLDEN : ==> RESULTS,SYDNEY,TUE DEC 28 2027 
+Row#  3342  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3343  ERROR -  1  DIFFERENCE(S) IN ROW  3343 
+Row#  3343  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3343  GOLDEN : ==> BANNER,=============================== 
+Row#  3343  COMPARE: ==> RESULTS,SYDNEY,FRI JAN 01 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3355  ERROR -  1  DIFFERENCE(S) IN ROW  3355 
+Row#  3355  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3355  GOLDEN : ==> BANNER,=============================== 
+Row#  3355  COMPARE: ==> RESULTS,SYDNEY,TUE DEC 28 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3356  ERROR -  1  DIFFERENCE(S) IN ROW  3356 
+Row#  3356  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3356  GOLDEN : ==> RESULTS,SYDNEY,MON JAN 01 2029 
+Row#  3356  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3366  ERROR -  1  DIFFERENCE(S) IN ROW  3366 
+Row#  3366  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3366  GOLDEN : ==> BANNER,=============================== 
+Row#  3366  COMPARE: ==> RESULTS,SYDNEY,MON DEC 25 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3368  ERROR -  1  DIFFERENCE(S) IN ROW  3368 
+Row#  3368  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3368  GOLDEN : ==> RESULTS,SYDNEY,SAT JAN 26 2030 
+Row#  3368  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3378  ERROR -  1  DIFFERENCE(S) IN ROW  3378 
+Row#  3378  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3378  GOLDEN : ==> BANNER,=============================== 
+Row#  3378  COMPARE: ==> RESULTS,SYDNEY,WED DEC 26 2029 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  3380  ERROR -  1  DIFFERENCE(S) IN ROW  3380 
+Row#  3380  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3380  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  3380  COMPARE: ==> RESULTS,SYDNEY,TUE JAN 01 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3382  ERROR -  1  DIFFERENCE(S) IN ROW  3382 
+Row#  3382  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3382  GOLDEN : ==> BANNER,=============================== 
+Row#  3382  COMPARE: ==> RESULTS,SYDNEY,MON JAN 28 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3391  ERROR -  1  DIFFERENCE(S) IN ROW  3391 
+Row#  3391  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3391  GOLDEN : ==> RESULTS,AUSTRALIA_RITS,MON DEC 27 2021 
+Row#  3391  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3392  ERROR -  1  DIFFERENCE(S) IN ROW  3392 
+Row#  3392  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3392  GOLDEN : ==> RESULTS,AUSTRALIA_RITS,TUE DEC 28 2021 
+Row#  3392  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3393  ERROR -  1  DIFFERENCE(S) IN ROW  3393 
+Row#  3393  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3393  GOLDEN : ==> BANNER,=============================== 
+Row#  3393  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3395  ERROR -  1  DIFFERENCE(S) IN ROW  3395 
+Row#  3395  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3395  GOLDEN : ==> RESULTS,AUSTRALIA_RITS,MON JAN 03 2022 
+Row#  3395  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3405  ERROR -  1  DIFFERENCE(S) IN ROW  3405 
+Row#  3405  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3405  GOLDEN : ==> BANNER,=============================== 
+Row#  3405  COMPARE: ==> RESULTS,AUSTRALIA_RITS,TUE DEC 28 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3406  ERROR -  1  DIFFERENCE(S) IN ROW  3406 
+Row#  3406  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3406  GOLDEN : ==> RESULTS,AUSTRALIA_RITS,SUN JAN 01 2023 
+Row#  3406  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3415  ERROR -  1  DIFFERENCE(S) IN ROW  3415 
+Row#  3415  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3415  GOLDEN : ==> BANNER,=============================== 
+Row#  3415  COMPARE: ==> RESULTS,AUSTRALIA_RITS,SUN DEC 25 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3418  ERROR -  1  DIFFERENCE(S) IN ROW  3418 
+Row#  3418  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3418  GOLDEN : ==> RESULTS,AUSTRALIA_RITS,FRI MAR 29 2024 
+Row#  3418  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3424  ERROR -  1  DIFFERENCE(S) IN ROW  3424 
+Row#  3424  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3424  GOLDEN : ==> BANNER,=============================== 
+Row#  3424  COMPARE: ==> RESULTS,AUSTRALIA_RITS,TUE APR 25 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3428  ERROR -  1  DIFFERENCE(S) IN ROW  3428 
+Row#  3428  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3428  GOLDEN : ==> RESULTS,AUSTRALIA_RITS,FRI APR 18 2025 
+Row#  3428  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3434  ERROR -  1  DIFFERENCE(S) IN ROW  3434 
+Row#  3434  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3434  GOLDEN : ==> BANNER,=============================== 
+Row#  3434  COMPARE: ==> RESULTS,AUSTRALIA_RITS,MON JUN 10 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3437  ERROR -  1  DIFFERENCE(S) IN ROW  3437 
+Row#  3437  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3437  GOLDEN : ==> RESULTS,AUSTRALIA_RITS,FRI APR 03 2026 
+Row#  3437  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3444  ERROR -  1  DIFFERENCE(S) IN ROW  3444 
+Row#  3444  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3444  GOLDEN : ==> BANNER,=============================== 
+Row#  3444  COMPARE: ==> RESULTS,AUSTRALIA_RITS,MON JUN 09 2025 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3447  ERROR -  1  DIFFERENCE(S) IN ROW  3447 
+Row#  3447  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3447  GOLDEN : ==> RESULTS,AUSTRALIA_RITS,FRI MAR 26 2027 
+Row#  3447  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3455  ERROR -  1  DIFFERENCE(S) IN ROW  3455 
+Row#  3455  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3455  GOLDEN : ==> BANNER,=============================== 
+Row#  3455  COMPARE: ==> RESULTS,AUSTRALIA_RITS,SAT DEC 26 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3457  ERROR -  1  DIFFERENCE(S) IN ROW  3457 
+Row#  3457  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3457  GOLDEN : ==> RESULTS,AUSTRALIA_RITS,MON JAN 03 2028 
+Row#  3457  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3465  ERROR -  1  DIFFERENCE(S) IN ROW  3465 
+Row#  3465  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3465  GOLDEN : ==> BANNER,=============================== 
+Row#  3465  COMPARE: ==> RESULTS,AUSTRALIA_RITS,SUN DEC 26 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3468  ERROR -  1  DIFFERENCE(S) IN ROW  3468 
+Row#  3468  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3468  GOLDEN : ==> RESULTS,AUSTRALIA_RITS,FRI MAR 30 2029 
+Row#  3468  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3474  ERROR -  1  DIFFERENCE(S) IN ROW  3474 
+Row#  3474  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3474  GOLDEN : ==> BANNER,=============================== 
+Row#  3474  COMPARE: ==> RESULTS,AUSTRALIA_RITS,TUE APR 25 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3478  ERROR -  1  DIFFERENCE(S) IN ROW  3478 
+Row#  3478  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3478  GOLDEN : ==> RESULTS,AUSTRALIA_RITS,FRI APR 19 2030 
+Row#  3478  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3484  ERROR -  1  DIFFERENCE(S) IN ROW  3484 
+Row#  3484  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3484  GOLDEN : ==> BANNER,=============================== 
+Row#  3484  COMPARE: ==> RESULTS,AUSTRALIA_RITS,MON JUN 11 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3485  ERROR -  1  DIFFERENCE(S) IN ROW  3485 
+Row#  3485  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3485  GOLDEN : ==> BANNER,=============================== 
+Row#  3485  COMPARE: ==> RESULTS,AUSTRALIA_RITS,TUE DEC 25 2029 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  3486  ERROR -  1  DIFFERENCE(S) IN ROW  3486 
+Row#  3486  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3486  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  3486  COMPARE: ==> RESULTS,AUSTRALIA_RITS,WED DEC 26 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3487  ERROR -  1  DIFFERENCE(S) IN ROW  3487 
+Row#  3487  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3487  GOLDEN : ==> RESULTS,STARTING,CalendarTypes.AUD_FX_SETTLEMENT 
+Row#  3487  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3488  ERROR -  1  DIFFERENCE(S) IN ROW  3488 
+Row#  3488  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3488  GOLDEN : ==> BANNER,=============================== 
+Row#  3488  COMPARE: ==> RESULTS,AUSTRALIA_RITS,TUE JAN 01 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3497  ERROR -  1  DIFFERENCE(S) IN ROW  3497 
+Row#  3497  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3497  GOLDEN : ==> RESULTS,AUD_FX_SETTLEMENT,SAT DEC 25 2021 
+Row#  3497  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3498  ERROR -  1  DIFFERENCE(S) IN ROW  3498 
+Row#  3498  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3498  GOLDEN : ==> RESULTS,AUD_FX_SETTLEMENT,SUN DEC 26 2021 
+Row#  3498  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT RESULTS HEADER 
+Row#  3499  ERROR -  1  DIFFERENCE(S) IN ROW  3499 
+Row#  3499  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3499  GOLDEN : ==> RESULTS,AUD_FX_SETTLEMENT,MON DEC 27 2021 
+Row#  3499  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3514  ERROR -  1  DIFFERENCE(S) IN ROW  3514 
+Row#  3514  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3514  GOLDEN : ==> RESULTS,AUD_FX_SETTLEMENT,TUE DEC 27 2022 
+Row#  3514  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3515  ERROR -  1  DIFFERENCE(S) IN ROW  3515 
+Row#  3515  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3515  GOLDEN : ==> BANNER,=============================== 
+Row#  3515  COMPARE: ==> RESULTS,AUD_FX_SETTLEMENT,SAT JAN 01 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3527  ERROR -  1  DIFFERENCE(S) IN ROW  3527 
+Row#  3527  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3527  GOLDEN : ==> BANNER,=============================== 
+Row#  3527  COMPARE: ==> RESULTS,AUD_FX_SETTLEMENT,TUE DEC 27 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3528  ERROR -  1  DIFFERENCE(S) IN ROW  3528 
+Row#  3528  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3528  GOLDEN : ==> RESULTS,AUD_FX_SETTLEMENT,MON JAN 01 2024 
+Row#  3528  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3538  ERROR -  1  DIFFERENCE(S) IN ROW  3538 
+Row#  3538  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3538  GOLDEN : ==> BANNER,=============================== 
+Row#  3538  COMPARE: ==> RESULTS,AUD_FX_SETTLEMENT,MON DEC 25 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3540  ERROR -  1  DIFFERENCE(S) IN ROW  3540 
+Row#  3540  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3540  GOLDEN : ==> RESULTS,AUD_FX_SETTLEMENT,SUN JAN 26 2025 
+Row#  3540  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3550  ERROR -  1  DIFFERENCE(S) IN ROW  3550 
+Row#  3550  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3550  GOLDEN : ==> BANNER,=============================== 
+Row#  3550  COMPARE: ==> RESULTS,AUD_FX_SETTLEMENT,THU DEC 26 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3551  ERROR -  1  DIFFERENCE(S) IN ROW  3551 
+Row#  3551  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3551  GOLDEN : ==> RESULTS,AUD_FX_SETTLEMENT,THU JAN 01 2026 
+Row#  3551  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3576  ERROR -  1  DIFFERENCE(S) IN ROW  3576 
+Row#  3576  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3576  GOLDEN : ==> RESULTS,AUD_FX_SETTLEMENT,TUE DEC 28 2027 
+Row#  3576  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3577  ERROR -  1  DIFFERENCE(S) IN ROW  3577 
+Row#  3577  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3577  GOLDEN : ==> BANNER,=============================== 
+Row#  3577  COMPARE: ==> RESULTS,AUD_FX_SETTLEMENT,FRI JAN 01 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3589  ERROR -  1  DIFFERENCE(S) IN ROW  3589 
+Row#  3589  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3589  GOLDEN : ==> BANNER,=============================== 
+Row#  3589  COMPARE: ==> RESULTS,AUD_FX_SETTLEMENT,TUE DEC 28 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3590  ERROR -  1  DIFFERENCE(S) IN ROW  3590 
+Row#  3590  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3590  GOLDEN : ==> RESULTS,AUD_FX_SETTLEMENT,MON JAN 01 2029 
+Row#  3590  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3600  ERROR -  1  DIFFERENCE(S) IN ROW  3600 
+Row#  3600  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3600  GOLDEN : ==> BANNER,=============================== 
+Row#  3600  COMPARE: ==> RESULTS,AUD_FX_SETTLEMENT,MON DEC 25 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3602  ERROR -  1  DIFFERENCE(S) IN ROW  3602 
+Row#  3602  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3602  GOLDEN : ==> RESULTS,AUD_FX_SETTLEMENT,SAT JAN 26 2030 
+Row#  3602  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3612  ERROR -  1  DIFFERENCE(S) IN ROW  3612 
+Row#  3612  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3612  GOLDEN : ==> BANNER,=============================== 
+Row#  3612  COMPARE: ==> RESULTS,AUD_FX_SETTLEMENT,WED DEC 26 2029 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  3614  ERROR -  1  DIFFERENCE(S) IN ROW  3614 
+Row#  3614  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3614  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  3614  COMPARE: ==> RESULTS,AUD_FX_SETTLEMENT,TUE JAN 01 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3616  ERROR -  1  DIFFERENCE(S) IN ROW  3616 
+Row#  3616  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3616  GOLDEN : ==> BANNER,=============================== 
+Row#  3616  COMPARE: ==> RESULTS,AUD_FX_SETTLEMENT,MON JAN 28 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3625  ERROR -  1  DIFFERENCE(S) IN ROW  3625 
+Row#  3625  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3625  GOLDEN : ==> RESULTS,TORONTO,MON OCT 11 2021 
+Row#  3625  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3626  ERROR -  1  DIFFERENCE(S) IN ROW  3626 
+Row#  3626  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3626  GOLDEN : ==> RESULTS,TORONTO,THU NOV 11 2021 
+Row#  3626  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT RESULTS HEADER 
+Row#  3627  ERROR -  1  DIFFERENCE(S) IN ROW  3627 
+Row#  3627  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3627  GOLDEN : ==> RESULTS,TORONTO,SAT DEC 25 2021 
+Row#  3627  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3629  ERROR -  1  DIFFERENCE(S) IN ROW  3629 
+Row#  3629  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3629  GOLDEN : ==> RESULTS,TORONTO,MON DEC 27 2021 
+Row#  3629  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3631  ERROR -  1  DIFFERENCE(S) IN ROW  3631 
+Row#  3631  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3631  GOLDEN : ==> BANNER,=============================== 
+Row#  3631  COMPARE: ==> RESULTS,TORONTO,MON FEB 15 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3644  ERROR -  1  DIFFERENCE(S) IN ROW  3644 
+Row#  3644  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3644  GOLDEN : ==> RESULTS,TORONTO,MON DEC 26 2022 
+Row#  3644  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3646  ERROR -  1  DIFFERENCE(S) IN ROW  3646 
+Row#  3646  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3646  GOLDEN : ==> BANNER,=============================== 
+Row#  3646  COMPARE: ==> RESULTS,TORONTO,MON JAN 03 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3659  ERROR -  1  DIFFERENCE(S) IN ROW  3659 
+Row#  3659  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3659  GOLDEN : ==> RESULTS,TORONTO,SAT NOV 11 2023 
+Row#  3659  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3663  ERROR -  1  DIFFERENCE(S) IN ROW  3663 
+Row#  3663  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3663  GOLDEN : ==> BANNER,=============================== 
+Row#  3663  COMPARE: ==> RESULTS,TORONTO,FRI APR 07 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3702  ERROR -  1  DIFFERENCE(S) IN ROW  3702 
+Row#  3702  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3702  GOLDEN : ==> RESULTS,TORONTO,MON DEC 28 2026 
+Row#  3702  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3703  ERROR -  1  DIFFERENCE(S) IN ROW  3703 
+Row#  3703  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3703  GOLDEN : ==> BANNER,=============================== 
+Row#  3703  COMPARE: ==> RESULTS,TORONTO,THU JAN 01 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3716  ERROR -  1  DIFFERENCE(S) IN ROW  3716 
+Row#  3716  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3716  GOLDEN : ==> RESULTS,TORONTO,MON DEC 27 2027 
+Row#  3716  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3718  ERROR -  1  DIFFERENCE(S) IN ROW  3718 
+Row#  3718  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3718  GOLDEN : ==> BANNER,=============================== 
+Row#  3718  COMPARE: ==> RESULTS,TORONTO,MON FEB 15 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3731  ERROR -  1  DIFFERENCE(S) IN ROW  3731 
+Row#  3731  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3731  GOLDEN : ==> RESULTS,TORONTO,SAT NOV 11 2028 
+Row#  3731  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3735  ERROR -  1  DIFFERENCE(S) IN ROW  3735 
+Row#  3735  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3735  GOLDEN : ==> BANNER,=============================== 
+Row#  3735  COMPARE: ==> RESULTS,TORONTO,FRI APR 14 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3748  ERROR -  1  DIFFERENCE(S) IN ROW  3748 
+Row#  3748  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3748  GOLDEN : ==> RESULTS,TORONTO,MON NOV 12 2029 
+Row#  3748  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3751  ERROR -  1  DIFFERENCE(S) IN ROW  3751 
+Row#  3751  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3751  GOLDEN : ==> BANNER,=============================== 
+Row#  3751  COMPARE: ==> RESULTS,TORONTO,FRI MAR 30 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3765  ERROR -  1  DIFFERENCE(S) IN ROW  3765 
+Row#  3765  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3765  GOLDEN : ==> BANNER,=============================== 
+Row#  3765  COMPARE: ==> RESULTS,TORONTO,TUE JAN 01 2030 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  3766  ERROR -  1  DIFFERENCE(S) IN ROW  3766 
+Row#  3766  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3766  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  3766  COMPARE: ==> RESULTS,TORONTO,MON FEB 18 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3768  ERROR -  1  DIFFERENCE(S) IN ROW  3768 
+Row#  3768  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3768  GOLDEN : ==> BANNER,=============================== 
+Row#  3768  COMPARE: ==> RESULTS,TORONTO,MON MAY 20 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3777  ERROR -  1  DIFFERENCE(S) IN ROW  3777 
+Row#  3777  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3777  GOLDEN : ==> RESULTS,TOKYO,MON MAY 03 2021 
+Row#  3777  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3778  ERROR -  1  DIFFERENCE(S) IN ROW  3778 
+Row#  3778  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3778  GOLDEN : ==> RESULTS,TOKYO,TUE MAY 04 2021 
+Row#  3778  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT RESULTS HEADER 
+Row#  3779  ERROR -  1  DIFFERENCE(S) IN ROW  3779 
+Row#  3779  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3779  GOLDEN : ==> RESULTS,TOKYO,WED MAY 05 2021 
+Row#  3779  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3781  ERROR -  1  DIFFERENCE(S) IN ROW  3781 
+Row#  3781  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3781  GOLDEN : ==> RESULTS,TOKYO,FRI JUL 23 2021 
+Row#  3781  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3789  ERROR -  1  DIFFERENCE(S) IN ROW  3789 
+Row#  3789  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3789  GOLDEN : ==> BANNER,=============================== 
+Row#  3789  COMPARE: ==> RESULTS,TOKYO,THU APR 29 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3802  ERROR -  1  DIFFERENCE(S) IN ROW  3802 
+Row#  3802  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3802  GOLDEN : ==> RESULTS,TOKYO,THU AUG 11 2022 
+Row#  3802  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3809  ERROR -  1  DIFFERENCE(S) IN ROW  3809 
+Row#  3809  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3809  GOLDEN : ==> BANNER,=============================== 
+Row#  3809  COMPARE: ==> RESULTS,TOKYO,MON MAR 21 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3822  ERROR -  1  DIFFERENCE(S) IN ROW  3822 
+Row#  3822  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3822  GOLDEN : ==> RESULTS,TOKYO,FRI AUG 11 2023 
+Row#  3822  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3829  ERROR -  1  DIFFERENCE(S) IN ROW  3829 
+Row#  3829  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3829  GOLDEN : ==> BANNER,=============================== 
+Row#  3829  COMPARE: ==> RESULTS,TOKYO,TUE MAR 21 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3842  ERROR -  1  DIFFERENCE(S) IN ROW  3842 
+Row#  3842  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3842  GOLDEN : ==> RESULTS,TOKYO,MON MAY 06 2024 
+Row#  3842  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3854  ERROR -  1  DIFFERENCE(S) IN ROW  3854 
+Row#  3854  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3854  GOLDEN : ==> BANNER,=============================== 
+Row#  3854  COMPARE: ==> RESULTS,TOKYO,SUN MAY 05 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3867  ERROR -  1  DIFFERENCE(S) IN ROW  3867 
+Row#  3867  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3867  GOLDEN : ==> RESULTS,TOKYO,TUE MAY 06 2025 
+Row#  3867  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3877  ERROR -  1  DIFFERENCE(S) IN ROW  3877 
+Row#  3877  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3877  GOLDEN : ==> BANNER,=============================== 
+Row#  3877  COMPARE: ==> RESULTS,TOKYO,SAT MAY 03 2025 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3890  ERROR -  1  DIFFERENCE(S) IN ROW  3890 
+Row#  3890  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3890  GOLDEN : ==> RESULTS,TOKYO,MON JUL 20 2026 
+Row#  3890  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3899  ERROR -  1  DIFFERENCE(S) IN ROW  3899 
+Row#  3899  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3899  GOLDEN : ==> BANNER,=============================== 
+Row#  3899  COMPARE: ==> RESULTS,TOKYO,SUN MAY 03 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3912  ERROR -  1  DIFFERENCE(S) IN ROW  3912 
+Row#  3912  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3912  GOLDEN : ==> RESULTS,TOKYO,MON JUL 19 2027 
+Row#  3912  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3920  ERROR -  1  DIFFERENCE(S) IN ROW  3920 
+Row#  3920  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3920  GOLDEN : ==> BANNER,=============================== 
+Row#  3920  COMPARE: ==> RESULTS,TOKYO,MON MAR 22 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3933  ERROR -  1  DIFFERENCE(S) IN ROW  3933 
+Row#  3933  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3933  GOLDEN : ==> RESULTS,TOKYO,FRI AUG 11 2028 
+Row#  3933  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3940  ERROR -  1  DIFFERENCE(S) IN ROW  3940 
+Row#  3940  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3940  GOLDEN : ==> BANNER,=============================== 
+Row#  3940  COMPARE: ==> RESULTS,TOKYO,MON MAR 20 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3953  ERROR -  1  DIFFERENCE(S) IN ROW  3953 
+Row#  3953  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3953  GOLDEN : ==> RESULTS,TOKYO,SAT MAY 05 2029 
+Row#  3953  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3963  ERROR -  1  DIFFERENCE(S) IN ROW  3963 
+Row#  3963  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3963  GOLDEN : ==> BANNER,=============================== 
+Row#  3963  COMPARE: ==> RESULTS,TOKYO,MON APR 30 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3976  ERROR -  1  DIFFERENCE(S) IN ROW  3976 
+Row#  3976  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3976  GOLDEN : ==> RESULTS,TOKYO,MON JUL 15 2030 
+Row#  3976  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3986  ERROR -  1  DIFFERENCE(S) IN ROW  3986 
+Row#  3986  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3986  GOLDEN : ==> BANNER,=============================== 
+Row#  3986  COMPARE: ==> RESULTS,TOKYO,SAT MAY 04 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3987  ERROR -  1  DIFFERENCE(S) IN ROW  3987 
+Row#  3987  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3987  GOLDEN : ==> BANNER,=============================== 
+Row#  3987  COMPARE: ==> RESULTS,TOKYO,SUN MAY 05 2030 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  3988  ERROR -  1  DIFFERENCE(S) IN ROW  3988 
+Row#  3988  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3988  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  3988  COMPARE: ==> RESULTS,TOKYO,MON MAY 06 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3990  ERROR -  1  DIFFERENCE(S) IN ROW  3990 
+Row#  3990  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3990  GOLDEN : ==> BANNER,=============================== 
+Row#  3990  COMPARE: ==> RESULTS,TOKYO,SUN AUG 11 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  3999  ERROR -  1  DIFFERENCE(S) IN ROW  3999 
+Row#  3999  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  3999  GOLDEN : ==> RESULTS,ZURICH,SAT DEC 25 2021 
+Row#  3999  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4000  ERROR -  1  DIFFERENCE(S) IN ROW  4000 
+Row#  4000  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4000  GOLDEN : ==> RESULTS,ZURICH,SUN DEC 26 2021 
+Row#  4000  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4001  ERROR -  1  DIFFERENCE(S) IN ROW  4001 
+Row#  4001  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4001  GOLDEN : ==> BANNER,=============================== 
+Row#  4001  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4003  ERROR -  1  DIFFERENCE(S) IN ROW  4003 
+Row#  4003  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4003  GOLDEN : ==> RESULTS,ZURICH,SUN JAN 02 2022 
+Row#  4003  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4012  ERROR -  1  DIFFERENCE(S) IN ROW  4012 
+Row#  4012  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4012  GOLDEN : ==> BANNER,=============================== 
+Row#  4012  COMPARE: ==> RESULTS,ZURICH,SAT DEC 25 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4014  ERROR -  1  DIFFERENCE(S) IN ROW  4014 
+Row#  4014  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4014  GOLDEN : ==> RESULTS,ZURICH,MON JAN 02 2023 
+Row#  4014  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4023  ERROR -  1  DIFFERENCE(S) IN ROW  4023 
+Row#  4023  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4023  GOLDEN : ==> BANNER,=============================== 
+Row#  4023  COMPARE: ==> RESULTS,ZURICH,SUN DEC 25 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4025  ERROR -  1  DIFFERENCE(S) IN ROW  4025 
+Row#  4025  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4025  GOLDEN : ==> RESULTS,ZURICH,TUE JAN 02 2024 
+Row#  4025  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4034  ERROR -  1  DIFFERENCE(S) IN ROW  4034 
+Row#  4034  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4034  GOLDEN : ==> BANNER,=============================== 
+Row#  4034  COMPARE: ==> RESULTS,ZURICH,MON DEC 25 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4036  ERROR -  1  DIFFERENCE(S) IN ROW  4036 
+Row#  4036  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4036  GOLDEN : ==> RESULTS,ZURICH,THU JAN 02 2025 
+Row#  4036  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4045  ERROR -  1  DIFFERENCE(S) IN ROW  4045 
+Row#  4045  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4045  GOLDEN : ==> BANNER,=============================== 
+Row#  4045  COMPARE: ==> RESULTS,ZURICH,WED DEC 25 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4047  ERROR -  1  DIFFERENCE(S) IN ROW  4047 
+Row#  4047  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4047  GOLDEN : ==> RESULTS,ZURICH,FRI JAN 02 2026 
+Row#  4047  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4056  ERROR -  1  DIFFERENCE(S) IN ROW  4056 
+Row#  4056  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4056  GOLDEN : ==> BANNER,=============================== 
+Row#  4056  COMPARE: ==> RESULTS,ZURICH,THU DEC 25 2025 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4058  ERROR -  1  DIFFERENCE(S) IN ROW  4058 
+Row#  4058  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4058  GOLDEN : ==> RESULTS,ZURICH,SAT JAN 02 2027 
+Row#  4058  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4067  ERROR -  1  DIFFERENCE(S) IN ROW  4067 
+Row#  4067  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4067  GOLDEN : ==> BANNER,=============================== 
+Row#  4067  COMPARE: ==> RESULTS,ZURICH,FRI DEC 25 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4069  ERROR -  1  DIFFERENCE(S) IN ROW  4069 
+Row#  4069  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4069  GOLDEN : ==> RESULTS,ZURICH,SUN JAN 02 2028 
+Row#  4069  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4078  ERROR -  1  DIFFERENCE(S) IN ROW  4078 
+Row#  4078  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4078  GOLDEN : ==> BANNER,=============================== 
+Row#  4078  COMPARE: ==> RESULTS,ZURICH,SAT DEC 25 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4080  ERROR -  1  DIFFERENCE(S) IN ROW  4080 
+Row#  4080  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4080  GOLDEN : ==> RESULTS,ZURICH,TUE JAN 02 2029 
+Row#  4080  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4089  ERROR -  1  DIFFERENCE(S) IN ROW  4089 
+Row#  4089  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4089  GOLDEN : ==> BANNER,=============================== 
+Row#  4089  COMPARE: ==> RESULTS,ZURICH,MON DEC 25 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4091  ERROR -  1  DIFFERENCE(S) IN ROW  4091 
+Row#  4091  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4091  GOLDEN : ==> RESULTS,ZURICH,WED JAN 02 2030 
+Row#  4091  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4100  ERROR -  1  DIFFERENCE(S) IN ROW  4100 
+Row#  4100  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4100  GOLDEN : ==> BANNER,=============================== 
+Row#  4100  COMPARE: ==> RESULTS,ZURICH,TUE DEC 25 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4101  ERROR -  1  DIFFERENCE(S) IN ROW  4101 
+Row#  4101  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4101  GOLDEN : ==> BANNER,=============================== 
+Row#  4101  COMPARE: ==> RESULTS,ZURICH,WED DEC 26 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4102  ERROR -  1  DIFFERENCE(S) IN ROW  4102 
+Row#  4102  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4102  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  4102  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4104  ERROR -  1  DIFFERENCE(S) IN ROW  4104 
+Row#  4104  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4104  GOLDEN : ==> BANNER,=============================== 
+Row#  4104  COMPARE: ==> RESULTS,ZURICH,WED JAN 02 2030 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4114  ERROR -  1  DIFFERENCE(S) IN ROW  4114 
+Row#  4114  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4114  GOLDEN : ==> RESULTS,HONG_KONG,SAT JAN 01 2022 
+Row#  4114  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT RESULTS HEADER 
+Row#  4115  ERROR -  1  DIFFERENCE(S) IN ROW  4115 
+Row#  4115  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4115  GOLDEN : ==> RESULTS,HONG_KONG,FRI APR 15 2022 
+Row#  4115  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4117  ERROR -  1  DIFFERENCE(S) IN ROW  4117 
+Row#  4117  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4117  GOLDEN : ==> RESULTS,HONG_KONG,MON APR 18 2022 
+Row#  4117  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4122  ERROR -  1  DIFFERENCE(S) IN ROW  4122 
+Row#  4122  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4122  GOLDEN : ==> BANNER,=============================== 
+Row#  4122  COMPARE: ==> RESULTS,HONG_KONG,SAT APR 03 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4131  ERROR -  1  DIFFERENCE(S) IN ROW  4131 
+Row#  4131  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4131  GOLDEN : ==> BANNER,=============================== 
+Row#  4131  COMPARE: ==> RESULTS,HONG_KONG,THU OCT 14 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4134  ERROR -  1  DIFFERENCE(S) IN ROW  4134 
+Row#  4134  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4134  GOLDEN : ==> RESULTS,HONG_KONG,SAT MAR 30 2024 
+Row#  4134  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4140  ERROR -  1  DIFFERENCE(S) IN ROW  4140 
+Row#  4140  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4140  GOLDEN : ==> BANNER,=============================== 
+Row#  4140  COMPARE: ==> RESULTS,HONG_KONG,FRI APR 15 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4154  ERROR -  1  DIFFERENCE(S) IN ROW  4154 
+Row#  4154  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4154  GOLDEN : ==> RESULTS,HONG_KONG,TUE OCT 07 2025 
+Row#  4154  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4158  ERROR -  1  DIFFERENCE(S) IN ROW  4158 
+Row#  4158  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4158  GOLDEN : ==> BANNER,=============================== 
+Row#  4158  COMPARE: ==> RESULTS,HONG_KONG,TUE JAN 24 2023 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4173  ERROR -  1  DIFFERENCE(S) IN ROW  4173 
+Row#  4173  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4173  GOLDEN : ==> RESULTS,HONG_KONG,MON OCT 19 2026 
+Row#  4173  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4176  ERROR -  1  DIFFERENCE(S) IN ROW  4176 
+Row#  4176  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4176  GOLDEN : ==> BANNER,=============================== 
+Row#  4176  COMPARE: ==> RESULTS,HONG_KONG,TUE FEB 13 2024 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4190  ERROR -  1  DIFFERENCE(S) IN ROW  4190 
+Row#  4190  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4190  GOLDEN : ==> RESULTS,HONG_KONG,FRI OCT 01 2027 
+Row#  4190  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4194  ERROR -  1  DIFFERENCE(S) IN ROW  4194 
+Row#  4194  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4194  GOLDEN : ==> BANNER,=============================== 
+Row#  4194  COMPARE: ==> RESULTS,HONG_KONG,FRI JAN 31 2025 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4203  ERROR -  1  DIFFERENCE(S) IN ROW  4203 
+Row#  4203  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4203  GOLDEN : ==> BANNER,=============================== 
+Row#  4203  COMPARE: ==> RESULTS,HONG_KONG,WED OCT 01 2025 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4208  ERROR -  1  DIFFERENCE(S) IN ROW  4208 
+Row#  4208  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4208  GOLDEN : ==> RESULTS,HONG_KONG,TUE MAY 01 2029 
+Row#  4208  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4212  ERROR -  1  DIFFERENCE(S) IN ROW  4212 
+Row#  4212  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4212  GOLDEN : ==> BANNER,=============================== 
+Row#  4212  COMPARE: ==> RESULTS,HONG_KONG,THU FEB 19 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4221  ERROR -  1  DIFFERENCE(S) IN ROW  4221 
+Row#  4221  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4221  GOLDEN : ==> BANNER,=============================== 
+Row#  4221  COMPARE: ==> RESULTS,HONG_KONG,SAT SEP 26 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4222  ERROR -  1  DIFFERENCE(S) IN ROW  4222 
+Row#  4222  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4222  GOLDEN : ==> BANNER,=============================== 
+Row#  4222  COMPARE: ==> RESULTS,HONG_KONG,THU OCT 01 2026 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT HEADER RESULTS 
+Row#  4223  ERROR -  1  DIFFERENCE(S) IN ROW  4223 
+Row#  4223  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4223  GOLDEN : ==> HEADER,CALENDAR,HOLIDAY 
+Row#  4223  COMPARE: ==> RESULTS,HONG_KONG,MON OCT 19 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4225  ERROR -  1  DIFFERENCE(S) IN ROW  4225 
+Row#  4225  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4225  GOLDEN : ==> BANNER,=============================== 
+Row#  4225  COMPARE: ==> RESULTS,HONG_KONG,SAT DEC 26 2026 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4226  ERROR -  1  DIFFERENCE(S) IN ROW  4226 
+Row#  4226  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4226  GOLDEN : ==> RESULTS,SINGAPORE,FRI JAN 01 2021 
+Row#  4226  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4231  ERROR -  1  DIFFERENCE(S) IN ROW  4231 
+Row#  4231  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4231  GOLDEN : ==> BANNER,=============================== 
+Row#  4231  COMPARE: ==> RESULTS,HONG_KONG,FRI MAR 26 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4237  ERROR -  1  DIFFERENCE(S) IN ROW  4237 
+Row#  4237  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4237  GOLDEN : ==> BANNER,=============================== 
+Row#  4237  COMPARE: ==> RESULTS,HONG_KONG,WED JUN 09 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4243  ERROR -  1  DIFFERENCE(S) IN ROW  4243 
+Row#  4243  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4243  GOLDEN : ==> BANNER,=============================== 
+Row#  4243  COMPARE: ==> RESULTS,HONG_KONG,MON DEC 27 2027 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4244  ERROR -  1  DIFFERENCE(S) IN ROW  4244 
+Row#  4244  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4244  GOLDEN : ==> RESULTS,SINGAPORE,MON JAN 01 2024 
+Row#  4244  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4249  ERROR -  1  DIFFERENCE(S) IN ROW  4249 
+Row#  4249  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4249  GOLDEN : ==> BANNER,=============================== 
+Row#  4249  COMPARE: ==> RESULTS,HONG_KONG,MON MAY 01 2028 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4253  ERROR -  1  DIFFERENCE(S) IN ROW  4253 
+Row#  4253  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4253  GOLDEN : ==> RESULTS,SINGAPORE,MON MAR 31 2025 
+Row#  4253  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4261  ERROR -  1  DIFFERENCE(S) IN ROW  4261 
+Row#  4261  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4261  GOLDEN : ==> BANNER,=============================== 
+Row#  4261  COMPARE: ==> RESULTS,HONG_KONG,TUE DEC 25 2029 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4262  ERROR -  1  DIFFERENCE(S) IN ROW  4262 
+Row#  4262  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4262  GOLDEN : ==> RESULTS,SINGAPORE,THU JAN 01 2026 
+Row#  4262  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4271  ERROR -  1  DIFFERENCE(S) IN ROW  4271 
+Row#  4271  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4271  GOLDEN : ==> RESULTS,SINGAPORE,SUN AUG 09 2026 
+Row#  4271  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4272  ERROR -  1  DIFFERENCE(S) IN ROW  4272 
+Row#  4272  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4272  GOLDEN : ==> RESULTS,SINGAPORE,MON AUG 10 2026 
+Row#  4272  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in row types HEADER vs RESULT RESULTS HEADER 
+Row#  4273  ERROR -  1  DIFFERENCE(S) IN ROW  4273 
+Row#  4273  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4273  GOLDEN : ==> RESULTS,SINGAPORE,SUN NOV 08 2026 
+Row#  4273  COMPARE: ==> HEADER,CALENDAR,HOLIDAY 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4275  ERROR -  1  DIFFERENCE(S) IN ROW  4275 
+Row#  4275  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4275  GOLDEN : ==> RESULTS,SINGAPORE,FRI DEC 25 2026 
+Row#  4275  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4276  ERROR -  1  DIFFERENCE(S) IN ROW  4276 
+Row#  4276  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4276  GOLDEN : ==> BANNER,=============================== 
+Row#  4276  COMPARE: ==> RESULTS,SINGAPORE,FRI JAN 01 2021 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4286  ERROR -  1  DIFFERENCE(S) IN ROW  4286 
+Row#  4286  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4286  GOLDEN : ==> RESULTS,SINGAPORE,MON AUG 09 2027 
+Row#  4286  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4289  ERROR -  1  DIFFERENCE(S) IN ROW  4289 
+Row#  4289  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4289  GOLDEN : ==> BANNER,=============================== 
+Row#  4289  COMPARE: ==> RESULTS,SINGAPORE,WED FEB 02 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4295  ERROR -  1  DIFFERENCE(S) IN ROW  4295 
+Row#  4295  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4295  GOLDEN : ==> BANNER,=============================== 
+Row#  4295  COMPARE: ==> RESULTS,SINGAPORE,MON JUL 11 2022 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4300  ERROR -  1  DIFFERENCE(S) IN ROW  4300 
+Row#  4300  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4300  GOLDEN : ==> RESULTS,SINGAPORE,TUE DEC 25 2029 
+Row#  4300  COMPARE: ==> BANNER,=============================== 
+ 
+ERROR: Mismatch in number of fields 
+Row#  4301  ERROR -  1  DIFFERENCE(S) IN ROW  4301 
+Row#  4301  HEADER:  ==> ['HEADER', 'CALENDAR', 'HOLIDAY'] 
+Row#  4301  GOLDEN : ==> BANNER,=============================== 
+Row#  4301  COMPARE: ==> RESULTS,SINGAPORE,SUN JAN 01 2023 
+ 
+ERROR:The COMPARE file is longer than the GOLDEN file 
+Analysis of  regression_test_calendar  completed with  500  errors and  0  warnings. 
+NUM LINES: 4382 ====> ERRORS: 500  WARNINGS: 0 

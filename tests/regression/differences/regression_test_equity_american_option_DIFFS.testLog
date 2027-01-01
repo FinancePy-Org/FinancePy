@@ -1,37 +1,23 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_equity_american_option 
-Row#  5  WARNING: Calculation time has changed by 143.87  percent. 
-Row#  6  WARNING: Calculation time has changed by 143.61  percent. 
-Row#  7  WARNING: Calculation time has changed by 85.71  percent. 
-Row#  10  WARNING: Calculation time has changed by 103.52  percent. 
-Row#  11  WARNING: Calculation time has changed by 131.31  percent. 
-Row#  12  WARNING: Calculation time has changed by 82.81  percent. 
-Row#  17  WARNING: Calculation time has changed by 120.60  percent. 
-Row#  18  WARNING: Calculation time has changed by 120.47  percent. 
-Row#  19  WARNING: Calculation time has changed by 83.53  percent. 
-Row#  22  WARNING: Calculation time has changed by 112.45  percent. 
-Row#  23  WARNING: Calculation time has changed by 109.25  percent. 
-Row#  24  WARNING: Calculation time has changed by 115.31  percent. 
-Row#  27  WARNING: Calculation time has changed by 75.52  percent. 
-Row#  28  WARNING: Calculation time has changed by 106.62  percent. 
-Row#  29  WARNING: Calculation time has changed by 100.39  percent. 
-Row#  32  WARNING: Calculation time has changed by 108.71  percent. 
-Row#  33  WARNING: Calculation time has changed by 85.95  percent. 
-Row#  35  WARNING: Calculation time has changed by 62.31  percent. 
-Row#  36  WARNING: Calculation time has changed by 55.03  percent. 
-Row#  40  WARNING: Calculation time has changed by 58.83  percent. 
-Row#  41  WARNING: Calculation time has changed by 109.00  percent. 
-Row#  42  WARNING: Calculation time has changed by 70.76  percent. 
-Row#  43  WARNING: Calculation time has changed by 67.05  percent. 
-Row#  46  WARNING: Calculation time has changed by 81.37  percent. 
-Row#  47  WARNING: Calculation time has changed by 71.38  percent. 
-Row#  48  WARNING: Calculation time has changed by 113.48  percent. 
-Row#  50  WARNING: Calculation time has changed by 85.41  percent. 
-Row#  51  WARNING: Calculation time has changed by 77.54  percent. 
-Row#  52  WARNING: Calculation time has changed by 78.81  percent. 
-Row#  55  WARNING: Calculation time has changed by 65.56  percent. 
-Row#  56  WARNING: Calculation time has changed by 67.57  percent. 
-Row#  58  WARNING: Calculation time has changed by 83.72  percent. 
-Row#  60  WARNING: Calculation time has changed by 60.62  percent. 
-Row#  61  WARNING: Calculation time has changed by 61.67  percent. 
-Analysis of  regression_test_equity_american_option  completed with  0  errors and  39  warnings. 
-NUM LINES: 62 ====> ERRORS: 0  WARNINGS: 39 
+Row#  35  ERROR -  1  DIFFERENCE(S) IN ROW  35 
+Row#  35  HEADER:  ==> ['HEADER', 'OPTION', 'ALGORITHM', 'VALUE', 'TIME'] 
+Row#  35  GOLDEN : ==> RESULTS,EUROPEAN_CALL,LSMC,8.16873497,0.07601571 
+Row#  35  COMPARE: ==> RESULTS,EUROPEAN_CALL,LSMC,8.02143130,0.07002807 
+ 
+Row#  42  ERROR -  1  DIFFERENCE(S) IN ROW  42 
+Row#  42  HEADER:  ==> ['HEADER', 'OPTION', 'ALGORITHM', 'VALUE', 'TIME'] 
+Row#  42  GOLDEN : ==> RESULTS,EUROPEAN_PUT,LSMC,7.21501411,0.08107066 
+Row#  42  COMPARE: ==> RESULTS,EUROPEAN_PUT,LSMC,7.06771043,0.07061434 
+ 
+Row#  49  ERROR -  1  DIFFERENCE(S) IN ROW  49 
+Row#  49  HEADER:  ==> ['HEADER', 'OPTION', 'ALGORITHM', 'VALUE', 'TIME'] 
+Row#  49  GOLDEN : ==> RESULTS,AMERICAN_CALL,LSMC,8.22990693,0.09495258 
+Row#  49  COMPARE: ==> RESULTS,AMERICAN_CALL,LSMC,8.08163663,0.08585644 
+ 
+Row#  58  ERROR -  1  DIFFERENCE(S) IN ROW  58 
+Row#  58  HEADER:  ==> ['HEADER', 'OPTION', 'ALGORITHM', 'VALUE', 'TIME'] 
+Row#  58  GOLDEN : ==> RESULTS,AMERICAN_PUT,LSMC,7.41690236,0.09601283 
+Row#  58  COMPARE: ==> RESULTS,AMERICAN_PUT,LSMC,7.28124855,0.08817339 
+ 
+Analysis of  regression_test_equity_american_option  completed with  4  errors and  39  warnings. 
+NUM LINES: 62 ====> ERRORS: 4  WARNINGS: 39 

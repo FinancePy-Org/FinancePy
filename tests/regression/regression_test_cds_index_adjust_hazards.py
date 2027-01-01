@@ -187,7 +187,6 @@ def test_perform_cds_index_hazard_rate_adjustment():
         index_cpns,
         index_upfronts,
         index_maturity_dts,
-        index_recovery_rate,
         tolerance,
     )
 

@@ -525,9 +525,9 @@ implied_volatility(
 </div>
 
 
-<div class="docstring">This function determines the implied volatility of an FX option
-given a price and the other option details. It uses a one-dimensional
-Newton root search algorith to determine the implied volatility.</div>
+<div class="docstring">Calculate the Black-Scholes implied volatility of an FX option from
+its price, the &quot;v&quot; of value(). The result is zero if the price is the
+lowest possible one, and nan if no volatility gives the price.</div>
 
 </div>
 
@@ -581,27 +581,6 @@ f(
 </div>
 
 <div class="docstring">This is the objective function used in the determination of the FX
-Option implied volatility which is computed in the class below.</div>
-
-</div>
-
-<div class="member">
-
-<h3>fvega</h3>
-
-<div class="signature">
-
-<code>
-fvega(
-    volatility: float,
-    *args,
-)
-</code>
-
-</div>
-
-<div class="docstring">This is the derivative of the objective function with respect to the
-option volatility. It is used to speed up the determination of the FX
 Option implied volatility which is computed in the class below.</div>
 
 </div>

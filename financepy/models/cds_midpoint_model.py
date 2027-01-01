@@ -3,7 +3,7 @@
 ##############################################################################
 
 """
-O'Kane-Turnbull (OT) CDS Valuation Model
+Midpoint CDS Valuation Model
 --------------------------------------
 
 This module implements a reduced-form valuation model for credit default
@@ -13,7 +13,7 @@ swaps based on the methodology described in:
     "Valuation of Credit Default Swaps."
     Lehman Brothers, Fixed Income Quantitative Credit Research, April.
 
-The name OT is used to distinguish this implementation from the ISDA
+The name Midpoint is used to distinguish this implementation from the ISDA
 Standard CDS Model. It follows the general valuation methodology of
 O'Kane and Turnbull, with subsequent extensions to accommodate modern
 CDS market conventions and improve numerical accuracy.
@@ -60,7 +60,7 @@ payments and cash settlement amounts.
 
 The numerical implementation is accelerated using Numba.
 
-Although the OT and ISDA models share the same underlying
+Although the Midpoint and ISDA models share the same underlying
 reduced-form valuation framework and contractual conventions,
 they differ in their numerical integration schemes and
 approximations for accrued premium payable upon default.
@@ -86,7 +86,7 @@ DAY = 1.0 / 365.0
 #     fastmath=True,
 #     cache=True,
 # )
-# def rpv01_ot_numba_old(
+# def rpv01_midpoint_numba_old(
 #     t_eff,
 #     accrual_factor_pcd_to_now,
 #     payment_times,
@@ -191,7 +191,7 @@ DAY = 1.0 / 365.0
     fastmath=True,
     cache=True,
 )
-def rpv01_ot_numba_OLD(
+def rpv01_midpoint_numba_OLD(
         t_eff,
         accrual_factor_pcd_to_now,
         payment_times,
@@ -382,7 +382,7 @@ def rpv01_ot_numba_OLD(
 
 
 @njit(fastmath=True, cache=True)
-def rpv01_ot_numba(
+def rpv01_midpoint_numba(
     t_eff,
     accrual_factor_pcd_to_now,
     payment_times,
@@ -396,7 +396,7 @@ def rpv01_ot_numba(
     settlement_df,
     pay_accrued_on_default=True,
 ):
-    """Calculate dirty and clean risky PV01 using the OT methodology.
+    """Calculate dirty and clean risky PV01 using the Midpoint methodology.
 
     Scheduled premium payments are discounted to their payment dates.
     Survival is measured at the inclusive accrual end date.
@@ -581,7 +581,7 @@ def rpv01_ot_numba(
     fastmath=True,
     cache=True,
 )
-def prot_leg_pv_ot_numba(
+def prot_leg_pv_midpoint_numba(
     t_eff,
     t_mat,
     np_ibor_times,

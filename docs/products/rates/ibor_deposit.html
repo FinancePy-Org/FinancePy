@@ -394,9 +394,10 @@ value(
 </div>
 
 
-<div class="docstring">Return the net present value of the deposit from the
-perspective of the lender. Cashflows occurring before
-the valuation date are excluded.</div>
+<div class="docstring">Return the lender&#x27;s net present value at value_dt.
+
+Include cash flows due on the valuation date and discount the
+remaining payments from their dates to value_dt.</div>
 
 </div>
 
@@ -440,15 +441,10 @@ valuation_details(
 </div>
 
 
-<div class="docstring">A long-hand method that returns various details relevant to valuation
-in a dictionary. Slower than value(...) so should not be used when
-performance is important
+<div class="docstring">Return benchmark details with the lender&#x27;s net present value.
 
-We want thre output dictionary to have  the same labels for different
-benchmarks (depos, fras, swaps) because we want to present them
-together so please do not stick new outputs into one of them only
-
-TODO: make a test of this</div>
+The unit value is the net value per unit of notional. Use value_old
+for the gross repayment discounted to the start date.</div>
 
 </div>
 

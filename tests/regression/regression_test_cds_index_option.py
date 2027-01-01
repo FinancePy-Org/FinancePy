@@ -184,7 +184,6 @@ def test_dirty_price_cds_index_option():
                 index_spreads,
                 index_upfronts,
                 index_maturity_dts,
-                index_recovery,
                 tolerance,
             )
 

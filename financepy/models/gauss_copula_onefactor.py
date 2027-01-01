@@ -19,6 +19,18 @@ MIN_Z = -7.0
 
 ########################################################################################
 
+@njit(fastmath=True, cache=True)
+def _validate_recovery_rates(recovery_rates):
+
+    for recovery in recovery_rates:
+
+        if recovery < 0.0 or recovery > 1.0:
+            raise FinError(
+                "Recovery rate must be between 0 and 1."
+            )
+            
+########################################################################################
+
 
 @njit(fastmath=True, cache=True)
 def _prepare_conditional_parameters(num_credits, default_probs, beta_vector):
@@ -41,6 +53,7 @@ def _prepare_conditional_parameters(num_credits, default_probs, beta_vector):
                 b[i] = beta * inv_denom
     return thresholds, a, b
 
+########################################################################################
 
 @njit(fastmath=True, cache=True, inline="always")
 def _conditional_probability(p, beta, threshold, a, b, z):
@@ -51,6 +64,8 @@ def _conditional_probability(p, beta, threshold, a, b, z):
     if beta == -1.0:
         return 1.0 if z > -threshold else 0.0
     return normcdf(a - b * z)
+
+########################################################################################
 
 
 @njit(fastmath=True, cache=True)
@@ -80,16 +95,38 @@ def gauss_loss_dbn_recursion_gcd(
     for lu in loss_units:
         num_loss_units += int(round(lu))
 
+    thresholds, a, b = _prepare_conditional_parameters(
+        num_credits, default_probs, beta_vector
+    )
+
+    # Treat 100% correlation separately
+    if abs(beta_vector[0]) == 1.0 and np.all(
+        beta_vector == beta_vector[0]
+    ):
+    
+        pmf = np.zeros(num_loss_units)
+    
+        k = num_loss_units - 1
+        prev = 0.0
+    
+        for i in np.argsort(default_probs):
+    
+            pmf[k] += default_probs[i] - prev
+    
+            k -= int(round(loss_units[i]))
+    
+            prev = default_probs[i]
+    
+        pmf[0] += 1.0 - prev
+    
+        return pmf
+
     uncond_loss_dbn = np.zeros(num_loss_units)
 
     dz = 2.0 * abs(MIN_Z) / num_integration_steps
     z = MIN_Z + 0.5 * dz  # Composite midpoint rule
 
     cond_default_probs = np.zeros(num_credits)
-
-    thresholds, a, b = _prepare_conditional_parameters(
-        num_credits, default_probs, beta_vector
-    )
 
     for _ in range(num_integration_steps):
         for i in range(num_credits):
@@ -128,6 +165,8 @@ def gauss_homog_basket_loss_dbn_adaptive(
         raise FinError("Invalid adaptive integration parameters.")
     num_steps = initial_steps
 
+    _validate_recovery_rates(recovery_rates)
+
     prev = gauss_homog_basket_loss_dbn(
         survival_probs,
         recovery_rates,
@@ -165,6 +204,7 @@ def gauss_homog_basket_loss_dbn_adaptive(
         f"steps={num_steps}, error={err:.3e}"
     )
 
+########################################################################################
 
 @njit(fastmath=True, cache=True)
 def gauss_homog_basket_loss_dbn(
@@ -188,7 +228,10 @@ def gauss_homog_basket_loss_dbn(
     if len(recovery_rates) != num_credits:
         raise FinError("Number of recovery rates must equal number of credits")
 
-    for i_credit in range(1, num_credits):
+    for i_credit in range(num_credits):
+        if recovery_rates[i_credit] < 0.0 or recovery_rates[i_credit] > 1.0:
+            raise FinError("Recovery rate must be between 0 and 1.")
+
         if recovery_rates[i_credit] != recovery_rates[0]:
             raise FinError("Losses are not homogeneous")
 
@@ -196,29 +239,7 @@ def gauss_homog_basket_loss_dbn(
     default_probs = np.zeros(num_credits)
 
     for i_credit in range(0, num_credits):
-
         default_probs[i_credit] = 1.0 - survival_probs[i_credit]
-
-    all_beta_same = True
-
-    for beta in beta_vector:
-        if beta != beta_vector[0]:
-            all_beta_same = False
-            break
-
-    if all_beta_same and abs(beta_vector[0]) == 1.0:
-
-        p = np.sort(default_probs)
-
-        loss_dbn = np.zeros(num_credits + 1)
-        loss_dbn[0] = 1.0 - p[-1]
-
-        for k in range(1, num_credits):
-            loss_dbn[k] = p[num_credits - k] - p[num_credits - k - 1]
-
-        loss_dbn[num_credits] = p[0]
-
-        return loss_dbn
 
     loss_dbn = gauss_loss_dbn_recursion_gcd(
         num_credits,
@@ -260,6 +281,8 @@ def gauss_tranche_surv_prob_recursion(
     if num_integration_steps <= 0:
         raise FinError("Number of integration steps must be positive.")
 
+    _validate_recovery_rates(recovery_rates)
+
     common_recovery_flag = 1
 
     loss_amounts = np.zeros(num_credits)
@@ -278,13 +301,13 @@ def gauss_tranche_surv_prob_recursion(
     if gcd == 0.0:
         return 1.0
 
-    loss_units = np.zeros(num_credits)
-    for i_credit in range(num_credits):
-        if common_recovery_flag == 1:
-            loss_units[i_credit] = 1.0
-        else:
-            # Use the same 1e-6 grid as portfolio_gcd.
-            loss_units[i_credit] = round(loss_amounts[i_credit] * 1e6) / round(gcd * 1e6)
+    if common_recovery_flag == 1:
+        loss_units = np.ones(num_credits)
+    else:
+        loss_units = np.zeros(num_credits)
+
+        for i_credit in range(num_credits):
+            loss_units[i_credit] = round(loss_amounts[i_credit] / gcd)
 
     default_probs = np.zeros(num_credits)
 
@@ -320,7 +343,7 @@ def gauss_approx_tranche_loss(
     sigma: float
 ) -> float:
 
-    if abs(sigma) < 1e-6:
+    if abs(sigma) < 1e-12:
         tranche_loss = (
             max(mu - k1, 0.0)
             - max(mu - k2, 0.0)
@@ -374,6 +397,8 @@ def gauss_tranch_surv_prob_gauss_fit(
         raise FinError("Inconsistent credit array sizes.")
     if num_integration_steps <= 0:
         raise FinError("Number of integration steps must be positive.")
+
+    _validate_recovery_rates(recovery_rates)
 
     default_probs = 1.0 - survival_probs
     thresholds, a, b = _prepare_conditional_parameters(
@@ -493,6 +518,8 @@ def gauss_tranche_surv_prob_adj_binomial(
         raise FinError("Inconsistent credit array sizes.")
     if num_integration_steps <= 0:
         raise FinError("Number of integration steps must be positive.")
+
+    _validate_recovery_rates(recovery_rates)
 
     default_probs = np.zeros(num_credits)
     for i_credit in range(0, num_credits):

@@ -21,8 +21,8 @@ from ...utils.error import FinError
 from typing import Union
 
 from ...models.cds_fast_model import cds_fast_value
-from ...models.cds_okane_turnbull_model import prot_leg_pv_ot_numba
-from ...models.cds_okane_turnbull_model import rpv01_ot_numba
+from ...models.cds_midpoint_model import prot_leg_pv_midpoint_numba
+from ...models.cds_midpoint_model import rpv01_midpoint_numba
 from ...models.cds_isda_model import prot_leg_pv_isda_numba
 from ...models.cds_isda_model import rpv01_isda_numba
 
@@ -724,9 +724,9 @@ class CDS:
 
         libor_curve = issuer_curve.libor_curve
 
-        if cds_model == CDSModelTypes.OKANE_TURNBULL:
+        if cds_model == CDSModelTypes.MIDPOINT:
 
-            v = prot_leg_pv_ot_numba(
+            v = prot_leg_pv_midpoint_numba(
                 t_eff,
                 t_mat,
                 libor_curve._times,
@@ -840,9 +840,9 @@ class CDS:
 
         # Calculate the risky PV01 using the selected model.
 
-        if cds_model == CDSModelTypes.OKANE_TURNBULL:
+        if cds_model == CDSModelTypes.MIDPOINT:
 
-            value_rpv01, table = rpv01_ot_numba(
+            value_rpv01, table = rpv01_midpoint_numba(
                 t_eff,
                 accrual_factor_pcd_to_now,
                 payment_times,
@@ -1091,7 +1091,7 @@ class CDS:
                 "valuation date."
             )
 
-        eff_dt = self._get_eff_dt(value_dt, CDSModelTypes.OKANE_TURNBULL)
+        eff_dt = self._get_eff_dt(value_dt, CDSModelTypes.MIDPOINT)
 
         t_eff = (eff_dt - value_dt) / G_DAYS_IN_YEAR
 
@@ -1184,7 +1184,7 @@ class CDS:
 
         step_in_dt = self._get_step_in_dt(value_dt)
 
-        if cds_model == CDSModelTypes.OKANE_TURNBULL:
+        if cds_model == CDSModelTypes.MIDPOINT:
 
             return max(value_dt, step_in_dt.add_days(-1))
 

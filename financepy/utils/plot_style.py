@@ -52,7 +52,15 @@ def _latex_is_installed():
         return False
 
     # kpsewhich is part of LaTeX and fails if one of the packages is missing
-    search = subprocess.run(["kpsewhich", *LATEX_PACKAGES], capture_output=True)
+    try:
+        search = subprocess.run(
+            ["kpsewhich", *LATEX_PACKAGES],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+        )
+    except OSError:
+        return False
+
     return search.returncode == 0
 
 

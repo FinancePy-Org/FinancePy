@@ -289,6 +289,26 @@ financepy.utils.plot_style
 <div class="docstring">Standard graph formatting for FinancePy examples.</div><h1>Functions</h1>
 <div class="member">
 
+<h3>percent_label</h3>
+
+<div class="signature">
+
+<code>
+percent_label(
+    label,
+)
+</code>
+
+</div>
+
+<div class="docstring">Escape the percent signs of a plot label if LaTeX draws the text.
+
+A percent sign starts a comment in LaTeX, so the rest of the label is lost.</div>
+
+</div>
+
+<div class="member">
+
 <h3>set_plot_style</h3>
 
 <div class="signature">
@@ -299,7 +319,11 @@ set_plot_style()
 
 </div>
 
-<div class="docstring">Apply the standard FinancePy plotting style.</div>
+<div class="docstring">Apply the standard FinancePy plotting style.
+
+The text is drawn with LaTeX if everything it needs is installed. This runs
+when FinancePy is imported, so without the check every plot of the user would
+fail on a machine that doesn&#x27;t have LaTeX or misses one of the packages.</div>
 
 </div>
 

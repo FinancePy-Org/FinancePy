@@ -169,7 +169,6 @@ def test_cds_index_adjust_spreads():
         Date(20, 12, 2013),
         Date(20, 12, 2016),
     ]
-    index_recovery = 0.40
 
     tolerance = 1e-4  # should be smaller
 
@@ -182,7 +181,6 @@ def test_cds_index_adjust_spreads():
         index_cpns,
         index_upfronts,
         index_maturity_dts,
-        index_recovery,
         tolerance,
     )
 

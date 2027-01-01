@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="utf-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+>
+
+<title>gauss copula bivariate - FinancePy</title>
+
+
+<style>
+
+:root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #172033;
+    --muted: #667085;
+    --border: #e3e8ef;
+    --primary: #3157a4;
+    --primary-dark: #243f78;
+    --primary-soft: #eef3ff;
+    --accent: #0f766e;
+    --code-bg: #f4f7fb;
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.05);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+}
+
+header {
+    background: linear-gradient(135deg, #172554 0%, #274690 100%);
+    color: white;
+    padding: 26px max(32px, calc((100vw - 1180px) / 2));
+    border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+}
+
+header p {
+    margin: 5px 0 0;
+    color: #dbe5ff;
+    font-size: 14px;
+}
+
+main {
+    max-width: 1180px;
+    margin: 28px auto 56px;
+    padding: 38px 48px 72px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+nav {
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 14px;
+}
+
+nav a, a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+a:hover { text-decoration: underline; }
+
+h1, h2, h3, h4 {
+    color: var(--text);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+}
+
+main > h1 {
+    margin: 0 0 14px;
+    font-size: 30px;
+}
+
+main > h1:not(:first-of-type) {
+    margin-top: 64px;
+    padding: 12px 0 10px;
+    color: var(--primary-dark);
+    font-size: 23px;
+    border-bottom: 2px solid #d9e3f7;
+}
+
+h2 {
+    margin: 38px 0 14px;
+    padding-bottom: 8px;
+    font-size: 21px;
+    border-bottom: 1px solid var(--border);
+}
+
+h3 {
+    margin: 28px 0 12px;
+    font-size: 17px;
+    color: var(--primary-dark);
+}
+
+h4 {
+    margin: 28px 0 9px;
+    font-size: 16px;
+}
+
+code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: .94em;
+}
+
+pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    line-height: 1.5;
+}
+
+.signature {
+    background: var(--code-bg);
+    border: 1px solid #dce4f0;
+    border-left: 4px solid var(--primary);
+    border-radius: 7px;
+    padding: 14px 16px;
+    margin: 10px 0 18px;
+    overflow-x: auto;
+    color: #24324a;
+}
+
+.signature code {
+    white-space: pre;
+    font-size: 13.5px;
+}
+
+.docstring {
+    white-space: pre-wrap;
+    line-height: 1.68;
+    color: #344054;
+    max-width: 92ch;
+}
+
+.member {
+    margin: 0 0 26px;
+    padding: 2px 0 22px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.member:last-child { border-bottom: 0; }
+
+.inheritance {
+    display: inline-block;
+    color: var(--muted);
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 10px;
+    margin: 0 0 16px;
+    font-size: 13px;
+}
+
+.source-name {
+    display: inline-block;
+    margin: 0 0 24px;
+    padding: 5px 9px;
+    color: #475467;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: "SFMono-Regular", Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+}
+
+.enum-members {
+    display: grid;
+    gap: 7px;
+    margin: 12px 0 26px;
+}
+
+.enum-members > div {
+    padding: 8px 11px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+.enum-members code:first-child {
+    color: var(--primary-dark);
+    font-weight: 650;
+}
+
+.package-list,
+.module-list { line-height: 1.9; }
+
+.module-list ul {
+    columns: 2;
+    column-gap: 32px;
+    padding-left: 22px;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.card {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 17px 18px;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .03);
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+
+.card:hover {
+    transform: translateY(-1px);
+    border-color: #cbd7eb;
+    box-shadow: 0 5px 16px rgba(16, 24, 40, .06);
+}
+
+.card h3 { margin: 0 0 6px; }
+.card p { margin: 0; color: var(--muted); font-size: 13px; }
+
+.generated {
+    margin-top: 64px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    color: #98a2b3;
+    font-size: 12.5px;
+}
+
+@media (max-width: 760px) {
+    header { padding: 22px 20px; }
+    main {
+        margin: 0;
+        padding: 28px 20px 56px;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    .module-list ul { columns: 1; }
+}
+
+</style>
+
+
+</head>
+
+<body>
+
+<header>
+
+<h1>FinancePy</h1>
+
+<p>FinancePy API Reference</p>
+
+</header>
+
+<main>
+<nav><a href="../index.html">FinancePy</a> &rsaquo; <a href="index.html">models</a> &rsaquo; gauss copula bivariate</nav>
+<h1>gauss copula bivariate</h1>
+
+<p class="source-name">
+financepy.models.gauss_copula_bivariate
+</p>
+<div class="docstring">Bivariate Gaussian copula for two default times
+-----------------------------------------------
+
+Name i has survival curve Q_i(t) and is alive at time t when X_i &lt; a_i(t),
+where a_i(t) = N^-1(Q_i(t)) and (X_1, X_2) are standard normal with
+correlation rho. This is the dependence that gauss_default_times simulates.
+See Li (2000), &quot;On Default Correlation: A Copula Function Approach&quot;, and
+O&#x27;Kane (2008), &quot;Modelling Single-name and Multi-name Credit Derivatives&quot;.
+
+The probability that both names survive to time t is the bivariate normal
+
+    S(t) = Phi2(a_1(t), a_2(t); rho)
+
+Differentiating S with respect to each default time in turn gives the two
+first-default densities. Name 1 is the first to default, at time t, with
+density
+
+    f_1(t) = h_1(t) Q_1(t) N(d_1(t))
+
+    d_1(t) = (a_2(t) - rho a_1(t)) / sqrt(1 - rho^2)
+
+where h_1 is its hazard rate and N(d_1) is the probability that name 2 is
+still alive when name 1 defaults at t. f_2 follows by swapping the names,
+and f_1 + f_2 = -dS/dt.
+
+The limits of perfect correlation are handled explicitly, as d is not finite:
+
+    rho = +1    S = min(Q_1, Q_2). The name with the lower survival curve
+                defaults first. Where the curves are equal both names
+                default at the same instant and each density takes half,
+                which is the limit of rho -&gt; 1.
+
+    rho = -1    S = max(Q_1 + Q_2 - 1, 0). Each name defaults on its own
+                curve until Q_1 + Q_2 = 1, when a default is certain.</div><h1>Functions</h1>
+<div class="member">
+
+<h3>gauss_cond_surv_prob</h3>
+
+<div class="signature">
+
+<code>
+gauss_cond_surv_prob(
+    q_default,
+    q_other,
+    rho: float,
+)
+</code>
+
+</div>
+
+<div class="docstring">Probability that a name is still alive when the other name defaults,
+in the Gaussian copula with correlation rho. q_default and q_other are
+the survival probabilities of the defaulting name and of the other name
+at the time of the default.</div>
+
+</div>
+
+<div class="member">
+
+<h3>gauss_first_default_dbn</h3>
+
+<div class="signature">
+
+<code>
+gauss_first_default_dbn(
+    times: numpy.ndarray,
+    q1: numpy.ndarray,
+    q2: numpy.ndarray,
+    rho: float,
+    num_points: int = 16,
+)
+</code>
+
+</div>
+
+<div class="docstring">Distribution of the first default of two names in the Gaussian copula
+with correlation rho.
+
+The inputs are an increasing vector of times and the survival
+probabilities q1 and q2 of the two names at those times. The hazard rate
+of each name is flat between consecutive times.
+
+Returns the vectors (t, w1, w2, joint_qs). The weight w1[j] is the
+probability that name 1 defaults first, close to time t[j], and w2[j] is
+the same for name 2, so that for a payoff g paid at the first default if
+it falls between times[0] and times[-1]
+
+    E[g(tau) 1(name i defaults first)] = sum(w_i * g(t))
+
+The weights are a Gauss-Legendre quadrature of the two first-default
+densities given at the top of this module. joint_qs holds the probability
+that both names survive to each of the input times. It starts from the
+bivariate normal at times[0] and falls by the weights in each interval,
+which is more accurate than evaluating the bivariate normal at each
+time.</div>
+
+</div>
+
+<div class="member">
+
+<h3>gauss_joint_surv_prob</h3>
+
+<div class="signature">
+
+<code>
+gauss_joint_surv_prob(
+    q1,
+    q2,
+    rho: float,
+)
+</code>
+
+</div>
+
+<div class="docstring">Probability that two names with survival probabilities q1 and q2 both
+survive, in the Gaussian copula with correlation rho.</div>
+
+</div>
+
+<div class="generated">
+
+Generated automatically from the FinancePy source code.
+Do not edit this file manually.
+
+</div>
+
+</main>
+
+</body>
+
+</html>

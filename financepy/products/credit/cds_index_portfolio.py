@@ -3,7 +3,10 @@
 ##############################################################################
 
 
+from copy import copy
+from numba import njit
 from math import isfinite
+from collections.abc import Sequence
 
 import numpy as np
 from scipy.optimize import brentq
@@ -11,7 +14,7 @@ from scipy.optimize import brentq
 from ...utils.date import Date
 from ...utils.global_types import CDSModelTypes
 from ...utils.helpers import times_from_dates
-from ...models.cds_okane_turnbull_model import prot_leg_pv_ot_numba, rpv01_ot_numba
+from ...models.cds_midpoint_model import prot_leg_pv_midpoint_numba, rpv01_midpoint_numba
 from ...models.cds_isda_model import prot_leg_pv_isda_numba, rpv01_isda_numba
 from ...utils.calendar import CalendarTypes
 from ...utils.calendar import BusDayAdjustTypes, DateGenRuleTypes
@@ -19,7 +22,6 @@ from ...utils.day_count import DayCountTypes
 from ...utils.frequency import FrequencyTypes
 from ...utils.error import FinError
 from ...products.credit.cds import CDS
-from ...market.curves.discount_curve import DiscountCurve
 from ...market.curves.cds_curve import CDSCurve
 from ...utils.helpers import check_argument_types
 from ...utils.helpers import label_to_string
@@ -27,10 +29,155 @@ from ...utils.check_values import check_curve_dt
 from ...utils.global_vars import CLEAN, G_DAYS_IN_YEAR
 
 ###########################################################################
-# TODO: Move index spd details into class and then pass in issuer discount
-#       to the function when doing the adjustment
-###########################################################################
 
+
+@njit(cache=True)
+def _spread_legs(isda, schedule, discount_times, dfs, times, qs, recovery):
+
+    eff, mat, accrued, pay, fracs, starts, ends, settlement = schedule
+
+    if isda:
+
+        prot = prot_leg_pv_isda_numba(eff, 
+                                      mat, 
+                                      discount_times, 
+                                      dfs, 
+                                      times, 
+                                      qs, 
+                                      recovery)
+
+        pv, _ = rpv01_isda_numba(
+            eff,
+            accrued,
+            pay,
+            fracs,
+            discount_times,
+            dfs,
+            times,
+            qs,
+            starts,
+            ends,
+            settlement,
+            True,
+        )
+    else:
+        prot = prot_leg_pv_midpoint_numba(eff, 
+                                          mat, 
+                                          discount_times, 
+                                          dfs, 
+                                          times, 
+                                          qs, 
+                                          recovery)
+
+        pv, _ = rpv01_midpoint_numba(
+            eff,
+            accrued,
+            pay,
+            fracs,
+            discount_times,
+            dfs,
+            times,
+            qs,
+            starts,
+            ends,
+            settlement,
+            True,
+        )
+    return prot, pv[CLEAN]
+
+
+###############################################################################
+
+@njit(cache=True)
+def _solve_spread_node(
+    isda,
+    schedule,
+    discount_times,
+    dfs,
+    times,
+    qs,
+    recovery,
+    coupon,
+):
+    """Determine the survival probability at the final curve
+    node using the secant method.
+
+    The survival probability is adjusted until the clean
+    present value of the CDS is zero. All earlier survival
+    probabilities are held fixed.
+
+    The survival probability array is updated in place.
+    Returns True if the algorithm converges.
+    """
+
+    max_iterations = 24
+    tolerance = 1.0e-12
+    initial_bump = 1.0e-4
+
+    # Use the existing survival probability as the initial guess.
+
+    q = qs[-1]
+
+    previous_q = 0.0
+    previous_error = 0.0
+
+    for iteration in range(max_iterations):
+
+        qs[-1] = q
+
+        # Calculate the protection leg and risky PV01.
+
+        prot_pv, rpv01 = _spread_legs(
+            isda,
+            schedule,
+            discount_times,
+            dfs,
+            times,
+            qs,
+            recovery,
+        )
+
+        # The clean CDS value must be zero at the par spread.
+
+        error = prot_pv - coupon * rpv01
+
+        if abs(error) < tolerance:
+            return True
+
+        # Generate a second starting point for the secant method.
+
+        if iteration == 0:
+
+            next_q = q * (1.0 - initial_bump)
+
+        else:
+
+            # Calculate the secant approximation to the derivative.
+
+            error_change = error - previous_error
+            q_change = q - previous_q
+
+            if error_change == 0.0:
+                return False
+
+            # Update the survival probability.
+
+            next_q = q - error * q_change / error_change
+
+        # Reject invalid trial survival probabilities.
+
+        if not (0.0 < next_q < 1.0001):
+            return False
+
+        previous_q = q
+        previous_error = error
+
+        q = next_q
+
+    return False
+
+###############################################################################
+###############################################################################
 
 class CDSIndexPortfolio:
     """This class manages the calculations associated with an equally weighted
@@ -44,7 +191,7 @@ class CDSIndexPortfolio:
         bus_day_adjust_type: BusDayAdjustTypes = BusDayAdjustTypes.FOLLOWING,
         date_gen_rule_type: DateGenRuleTypes = DateGenRuleTypes.BACKWARD,
     ) -> None:
-        """Create Fincds_index_portfolio object. Note that all of the inputs
+        """Create an equally weighted CDS index portfolio. Note that all of the inputs
         have a default value which reflects the CDS market standard."""
 
         check_argument_types(self.__init__, locals())
@@ -54,6 +201,18 @@ class CDSIndexPortfolio:
         self.calendar_type = calendar_type
         self.freq_type = freq_type
         self.bus_day_adjust_type = bus_day_adjust_type
+
+    ####################################################################################
+
+    def _validate_issuer_curves(
+        self, value_dt: Date, issuer_curves: list[CDSCurve]
+    ) -> None:
+        """Validate the portfolio of issuer credit curves."""
+
+        if len(issuer_curves) == 0:
+            raise FinError("At least one issuer curve is required")
+
+        check_curve_dt(value_dt, *issuer_curves)
 
     ####################################################################################
 
@@ -74,9 +233,17 @@ class CDSIndexPortfolio:
 
     ####################################################################################
 
-    def intrinsic_rpv01(self, value_dt: Date, step_in_dt: Date, maturity_dt: Date, issuer_curves: list[DiscountCurve]):
+    def intrinsic_rpv01(
+        self,
+        value_dt: Date,
+        step_in_dt: Date,
+        maturity_dt: Date,
+        issuer_curves: list[CDSCurve],
+    ):
         """Calculation of the risky PV01 of the CDS portfolio by taking the
         average of the risky PV01s of each contract."""
+
+        self._validate_issuer_curves(value_dt, issuer_curves)
 
         num_credits = len(issuer_curves)
 
@@ -87,9 +254,7 @@ class CDSIndexPortfolio:
         for m in range(0, num_credits):
 
             ret_value = cds_contract.rpv01(value_dt, issuer_curves[m])
-
             clean_rpv01 = ret_value[CLEAN]
-
             intrinsic_rpv01 += clean_rpv01
 
         intrinsic_rpv01 /= num_credits
@@ -97,9 +262,17 @@ class CDSIndexPortfolio:
 
     ####################################################################################
 
-    def intrinsic_prot_leg_pv(self, value_dt: Date, step_in_dt: Date, maturity_dt: Date, issuer_curves: list[DiscountCurve]):
+    def intrinsic_prot_leg_pv(
+        self,
+        value_dt: Date,
+        step_in_dt: Date,
+        maturity_dt: Date,
+        issuer_curves: list[CDSCurve],
+    ):
         """Calculation of intrinsic protection leg value of the CDS portfolio
         by taking the average sum the protection legs of each contract."""
+
+        self._validate_issuer_curves(value_dt, issuer_curves)
 
         num_credits = len(issuer_curves)
 
@@ -109,7 +282,10 @@ class CDSIndexPortfolio:
         cds_contract = self._cds(step_in_dt, maturity_dt)
 
         for m in range(0, num_credits):
-            prot_pv = cds_contract.prot_leg_pv(value_dt, issuer_curves[m], issuer_curves[m].recovery_rate)
+
+            prot_pv = cds_contract.prot_leg_pv(value_dt, 
+                                               issuer_curves[m], 
+                                               issuer_curves[m].recovery_rate)
 
             intrinsic_prot_pv += prot_pv
 
@@ -118,27 +294,77 @@ class CDSIndexPortfolio:
 
     ####################################################################################
 
-    def intrinsic_spread(self, value_dt: Date, step_in_dt: Date, maturity_dt: Date, issuer_curves: list[DiscountCurve]):
-        """Calculation of the intrinsic spd of the CDS portfolio as the one
-        which would make the value of the protection legs equal to the value of
-        the premium legs if all premium legs paid the same spd."""
+    def intrinsic_upfront(
+        self,
+        value_dt: Date,
+        step_in_dt: Date,
+        maturity_dt: Date,
+        issuer_curves: list[CDSCurve],
+        index_coupon: float,
+    ) -> float:
+        """Calculate the intrinsic clean upfront payment
+        from the perspective of the protection buyer.
+        """
 
-        check_curve_dt(value_dt, *issuer_curves)
+        self._validate_issuer_curves(value_dt, issuer_curves)
 
-        intrinsic_prot_pv = self.intrinsic_prot_leg_pv(value_dt, step_in_dt, maturity_dt, issuer_curves)
+        prot_pv = self.intrinsic_prot_leg_pv(value_dt, 
+                                             step_in_dt, 
+                                             maturity_dt, 
+                                             issuer_curves)
 
-        intrinsic_rpv01 = self.intrinsic_rpv01(value_dt, step_in_dt, maturity_dt, issuer_curves)
+        rpv01 = self.intrinsic_rpv01(value_dt, 
+                                     step_in_dt, 
+                                     maturity_dt, 
+                                     issuer_curves)
 
-        intrinsic_spd = intrinsic_prot_pv / intrinsic_rpv01
-
-        return intrinsic_spd
+        return prot_pv - index_coupon * rpv01
 
     ####################################################################################
 
-    def average_spread(self, value_dt: Date, step_in_dt: Date, maturity_dt: Date, issuer_curves: list[DiscountCurve]):
+    def intrinsic_spread(
+        self,
+        value_dt: Date,
+        step_in_dt: Date,
+        maturity_dt: Date,
+        issuer_curves: list[CDSCurve],
+    ) -> float:
+        """
+        This is the common contractual coupon which makes
+        the intrinsic value of the CDS portfolio equal to
+        zero. It is the risky-PV01-weighted average of the
+        constituent par CDS spreads.
+        """
+
+        self._validate_issuer_curves(value_dt, issuer_curves)
+
+        prot_pv = self.intrinsic_prot_leg_pv(value_dt, 
+                                             step_in_dt, 
+                                             maturity_dt, 
+                                             issuer_curves)
+
+        rpv01 = self.intrinsic_rpv01(value_dt, 
+                                     step_in_dt, 
+                                     maturity_dt, 
+                                     issuer_curves)
+
+        if rpv01 <= 0.0:
+            raise FinError("Portfolio risky PV01 must be positive")
+
+        return prot_pv / rpv01
+
+    ####################################################################################
+
+    def average_spread(
+        self,
+        value_dt: Date,
+        step_in_dt: Date,
+        maturity_dt: Date,
+        issuer_curves: list[CDSCurve],
+    ):
         """Calculates the average par CDS spd of the CDS portfolio."""
 
-        check_curve_dt(value_dt, *issuer_curves)
+        self._validate_issuer_curves(value_dt, issuer_curves)
 
         num_credits = len(issuer_curves)
 
@@ -147,7 +373,11 @@ class CDSIndexPortfolio:
         average_spd = 0.0
 
         for m in range(0, num_credits):
-            spd = cds_contract.par_spread(value_dt, issuer_curves[m], issuer_curves[m].recovery_rate)
+
+            spd = cds_contract.par_spread(value_dt, 
+                                          issuer_curves[m], 
+                                          issuer_curves[m].recovery_rate)
+
             average_spd += spd
 
         average_spd /= num_credits
@@ -155,11 +385,17 @@ class CDSIndexPortfolio:
 
     ####################################################################################
 
-    def total_spread(self, value_dt: Date, step_in_dt: Date, maturity_dt: Date, issuer_curves: list[DiscountCurve]):
+    def total_spread(
+        self,
+        value_dt: Date,
+        step_in_dt: Date,
+        maturity_dt: Date,
+        issuer_curves: list[CDSCurve],
+    ):
         """Calculates the total CDS spd of the CDS portfolio by summing
         over all of the issuers and adding the spd with no weights."""
 
-        check_curve_dt(value_dt, *issuer_curves)
+        self._validate_issuer_curves(value_dt, issuer_curves)
 
         num_credits = len(issuer_curves)
 
@@ -168,30 +404,48 @@ class CDSIndexPortfolio:
         total_spd = 0.0
 
         for m in range(0, num_credits):
-            spd = cds_contract.par_spread(value_dt, issuer_curves[m], issuer_curves[m].recovery_rate)
+
+            spd = cds_contract.par_spread(value_dt, 
+                                          issuer_curves[m], 
+                                          issuer_curves[m].recovery_rate)
+
             total_spd += spd
 
         return total_spd
 
     ####################################################################################
 
-    def min_spread(self, value_dt: Date, step_in_dt: Date, maturity_dt: Date, issuer_curves: list[DiscountCurve]):
+    def min_spread(
+        self,
+        value_dt: Date,
+        step_in_dt: Date,
+        maturity_dt: Date,
+        issuer_curves: list[CDSCurve],
+    ):
         """Calculates the minimum par CDS spd across all of the issuers in
         the CDS portfolio."""
 
-        check_curve_dt(value_dt, *issuer_curves)
+        self._validate_issuer_curves(value_dt, issuer_curves)
 
         num_credits = len(issuer_curves)
 
         if num_credits < 1:
-            raise FinError("Number of credits in index must be > 1 and not" + str(num_credits))
+            raise FinError(
+                "Number of credits in index must be > 1 and not" + str(num_credits)
+            )
 
         cds_contract = self._cds(step_in_dt, maturity_dt)
 
-        min_spd = cds_contract.par_spread(value_dt, issuer_curves[0], issuer_curves[0].recovery_rate)
+        min_spd = cds_contract.par_spread(
+            value_dt, issuer_curves[0], issuer_curves[0].recovery_rate
+        )
 
         for m in range(1, num_credits):
-            spd = cds_contract.par_spread(value_dt, issuer_curves[m], issuer_curves[m].recovery_rate)
+
+            spd = cds_contract.par_spread(value_dt, 
+                                          issuer_curves[m], 
+                                          issuer_curves[m].recovery_rate)
+
             if spd < min_spd:
                 min_spd = spd
 
@@ -199,23 +453,35 @@ class CDSIndexPortfolio:
 
     ####################################################################################
 
-    def max_spread(self, value_dt: Date, step_in_dt: Date, maturity_dt: Date, issuer_curves: list[DiscountCurve]):
+    def max_spread(
+        self,
+        value_dt: Date,
+        step_in_dt: Date,
+        maturity_dt: Date,
+        issuer_curves: list[CDSCurve],
+    ):
         """Calculates the maximum par CDS spd across all of the issuers in
         the CDS portfolio."""
 
-        check_curve_dt(value_dt, *issuer_curves)
+        self._validate_issuer_curves(value_dt, issuer_curves)
 
         num_credits = len(issuer_curves)
 
         if num_credits < 1:
-            raise FinError("Number of credits in index must be > 1 and not " + str(num_credits))
+            raise FinError(
+                "Number of credits in index must be > 1 and not " + str(num_credits)
+            )
 
         cds_contract = self._cds(step_in_dt, maturity_dt)
 
-        max_spd = cds_contract.par_spread(value_dt, issuer_curves[0], issuer_curves[0].recovery_rate)
+        max_spd = cds_contract.par_spread(
+            value_dt, issuer_curves[0], issuer_curves[0].recovery_rate
+        )
 
         for m in range(1, num_credits):
-            spd = cds_contract.par_spread(value_dt, issuer_curves[m], issuer_curves[m].recovery_rate)
+            spd = cds_contract.par_spread(
+                value_dt, issuer_curves[m], issuer_curves[m].recovery_rate
+            )
             if spd > max_spd:
                 max_spd = spd
 
@@ -226,201 +492,285 @@ class CDSIndexPortfolio:
     def spread_adjust_intrinsic(
         self,
         value_dt: Date,
-        issuer_curves: list[DiscountCurve],
-        index_cpns: float,
-        index_upfronts,
-        index_maturity_dts,
-        index_recovery_rate: float,
+        issuer_curves: list[CDSCurve],
+        index_cpns: Sequence[float],
+        index_upfronts: Sequence[float],
+        index_maturity_dts: Sequence[Date],
         tolerance=1e-7,
+        return_multipliers: bool = False,
     ):
-        """Scale constituent CDS coupons to reproduce the index quotations.
+        """Fit a common par-spread multiplier at each index maturity.
 
-        Fit one multiplier per maturity. Use a shorter bootstrap during the
-        search when all relevant cash flows are covered by the shorter curve.
-        Return full issuer curves with independent sets of CDS contracts.
+        Reprice the original issuer curves on the union of their own and
+        the index dates. Interpolate multipliers linearly in calendar time,
+        holding the nearest multiplier constant outside the quoted range.
+        Upfronts are clean PVs per unit notional, positive for a buyer payment.
+        Return new issuer curves and optionally the index-date multipliers.
         """
 
-        num_credits = len(issuer_curves)
-        num_index_dates = len(index_cpns)
+        self._validate_issuer_curves(value_dt, issuer_curves)
 
-        if num_credits == 0:
-            raise FinError("At least one issuer curve is required")
-
-        check_curve_dt(value_dt, *issuer_curves)
-
-        if len(index_upfronts) != num_index_dates:
-            raise FinError("Require one upfront for each index coupon")
-
-        if len(index_maturity_dts) != num_index_dates:
-            raise FinError("Require one maturity for each index coupon")
-
-        if not 0.0 < tolerance < 1.0:
-            raise FinError("Invalid spread adjustment tolerance")
-
-        libor_curve = issuer_curves[0].libor_curve
-        contracts = issuer_curves[0].cds_contracts
-        num_dates = len(contracts)
-
-        if num_index_dates > num_dates:
-            raise FinError("More index maturities than issuer CDS maturities")
-
-        # The original spread adjustment associates index quote j with
-        # constituent coupon j. Check that all issuers use the same dates.
-
-        for issuer in issuer_curves:
-
-            if len(issuer.cds_contracts) != num_dates:
-                raise FinError("Issuer CDS curve lengths differ")
-
-            for j in range(num_dates):
-                if issuer.cds_contracts[j].maturity_dt != contracts[j].maturity_dt:
-                    raise FinError("Issuer CDS maturities differ")
-
-        # Create the contracts once. Only the current coupon changes during
-        # iteration. Do not change any of the input curves or their contracts.
-
-        trial_contracts = []
-        multipliers = [1.0] * num_dates
-
-        for j in range(num_dates):
-            dt = contracts[j].maturity_dt
-            trial_contracts.append(CDS(value_dt, dt, 1.0))
-
-        for i_mat in range(num_index_dates):
-
-            maturity_dt = index_maturity_dts[i_mat]
-            index_cds = self._cds(value_dt, maturity_dt)
-            coupon = index_cpns[i_mat]
-            upfront = index_upfronts[i_mat]
-
-            # Include the next node if a payment rolls beyond maturity.
-            # The standard CDSCurve bootstrap uses local interpolation.
-            # Keep the full curve for unmatched grids or unavailable schedules.
-
-            count = num_dates
-
-            payment_dts = getattr(index_cds, "payment_dts", ())
-
-            if maturity_dt == contracts[i_mat].maturity_dt and len(payment_dts) > 0:
-
-                count = i_mat + 1
-                last_dt = max(maturity_dt, payment_dts[-1])
-
-                while count < num_dates and contracts[count - 1].maturity_dt < last_dt:
-                    count += 1
-
-            active_contracts = trial_contracts[:count]
-            multiplier = 1.0
-            previous_multiplier = 1.0
-            previous_error = 0.0
-
-            for iteration in range(100):
-
-                sum_prot = 0.0
-                sum_rpv01 = 0.0
-
-                for issuer in issuer_curves:
-
-                    for j in range(count):
-                        spread = issuer.cds_contracts[j].running_cpn
-                        active_contracts[j].running_cpn = spread * multipliers[j]
-
-                    curve = CDSCurve(
-                        value_dt,
-                        active_contracts,
-                        libor_curve,
-                        issuer.recovery_rate,
-                    )
-
-                    sum_prot += index_cds.prot_leg_pv(
-                        value_dt, curve, index_recovery_rate
-                    )
-                    sum_rpv01 += index_cds.rpv01(value_dt, curve)[CLEAN]
-
-                avg_prot = sum_prot / num_credits
-                avg_rpv01 = sum_rpv01 / num_credits
-                target = upfront + coupon * avg_rpv01
-                error = target - avg_prot
-
-                if not isfinite(error) or avg_prot < 0.0:
-                    raise FinError(f"Invalid index PV at {maturity_dt}")
-
-                if error == 0.0:
-                    break
-
-                # Retain the original relative convergence test. Store the
-                # multiplier that was actually priced when the test passes.
-
-                ratio = target / (avg_prot + 1.0e-14)
-
-                if abs(ratio - 1.0) <= tolerance:
-                    break
-
-                # Start with the original proportional update. From the
-                # second trial use the slope of the last two index PVs.
-                # Limit extrapolation when the slope is nearly flat.
-
-                step = multiplier * (ratio - 1.0)
-                next_multiplier = multiplier + step
-
-                if iteration > 0 and error != previous_error:
-
-                    change = multiplier - previous_multiplier
-                    slope_step = -error * change / (error - previous_error)
-
-                    if slope_step * step > 0.0 and abs(slope_step) <= 2.0 * abs(step):
-                        if multiplier + slope_step > 0.0:
-                            next_multiplier = multiplier + slope_step
-
-                if next_multiplier <= 0.0 or not isfinite(next_multiplier):
-                    raise FinError(f"Invalid spread multiplier at {maturity_dt}")
-
-                previous_multiplier = multiplier
-                previous_error = error
-                multiplier = next_multiplier
-                multipliers[i_mat] = multiplier
-
-            else:
-                raise FinError(f"Spread adjustment failed at {maturity_dt}")
-
-        # Build complete curves, including the unquoted maturities.
-        adjusted_issuer_curves = []
-
-        for issuer in issuer_curves:
-
-            recovery_rate = issuer.recovery_rate
-            adjusted_cds_contracts = []
-
-            for j in range(0, num_dates):
-
-                orig_spd = issuer.cds_contracts[j].running_cpn
-                new_spd = orig_spd * multipliers[j]
-
-                adjusted_cds_contracts.append(CDS(value_dt, contracts[j].maturity_dt, new_spd))
-
-            adjusted_curve = CDSCurve(
-                value_dt,
-                adjusted_cds_contracts,
-                libor_curve,
-                recovery_rate,
+        if not 0.0 < tolerance <= 1e-3:
+            raise FinError(
+                "Calibration tolerance must be positive and no "
+                "greater than 1e-3. Check that you have removed "
+                "the obsolete index_recovery_rate argument."
             )
 
-            adjusted_issuer_curves.append(adjusted_curve)
+        dates = list(index_maturity_dts)
+        num_dates = len(dates)
+        coupons = np.asarray(index_cpns, dtype=float)
+        upfronts = np.asarray(index_upfronts, dtype=float)
+        if (
+            num_dates == 0
+            or coupons.shape != (num_dates,)
+            or upfronts.shape != (num_dates,)
+        ):
+            raise FinError("Require one coupon and upfront per index maturity")
+        if not np.isfinite(coupons).all() or not np.isfinite(upfronts).all():
+            raise FinError("Nonfinite index quote")
+        # Store each index maturity as a day offset from the valuation date.
+        index_days = np.zeros(num_dates, dtype=np.int64)
+        previous_dt = value_dt
 
-        return adjusted_issuer_curves
+        for j in range(num_dates):
+            dt = dates[j]
+            if dt <= previous_dt:
+                raise FinError("Require increasing future index maturities")
+            index_days[j] = dt - value_dt
+            previous_dt = dt
+
+        # Cache only within this valuation. Coupons change but dates do not.
+        prepared = {}
+        curves = []
+        grids = []
+
+        for issuer in issuer_curves:
+            model = issuer.cds_model
+
+            if model not in (CDSModelTypes.MIDPOINT, CDSModelTypes.ISDA):
+                raise FinError("Unsupported CDS model")
+
+            isda = model == CDSModelTypes.ISDA
+            discount_curve = issuer.libor_curve
+            recovery = issuer.recovery_rate
+
+            # Keep each issuer maturity and add any missing index dates.
+            nodes = {}
+            for contract in issuer.cds_contracts:
+                dt = contract.maturity_dt
+                if dt > value_dt:
+                    offset = dt - value_dt
+                    nodes[offset] = dt
+
+            for j in range(num_dates):
+                nodes[index_days[j]] = dates[j]
+
+            offsets = np.array(sorted(nodes))
+            contracts = []
+            schedules = []
+            spreads = []
+            times = [0.0]
+
+            # Calculate each original par spread once, before calibration.
+            for offset in offsets:
+                dt = nodes[offset]
+                key = (offset, model, id(discount_curve))
+                if key not in prepared:
+                    cds = self._cds(value_dt, dt)
+                    (
+                        _,
+                        _,
+                        _,
+                        accrued,
+                        payments,
+                        payment_times,
+                        start_times,
+                        end_times,
+                        year_fracs,
+                    ) = cds._prepare_rpv01(value_dt)
+                    settlement = discount_curve.df(cds.get_settle_dt(value_dt, None))
+
+                    if not payments or not isfinite(settlement) or settlement <= 0:
+                        raise FinError(f"Invalid CDS schedule or discount factor at {dt}")
+
+                    t_eff = (cds._get_eff_dt(value_dt, model) - value_dt) / G_DAYS_IN_YEAR
+
+                    schedule = (
+                        t_eff,
+                        offset / G_DAYS_IN_YEAR,
+                        accrued,
+                        payment_times,
+                        year_fracs,
+                        start_times,
+                        end_times,
+                        settlement,
+                    )
+                    prepared[key] = cds, schedule
+ 
+                cds, schedule = prepared[key]
+                
+                contracts.append(copy(cds))
+                schedules.append(schedule)
+                times.append(times_from_dates(value_dt, dt, issuer.dc_type))
+                
+                prot_pv, rpv01 = _spread_legs(
+                    isda,
+                    schedule,
+                    discount_curve._times,
+                    discount_curve._dfs,
+                    issuer._times,
+                    issuer._qs,
+                    recovery,
+                )
+
+                if rpv01 <= 0:
+                    raise FinError("Nonpositive constituent annuity")
+
+                spreads.append(prot_pv / rpv01)
+
+            curve = CDSCurve(
+                value_dt,
+                [],
+                discount_curve,
+                recovery,
+                dc_type=issuer.dc_type,
+                interp_method=issuer.interp_method,
+                cds_model=model,
+            )
+
+            curve.cds_contracts = contracts
+            curve.set_times(np.array(times))
+            curve.set_qs(np.interp(times, issuer._times, issuer._qs))
+            index_nodes = np.searchsorted(offsets, index_days)
+            curves.append(curve)
+            grids.append((offsets, schedules, np.asarray(spreads), index_nodes, isda))
+
+        num_credits = len(curves)
+
+        def evaluate(factors):
+            protection = np.zeros(num_dates)
+            annuity = np.zeros(num_dates)
+            for i_credit in range(num_credits):
+                curve = curves[i_credit]
+                offsets, schedules, spreads, index_nodes, isda = grids[i_credit]
+                discount_curve = curve.libor_curve
+
+                # Interpolate the multipliers onto this issuer's maturity grid.
+                node_factors = np.interp(offsets, index_days, factors)
+                adjusted_spreads = spreads * node_factors
+
+                for k in range(len(curve.cds_contracts)):
+                    contract = curve.cds_contracts[k]
+                    contract.running_cpn = float(adjusted_spreads[k])
+                    contract.flows = []
+                    for accrual in contract.accrual_factors:
+                        flow = contract.notional * adjusted_spreads[k] * accrual
+                        contract.flows.append(flow)
+
+                # Bootstrap each successive survival probability.
+                for k in range(len(schedules)):
+                    schedule = schedules[k]
+                    # Only the prefix is visible to the bootstrap at this node.
+                    converged = _solve_spread_node(
+                        isda,
+                        schedule,
+                        discount_curve._times,
+                        discount_curve._dfs,
+                        curve._times[: k + 2],
+                        curve._qs[: k + 2],
+                        curve.recovery_rate,
+                        adjusted_spreads[k],
+                    )
+                    if not converged:
+                        curve.build_curve()
+                        break
+
+                # Reprice each index maturity on the completed issuer curve.
+                for j in range(num_dates):
+                    k = index_nodes[j]
+                    prot_pv, rpv01 = _spread_legs(
+                        isda,
+                        schedules[k],
+                        discount_curve._times,
+                        discount_curve._dfs,
+                        curve._times,
+                        curve._qs,
+                        curve.recovery_rate,
+                    )
+                    protection[j] += prot_pv
+                    annuity[j] += rpv01
+            protection /= len(curves)
+            annuity /= len(curves)
+            premium = coupons * annuity
+            residual = protection - premium - upfronts
+            scale = np.maximum(1e-12, np.maximum(abs(protection), abs(premium)))
+            if not np.isfinite(residual).all():
+                raise FinError("Nonfinite spread calibration residual")
+            return residual, scale, protection
+
+        # Update all maturities together so a rolled payment or an extra
+        # issuer node cannot invalidate a previously accepted maturity.
+        factors = np.ones(num_dates)
+        old_factors = np.ones(num_dates)
+        old_residual = np.zeros(num_dates)
+        for iteration in range(100):
+            residual, scale, protection = evaluate(factors)
+            done = abs(residual) <= tolerance * scale
+            if done.all():
+                for curve in curves:
+                    if (
+                        not np.isfinite(curve._qs).all()
+                        or np.any(curve._qs <= 0)
+                        or np.any(np.diff(curve._qs) > 1e-10)
+                    ):
+                        raise FinError("Spread fit implies invalid survival probabilities")
+                for j in range(num_dates):
+                    dt = dates[j]
+                    pv = self.intrinsic_upfront(value_dt, value_dt, dt, curves, coupons[j])
+                    if not isfinite(pv) or abs(pv - upfronts[j]) > tolerance * scale[j]:
+                        raise FinError(f"Final spread repricing failed at {dt}")
+                if return_multipliers:
+                    return curves, factors
+                return curves
+
+            # Update each spread multiplier separately. Keep the previous
+            # trial so that the second and later iterations can use a secant.
+            for j in range(num_dates):
+                if not done[j]:
+                    step = -residual[j] * factors[j] / max(protection[j], 1e-14)
+                    change = residual[j] - old_residual[j]
+
+                    if iteration > 0 and change != 0.0:
+                        secant = -residual[j] * (factors[j] - old_factors[j]) / change
+                        if secant * step > 0.0 and abs(secant) <= 2.0 * abs(step):
+                            step = secant
+
+                    # Keep the new multiplier between 25% and 200% of the old one.
+                    step = max(step, -0.75 * factors[j])
+                    step = min(step, factors[j])
+                else:
+                    step = 0.0
+
+                old_factors[j] = factors[j]
+                old_residual[j] = residual[j]
+                factors[j] += step
+
+        j = int(np.argmax(abs(residual) / scale))
+        raise FinError(f"Spread calibration failed at {dates[j]}, PV error={residual[j]}")
 
     ####################################################################################
 
     def hazard_rate_adjust_intrinsic(
         self,
         value_dt: Date,
-        issuer_curves: list[DiscountCurve],
-        index_cpns: float,
-        index_up_fronts,
-        index_maturity_dts,
-        index_recovery_rate: float,
+        issuer_curves: list[CDSCurve],
+        index_cpns: Sequence[float],
+        index_upfronts: Sequence[float],
+        index_maturity_dts: Sequence[Date],
         tolerance=1e-7,
         max_iterations=500,
+        return_multipliers: bool = False,
     ):
         """Fit one nonnegative forward hazard multiplier per index interval.
 
@@ -430,20 +780,26 @@ class CDSIndexPortfolio:
         survival probabilities, without recalibrated single-name contracts.
         """
 
+        if not 0.0 < tolerance <= 1e-3:
+            raise FinError(
+                "Calibration tolerance must be positive and no "
+                "greater than 1e-3. Check that you have removed "
+                "the obsolete index_recovery_rate argument."
+            )
+
+        if not isinstance(max_iterations, (int, np.integer)) or max_iterations < 1:
+            raise FinError("Maximum iterations must be a positive integer.")
+
         num_credits = len(issuer_curves)
         num_dates = len(index_maturity_dts)
+
+        multipliers = np.ones(num_dates)
 
         if num_credits == 0 or num_dates == 0:
             raise FinError("Issuer curves and index maturities are required")
 
-        if len(index_cpns) != num_dates or len(index_up_fronts) != num_dates:
+        if len(index_cpns) != num_dates or len(index_upfronts) != num_dates:
             raise FinError("Require one coupon and upfront per maturity")
-
-        if not 0.0 < tolerance < 1.0 or max_iterations < 1:
-            raise FinError("Invalid calibration tolerance or iteration limit")
-
-        if not 0.0 <= index_recovery_rate < 1.0:
-            raise FinError("Invalid index recovery rate")
 
         check_curve_dt(value_dt, *issuer_curves)
 
@@ -462,7 +818,7 @@ class CDSIndexPortfolio:
             if dt <= previous_dt:
                 raise FinError("Require increasing future index maturities")
 
-            if not isfinite(index_cpns[j]) or not isfinite(index_up_fronts[j]):
+            if not isfinite(index_cpns[j]) or not isfinite(index_upfronts[j]):
                 raise FinError("Nonfinite index quote")
 
             index_contracts.append(self._cds(value_dt, dt))
@@ -513,14 +869,16 @@ class CDSIndexPortfolio:
                 nodes.append(k)
                 k += 1
 
-            # intrinsic_spread uses the recovery stored on the returned curve.
-            # Match the recovery used to fit the index protection leg.
             curve = CDSCurve(
-                value_dt, [], issuer.libor_curve, index_recovery_rate,
+                value_dt,
+                [],
+                issuer.libor_curve,
+                issuer.recovery_rate,
                 dc_type=issuer.dc_type,
                 interp_method=issuer.interp_method,
                 cds_model=issuer.cds_model,
             )
+
             curve.set_times(times)
             curve.set_qs(qs.copy())
 
@@ -544,9 +902,9 @@ class CDSIndexPortfolio:
             if curve.libor_curve is not discount_curve or curve.cds_model != model:
                 common_inputs = False
 
-        if model == CDSModelTypes.OKANE_TURNBULL:
-            protection = prot_leg_pv_ot_numba
-            premium_leg = rpv01_ot_numba
+        if model == CDSModelTypes.MIDPOINT:
+            protection = prot_leg_pv_midpoint_numba
+            premium_leg = rpv01_midpoint_numba
         elif model == CDSModelTypes.ISDA:
             protection = prot_leg_pv_isda_numba
             premium_leg = rpv01_isda_numba
@@ -563,27 +921,47 @@ class CDSIndexPortfolio:
 
                 for curve in adjusted_curves:
 
-                    sum_prot += protection(
-                        t_eff, t_mat, discount_times, dfs,
-                        curve._times, curve._qs, index_recovery_rate,
-                    ) * cds.notional
-
-                    pv01, _ = premium_leg(
-                        t_eff, accrued, payment_times, year_fracs,
-                        discount_times, dfs, curve._times, curve._qs,
-                        start_times, end_times, settlement_df, True,
+                    sum_prot += (
+                        protection(
+                            t_eff,
+                            t_mat,
+                            discount_times,
+                            dfs,
+                            curve._times,
+                            curve._qs,
+                            curve.recovery_rate,
+                        )
+                        * cds.notional
                     )
-                    sum_rpv01 += pv01[CLEAN]
+
+                    rpv01, _ = premium_leg(
+                        t_eff,
+                        accrued,
+                        payment_times,
+                        year_fracs,
+                        discount_times,
+                        dfs,
+                        curve._times,
+                        curve._qs,
+                        start_times,
+                        end_times,
+                        settlement_df,
+                        True,
+                    )
+
+                    sum_rpv01 += rpv01[CLEAN]
 
             else:
 
                 for curve in adjusted_curves:
-                    sum_prot += cds.prot_leg_pv(value_dt, curve, index_recovery_rate)
+
+                    sum_prot += cds.prot_leg_pv(value_dt, curve, curve.recovery_rate)
+
                     sum_rpv01 += cds.rpv01(value_dt, curve)[CLEAN]
 
             prot = sum_prot / num_credits
             premium = index_cpns[j] * sum_rpv01 / num_credits
-            target = premium + index_up_fronts[j]
+            target = premium + index_upfronts[j]
 
             if not isfinite(prot) or not isfinite(target):
                 raise FinError("Nonfinite index PV")
@@ -658,26 +1036,26 @@ class CDSIndexPortfolio:
                 dfs = discount_curve._dfs
 
                 (
-                    _, _, _, accrued, payment_dts, payment_times,
-                    start_times, end_times, year_fracs,
+                    _,
+                    _,
+                    _,
+                    accrued,
+                    payment_dts,
+                    payment_times,
+                    start_times,
+                    end_times,
+                    year_fracs,
                 ) = cds._prepare_rpv01(value_dt)
 
                 if len(payment_dts) == 0:
                     use_kernel = False
 
-            # Cache PV errors for this maturity. When Brent terminates on
-            # a new trial within tolerance the curves already hold that trial.
+            # Brent may revisit a bracket endpoint. Reuse its pricing error.
             values = {}
-            last_trial = None
 
             def objective(x):
-                nonlocal last_trial
-
-                if x in values:
-                    return values[x]
-
-                values[x] = trial_error(x, j)
-                last_trial = x
+                if x not in values:
+                    values[x] = trial_error(x, j)
                 return values[x]
 
             error = objective(1.0)
@@ -702,19 +1080,20 @@ class CDSIndexPortfolio:
                     raise FinError(f"Cannot bracket hazard multiplier at {dt}")
 
                 if upper_error == 0.0:
+                    multipliers[j] = upper
                     continue
 
             try:
-                root = brentq(
-                    objective, lower, upper, xtol=1.0e-12, maxiter=max_iterations
-                )
+                root = brentq(objective, lower, upper, xtol=1.0e-12, maxiter=max_iterations)
             except (ValueError, RuntimeError) as exc:
                 raise FinError(f"Cannot fit nonnegative hazard multiplier at {dt}") from exc
 
-            if last_trial != root:
-                trial_error(root, j)
+            multipliers[j] = root
 
-            if abs(values[root]) > tolerance:
+            # A cached root may differ from the most recently priced trial.
+            # Apply it explicitly before moving to the next interval.
+            error = trial_error(root, j)
+            if abs(error) > tolerance:
                 raise FinError(f"Hazard adjustment failed at {dt}")
 
         # A rolled payment may depend on the next interval. Check the full
@@ -726,7 +1105,10 @@ class CDSIndexPortfolio:
                 dt = index_maturity_dts[j]
                 raise FinError(f"Final index repricing failed at {dt}, error={residual}")
 
-        return adjusted_curves
+        if return_multipliers:
+            return adjusted_curves, multipliers
+        else:
+            return adjusted_curves
 
     ####################################################################################
 

@@ -1,8 +1,13 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_equity_american_mc 
-Row#  5  WARNING: Calculation time has changed by 81.28  percent. 
-Row#  8  WARNING: Calculation time has changed by 56.79  percent. 
-Row#  13  WARNING: Calculation time has changed by 85.59  percent. 
-Row#  16  WARNING: Calculation time has changed by 110.05  percent. 
-Row#  20  WARNING: Calculation time has changed by 74.58  percent. 
-Analysis of  regression_test_equity_american_mc  completed with  0  errors and  7  warnings. 
-NUM LINES: 22 ====> ERRORS: 0  WARNINGS: 7 
+Row#  17  ERROR -  1  DIFFERENCE(S) IN ROW  17 
+Row#  17  HEADER:  ==> ['HEADER', 'opt_type', 'NUMSTEPS', 'VALUE DELTA GAMMA THETA', 'TIME'] 
+Row#  17  GOLDEN : ==> RESULTS,AMERICAN_LSMC_CALL,100,8.05970845,0.46930957 
+Row#  17  COMPARE: ==> RESULTS,AMERICAN_LSMC_CALL,100,7.97770035,0.41963410 
+ 
+Row#  21  ERROR -  1  DIFFERENCE(S) IN ROW  21 
+Row#  21  HEADER:  ==> ['HEADER', 'opt_type', 'NUMSTEPS', 'VALUE DELTA GAMMA THETA', 'TIME'] 
+Row#  21  GOLDEN : ==> RESULTS,AMERICAN_PUT,100,7.27812750,0.47079659 
+Row#  21  COMPARE: ==> RESULTS,AMERICAN_PUT,100,7.21744956,0.42704248 
+ 
+Analysis of  regression_test_equity_american_mc  completed with  2  errors and  7  warnings. 
+NUM LINES: 22 ====> ERRORS: 2  WARNINGS: 7 

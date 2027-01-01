@@ -1,12 +1,4 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_bond_embedded_option_hw 
-Row#  7  WARNING: Calculation time has changed by 62.90  percent. 
-Row#  8  WARNING: Calculation time has changed by 54.55  percent. 
-Row#  18  WARNING: Calculation time has changed by 52.18  percent. 
-Row#  19  WARNING: Calculation time has changed by 55.29  percent. 
-Row#  20  WARNING: Calculation time has changed by 61.77  percent. 
-Row#  21  WARNING: Calculation time has changed by 70.84  percent. 
-Row#  22  WARNING: Calculation time has changed by 74.96  percent. 
-Row#  26  WARNING: Calculation time has changed by 67.14  percent. 
-Row#  27  WARNING: Calculation time has changed by 82.40  percent. 
+Row#  27  WARNING: Calculation time has changed by 391.22  percent. 
 Analysis of  regression_test_bond_embedded_option_hw  completed with  0  errors and  21  warnings. 
 NUM LINES: 28 ====> ERRORS: 0  WARNINGS: 21 
