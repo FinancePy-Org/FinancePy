@@ -210,3 +210,72 @@ def test_cross_currency_swap_prints_after_valuation(swap_type, capsys):
     # Dates print in the library's current global format
     assert "not calculated" not in out
     assert str(Date(1, 7, 2025)) in out
+
+
+@pytest.mark.parametrize("swap_type", SWAP_TYPES)
+def test_cross_currency_swap_rate_matches_valuation_date_when_curve_starts_earlier(swap_type):
+    effective_dt = Date(3, 1, 2025)
+    value_dt = Date(1, 1, 2025)
+    early_anchor_dt = Date(1, 1, 2024)
+    end_dt = Date(1, 1, 2031)
+
+    # Both curves have identical 4% forward rates from value_dt onward; the
+    # earlier curve only differs before value_dt (10% in 2024).
+    df_val = np.exp(-0.10)
+    df_end = df_val * np.exp(-0.04 * 6.0)
+    curve_from_value_dt = DiscountCurve(
+        value_dt, [value_dt, end_dt], [1.0, np.exp(-0.04 * 6.0)], InterpTypes.FLAT_FWD_RATES
+    )
+    curve_from_earlier = DiscountCurve(
+        early_anchor_dt,
+        [early_anchor_dt, value_dt, end_dt],
+        [1.0, df_val, df_end],
+        InterpTypes.FLAT_FWD_RATES,
+    )
+
+    swap = swap_type(**_swap_args(effective_dt))
+    reference = IborSwap(**_swap_args(effective_dt))
+
+    expected_rate = reference.swap_rate(value_dt, curve_from_value_dt)
+    rate_early = swap.swap_rate(value_dt, curve_from_earlier)
+    rate_value_dt = swap.swap_rate(value_dt, curve_from_value_dt)
+
+    assert rate_early == pytest.approx(expected_rate, rel=1e-10)
+    assert rate_value_dt == pytest.approx(expected_rate, rel=1e-10)
+
+    par_swap = swap_type(**_swap_args(effective_dt, fixed_cpn=rate_early))
+    pv = par_swap.value(value_dt, curve_from_earlier, curve_from_earlier)
+    assert pv == pytest.approx(0.0, abs=1e-6)
+
+
+@pytest.mark.parametrize("swap_type", SWAP_TYPES)
+def test_cross_currency_swap_rate_seasoned_when_curve_starts_before_value_dt(swap_type):
+    effective_dt = Date(1, 1, 2025)
+    value_dt = Date(15, 1, 2026)
+    end_dt = Date(1, 1, 2031)
+
+    df_val = np.exp(-0.10 * ((value_dt - effective_dt) / 365.0))
+    df_end_rel = np.exp(-0.04 * ((end_dt - value_dt) / 365.0))
+
+    curve_from_value_dt = DiscountCurve(
+        value_dt,
+        [value_dt, end_dt],
+        [1.0, df_end_rel],
+        InterpTypes.FLAT_FWD_RATES,
+    )
+    curve_from_earlier = DiscountCurve(
+        effective_dt,
+        [effective_dt, value_dt, end_dt],
+        [1.0, df_val, df_val * df_end_rel],
+        InterpTypes.FLAT_FWD_RATES,
+    )
+
+    swap = swap_type(**_swap_args(effective_dt, term_dt_or_tenor=end_dt))
+    pv01 = swap.pv01(value_dt, curve_from_value_dt)
+    expected_rate = (1.0 - df_end_rel) / pv01
+
+    rate_value_dt = swap.swap_rate(value_dt, curve_from_value_dt)
+    rate_early = swap.swap_rate(value_dt, curve_from_earlier)
+
+    assert rate_value_dt == pytest.approx(expected_rate, rel=1e-10)
+    assert rate_early == pytest.approx(expected_rate, rel=1e-10)

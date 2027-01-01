@@ -219,12 +219,14 @@ class FixedFixedCrossCurrencySwap:
 
         pv01 = self.pv01(value_dt, discount_curve)
 
-        if value_dt < self.effective_dt:
-            df_0 = discount_curve.df(self.effective_dt)
-        else:
-            df_0 = discount_curve.df(value_dt)
+        df_value = discount_curve.df(value_dt)
 
-        df_t = discount_curve.df(self.maturity_dt)
+        if value_dt < self.effective_dt:
+            df_0 = discount_curve.df(self.effective_dt) / df_value
+        else:
+            df_0 = 1.0
+
+        df_t = discount_curve.df(self.maturity_dt) / df_value
 
         if abs(pv01) < G_SMALL:
             raise FinError("PV01 is zero. Cannot compute swap rate.")
