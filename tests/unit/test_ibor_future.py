@@ -2,12 +2,9 @@
 
 import pytest
 
-from financepy.utils.date_format import set_date_format, DateFormatTypes
 from financepy.utils.date import Date
 from financepy.utils.error import FinError
 from financepy.products.rates.ibor_future import IborFuture
-
-set_date_format(DateFormatTypes.UK_LONG)
 
 ########################################################################################
 
