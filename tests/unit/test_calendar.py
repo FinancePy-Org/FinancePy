@@ -386,6 +386,14 @@ def test_japan_holiday_rules_before_2007():
     assert not cal.is_business_day(Date(6, 5, 2026))
 
 
+def test_norway_christmas_eve_from_2002():
+    cal = Calendar(CalendarTypes.NORWAY)
+
+    assert cal.is_business_day(Date(24, 12, 2001))
+    assert not cal.is_business_day(Date(24, 12, 2002))
+    assert cal.is_holiday(Date(24, 12, 2022))
+
+
 def test_sweden_whit_monday_before_2005():
     cal = Calendar(CalendarTypes.SWEDEN)
 

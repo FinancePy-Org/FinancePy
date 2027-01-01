@@ -21,6 +21,8 @@ from financepy.products.fx.fx_vanilla_option import FXVanillaOption
         ("USDSEK", Date(23, 6, 2027), Date(28, 6, 2027)),
         # Constitution Day, 17 May 2027
         ("USDNOK", Date(13, 5, 2027), Date(18, 5, 2027)),
+        # Christmas Eve in Norway, 24 December 2026
+        ("EURNOK", Date(22, 12, 2026), Date(28, 12, 2026)),
         # Lunar New Year, 17-19 February 2026, after Presidents' Day
         ("USDHKD", Date(13, 2, 2026), Date(23, 2, 2026)),
         # Lunar New Year, 17-18 February 2026, around Presidents' Day
