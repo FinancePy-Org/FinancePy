@@ -1,3 +1,5 @@
+import pytest
+
 from financepy.utils.global_types import SwapTypes
 from financepy.utils.global_vars import G_BASIS_POINT
 from financepy.market.curves.interpolator import InterpTypes
@@ -121,6 +123,30 @@ def test_ibor_curve_par_rate_shocker():
 
         assert round(actual_fwd_rate_changes[0], 3) == round(expected_fwd_rate_changes[benchmark_idx][0], 3)
         assert round(actual_fwd_rate_changes[1], 3) == round(expected_fwd_rate_changes[benchmark_idx][1], 3)
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize("curve_dc_type", [DayCountTypes.ACT_360, DayCountTypes.THIRTY_360_BOND])
+def test_par_rate_shocker_keeps_the_curve_day_count(curve_dc_type):
+    """A zero bump returns the base curve, whatever its day count."""
+
+    value_dt = Date(6, 10, 2021)
+    depos = [IborDeposit(value_dt, "6M", 0.04, DayCountTypes.ACT_360)]
+    swaps = [
+        IborSwap(value_dt, tenor, SwapTypes.PAY, rate, FrequencyTypes.SEMI_ANNUAL, DayCountTypes.ACT_365F)
+        for tenor, rate in [("1Y", 0.040), ("2Y", 0.042), ("5Y", 0.044), ("10Y", 0.046)]
+    ]
+    base_curve = IborSingleCurve(value_dt, depos, [], swaps, curve_dc_type=curve_dc_type)
+
+    curve_shocker = IborSingleCurveParShocker(base_curve)
+    bumped_curve = curve_shocker.apply_composite_bump([0.0] * curve_shocker.n_benchmarks())
+
+    for num_months in (3, 18, 40, 90):
+        dt = value_dt.add_months(num_months)
+        assert bumped_curve.df(dt) == pytest.approx(base_curve.df(dt), abs=1e-10)
+        assert bumped_curve.zero_rate(dt) == pytest.approx(base_curve.zero_rate(dt), abs=1e-10)
 
 
 ########################################################################################
