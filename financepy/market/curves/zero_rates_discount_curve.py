@@ -84,7 +84,8 @@ class ZeroRatesDiscountCurve(DiscountCurve):
         dfs = self._zero_to_df(zero_rates, zero_times, self.freq_type)
 
         # Add t=0 and df = 1.0 if not already included
-        if zero_times[0] > 0.0:
+        self._has_prepended_anchor = bool(zero_times[0] > 0.0)
+        if self._has_prepended_anchor:
             self._times = np.concatenate(([0.0], zero_times))
             self._dfs = np.concatenate(([1.0], dfs))
             self._df_dts = [anchor_dt] + list(zero_dts)
@@ -113,8 +114,9 @@ class ZeroRatesDiscountCurve(DiscountCurve):
 
         bump_size = float(bump_size)
 
-        bumped_zero_rates = self._zero_rates[1:] + bump_size
-        zero_dts = self._zero_dts[1:]
+        start_idx = 1 if self._has_prepended_anchor else 0
+        bumped_zero_rates = self._zero_rates[start_idx:] + bump_size
+        zero_dts = self._zero_dts[start_idx:]
 
         return ZeroRatesDiscountCurve(
             anchor_dt=self.anchor_dt,
@@ -200,7 +202,8 @@ class ZeroRatesDiscountCurve(DiscountCurve):
             level=3,
         )
 
-        for dt, rate in zip(self._zero_dts[1:], self._zero_rates[1:]):
+        start_idx = 1 if self._has_prepended_anchor else 0
+        for dt, rate in zip(self._zero_dts[start_idx:], self._zero_rates[start_idx:]):
             log_row(dt, rate*100)
 
         log_table(
@@ -221,7 +224,8 @@ class ZeroRatesDiscountCurve(DiscountCurve):
         s += label_to_string("ZERO RATE FREQUENCY", self.freq_type)
         s += label_to_string("DATES", "ZERO RATES")
 
-        for dt, rate in zip(self._zero_dts[1:], self._zero_rates[1:]):
+        start_idx = 1 if self._has_prepended_anchor else 0
+        for dt, rate in zip(self._zero_dts[start_idx:], self._zero_rates[start_idx:]):
             s += label_to_string(str(dt), f"{rate:12.8f}")
 
         s += label_to_string("CURVE DC_TYPE", self.curve_dc_type.name)

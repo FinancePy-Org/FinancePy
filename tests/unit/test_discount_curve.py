@@ -138,3 +138,63 @@ def test_forward_rate_between_times_has_a_default_frequency():
     assert curve.fwd_rate_t(1.0, 2.0) == pytest.approx(
         curve.fwd_rate_t(1.0, 2.0, None, FrequencyTypes.SIMPLE_INTEREST)
     )
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize("freq_type", [
+    FrequencyTypes.CONTINUOUS,
+    FrequencyTypes.SIMPLE_INTEREST,
+    FrequencyTypes.ANNUAL,
+    FrequencyTypes.SEMI_ANNUAL,
+    FrequencyTypes.TRI_ANNUAL,
+    FrequencyTypes.QUARTERLY,
+    FrequencyTypes.MONTHLY,
+])
+@pytest.mark.parametrize("rate", [-0.02, 0.04, 0.10])
+def test_flat_curve_zero_time_df_and_zero_rate(freq_type, rate):
+    """At t = 0, df_t(0) must equal 1.0 exactly and zero_rate_t(0) must recover
+    the flat curve's zero rate without small-time cancellation."""
+
+    anchor_dt = Date(1, 1, 2025)
+    curve = FlatDiscountCurve(anchor_dt, rate, freq_type)
+
+    assert curve.df_t(0.0) == 1.0
+    assert curve.df(anchor_dt) == 1.0
+    assert curve.zero_rate_t(0.0, freq_type) == pytest.approx(rate, abs=1e-7)
+    assert curve.zero_rate(anchor_dt, freq_type) == pytest.approx(rate, abs=1e-7)
+
+    # Vector containing t = 0 alongside positive maturities
+    rates_vec = curve.zero_rate_t(np.array([0.0, 1.0, 5.0]), freq_type)
+    assert rates_vec[0] == pytest.approx(rate, abs=1e-7)
+
+
+@pytest.mark.parametrize("make_curve, expected_cc_rate", [
+    (lambda dt: NSDiscountCurve(dt, 0.04, -0.01, 0.02, 1.5), 0.03),
+    (lambda dt: NSSDiscountCurve(dt, 0.04, -0.01, 0.02, 0.01, 1.5, 3.0), 0.03),
+    (lambda dt: PolyDiscountCurve(dt, [0.02, 0.005, -0.0001]), 0.02),
+    (
+        lambda dt: PWFONFDiscountCurve(dt, [dt.add_years(1.0), dt.add_years(5.0)], [0.03, 0.05]),
+        0.03,
+    ),
+    (
+        lambda dt: DiscountCurve(
+            dt,
+            [dt, dt.add_years(1.0), dt.add_years(5.0)],
+            [1.0, np.exp(-0.04), np.exp(-0.25)],
+        ),
+        0.04,
+    ),
+], ids=["ns", "nss", "poly", "pwf_onf", "discount_curve"])
+def test_parametric_and_discount_curves_zero_time_df_and_zero_rate(make_curve, expected_cc_rate):
+    """Formula and discount curves must return df(0) == 1.0 and accurate zero_rate_t(0)."""
+
+    anchor_dt = Date(1, 1, 2025)
+    curve = make_curve(anchor_dt)
+
+    assert curve.df_t(0.0) == 1.0
+    assert curve.zero_rate_t(0.0, FrequencyTypes.CONTINUOUS) == pytest.approx(
+        expected_cc_rate, abs=1e-6
+    )
+
