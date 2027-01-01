@@ -89,7 +89,7 @@ def get_paths(
                 vplus = max(v, 0.0)
                 rtvplus = np.sqrt(vplus)
                 v += kappa * (theta - vplus) * dt + sigma * rtvplus * z_v + 0.25 * sigma2 * (z_v * z_v - dt)
-                s += (r - q) * s * dt + rtvplus * s * z_s + 0.5 * s * vplus * (z_v * z_v - dt)
+                s += (r - q) * s * dt + rtvplus * s * z_s + 0.5 * s * vplus * (z_s * z_s - dt)
                 s_paths[i_path, i_step] = s
 
     elif scheme == HestonNumericalSchemeTypes.EULERLOG.value:

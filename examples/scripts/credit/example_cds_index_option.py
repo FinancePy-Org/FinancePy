@@ -29,6 +29,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from financepy.utils.date import Date
+from financepy.utils.plot_style import set_plot_style
 
 from financepy.market.curves.cds_curve import CDSCurve
 

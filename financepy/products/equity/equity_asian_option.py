@@ -142,8 +142,8 @@ class EquityAsianOption(EquityOption):
         check_stock_price(stock_price)
         check_volatility(model.volatility)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         k = self.strike_price
         n = self.num_obs_per_year
@@ -191,8 +191,8 @@ class EquityAsianOption(EquityOption):
         check_volatility(model.volatility)
         check_num_paths(num_paths)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         volatility = model.volatility
 
@@ -248,8 +248,8 @@ class EquityAsianOption(EquityOption):
 
         t_exp = option_years(value_dt, self.expiry_dt)
         t_avg = option_years(value_dt, self.start_averaging_date, fail=False)
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         v, e = asian_value_mc_sobol(
             t_avg, t_exp, self.strike_price, self.num_obs_per_year,
@@ -283,8 +283,8 @@ class EquityAsianOption(EquityOption):
         t_exp = option_years(value_dt, self.expiry_dt)
         t_avg = option_years(value_dt, self.start_averaging_date, fail=False)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         k = self.strike_price
         n = self.num_obs_per_year
@@ -337,8 +337,8 @@ class EquityAsianOption(EquityOption):
         t_exp = option_years(value_dt, self.expiry_dt)
         t_avg = option_years(value_dt, self.start_averaging_date, fail=False)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         k = self.strike_price
         n = self.num_obs_per_year

@@ -89,6 +89,7 @@ class BondPerpetual(Product):
         self._pcd = None
         self._ncd = None
         self.alpha = 0.0
+        self._ncd_cpn_factor = 1.0 / self.freq
         self.accrued_int = 0.0
         self.accrued_days = 0
 
@@ -150,6 +151,7 @@ class BondPerpetual(Product):
         # period that ends on the first coupon date, not of the short period
         # itself. The other conventions ignore the third date.
         full_factor = 1.0 / self.freq
+        self.alpha = 1.0 - acc_factor * self.freq
 
         if (
             self.accrual_dc_type == DayCountTypes.ACT_ACT_ICMA
@@ -165,8 +167,11 @@ class BondPerpetual(Product):
                 den = self.freq * ref_days
                 acc_factor = num / den
                 full_factor = period_days / den
+                # Periods to the first coupon in the same regular period
+                self.alpha = (self._ncd - settle_dt) / ref_days
 
-        self.alpha = 1.0 - acc_factor * self.freq
+        # The coupon paid on the next coupon date, as a fraction of a year
+        self._ncd_cpn_factor = full_factor
 
         if settle_dt > self.ex_div_dt:
             self.accrued_int = acc_factor - full_factor
@@ -213,7 +218,7 @@ class BondPerpetual(Product):
 
         # In a perpetual bond, the remaining coupons form an infinite annuity:
         # sum_{k=1}^infinity (c/f) * v^k = (c/f) * v / (1 - v) = c / ytm
-        cash_at_ncd = (c / f) * pay_first_cpn + (c / ytm_arr)
+        cash_at_ncd = c * self._ncd_cpn_factor * pay_first_cpn + (c / ytm_arr)
 
         if convention in (
             YTMCalcType.UK_DMO,
@@ -403,9 +408,8 @@ class BondPerpetual(Product):
         if horizon_years <= 0.0:
             raise FinError("Horizon in years must be positive")
 
-        self._calc_pcd_ncd(settle_dt)
-        cal = Calendar(self.calendar_type)
-        self.ex_div_dt = cal.add_business_days(self._ncd, -self.ex_div_days)
+        # Sets the next coupon date, its amount and the ex-dividend date
+        self.accrued_interest(settle_dt, 1.0)
 
         freq = int(self.freq)
         months_step = 12 // freq
@@ -426,6 +430,8 @@ class BondPerpetual(Product):
             if flow_dt > settle_dt:
                 if i == 0 and settle_dt > self.ex_div_dt:
                     flow = 0.0
+                elif i == 0:
+                    flow = self.cpn * self._ncd_cpn_factor
                 else:
                     flow = cpn_amount
                 px_pv += flow * dfs[i]

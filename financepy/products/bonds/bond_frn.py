@@ -80,6 +80,7 @@ class BondFRN:
 
         self._pcd = None
         self._ncd = None
+        self._ref_dt = None  # Start of the regular period that ends on _ncd
         self.alpha = 0.0  # This is the fraction of the coupon that has accrued
         self._calculate_cpn_dts()
 
@@ -93,6 +94,8 @@ class BondFRN:
         bus_day_adjust_type = BusDayAdjustTypes.NONE
         date_gen_rule_type = DateGenRuleTypes.BACKWARD
 
+        # If the maturity date falls on the last day of the month we assume
+        # that earlier flows also fall on month ends, as Bond does
         self.cpn_dts = Schedule(
             self.issue_dt,
             self.maturity_dt,
@@ -100,6 +103,7 @@ class BondFRN:
             self.calendar_type,
             bus_day_adjust_type,
             date_gen_rule_type,
+            end_of_month=self.maturity_dt.is_eom(),
         ).generate()
 
     ###########################################################################
@@ -127,20 +131,14 @@ class BondFRN:
         self._set_cpn_period(settle_dt)
 
         # Full coupon period fraction anchored at [_pcd, _ncd]
-        (full_alpha, _, _) = dc_counter.year_frac(
-            self._pcd, self._ncd, self._ncd, self.freq_type
-        )
+        (full_alpha, _, _) = self._year_frac(self._pcd, self._ncd)
 
         # We discount using Libor over the period from settlement to the ncd
         if self.accrual_dc_type == DayCountTypes.ACT_ACT_ICMA:
-            (acc_alpha, _, _) = dc_counter.year_frac(
-                self._pcd, settle_dt, self._ncd, self.freq_type
-            )
+            (acc_alpha, _, _) = self._year_frac(self._pcd, settle_dt)
             alpha = full_alpha - acc_alpha
         else:
-            (alpha, _, _) = dc_counter.year_frac(
-                settle_dt, self._ncd, self._ncd, self.freq_type
-            )
+            (alpha, _, _) = self._year_frac(settle_dt, self._ncd)
 
         df = 1.0 / (1.0 + alpha * (current_ibor + dm))
 
@@ -337,12 +335,14 @@ class BondFRN:
         next Ibor payment which has reset is entered, so to is the current
         Ibor rate from settlement to the next coupon date (NCD). Finally, there
         is the level of subsequent future Ibor payments and the discount
-        margin."""
+        margin. This is defined as 1/P partial 2 P / partial DM 2, so it is the
+        credit convexity that pairs with the credit duration, and not the rate
+        convexity obtained by bumping the Ibor fixing."""
 
-        dy = 0.0001
+        dy = 0.0001  # 1 basis point
 
         p0 = self.dirty_price_from_dm(
-            settle_dt, next_cpn, current_ibor - dy, future_ibor, dm
+            settle_dt, next_cpn, current_ibor, future_ibor, dm - dy
         )
 
         p1 = self.dirty_price_from_dm(
@@ -350,7 +350,7 @@ class BondFRN:
         )
 
         p2 = self.dirty_price_from_dm(
-            settle_dt, next_cpn, current_ibor + dy, future_ibor, dm
+            settle_dt, next_cpn, current_ibor, future_ibor, dm + dy
         )
 
         conv = ((p2 + p0) - 2.0 * p1) / dy / dy / p1
@@ -443,9 +443,40 @@ class BondFRN:
             if self.cpn_dts[i] > settle_dt:
                 self._pcd = self.cpn_dts[i - 1]
                 self._ncd = self.cpn_dts[i]
+                self._ref_dt = self._first_ref_dt() if i == 1 else self._pcd
                 return
 
         raise FinError("Settlement date is after the final coupon date.")
+
+    ###########################################################################
+
+    def _first_ref_dt(self):
+        """Start of the regular coupon period that ends on the first coupon
+        date. It precedes the issue date when the first period is short."""
+
+        num_months = int(12 / self.freq) * (len(self.cpn_dts) - 1)
+        ref_dt = self.maturity_dt.add_months(-num_months)
+
+        if self.maturity_dt.is_eom():
+            ref_dt = ref_dt.eom()
+
+        return ref_dt
+
+    ###########################################################################
+
+    def _year_frac(self, dt1: Date, dt2: Date):
+        """DayCount.year_frac for two dates in the current coupon period.
+
+        ACT/ACT ICMA measures against the regular coupon period, so a short
+        first period earns only a fraction of a coupon (ICMA Rule 251)."""
+
+        if self.accrual_dc_type == DayCountTypes.ACT_ACT_ICMA:
+            num = dt2 - dt1
+            den = self.freq * (self._ncd - self._ref_dt)
+            return num / den, num, den
+
+        dc = DayCount(self.accrual_dc_type)
+        return dc.year_frac(dt1, dt2, self._ncd, self.freq_type)
 
     ###########################################################################
 
@@ -459,15 +490,17 @@ class BondFRN:
         if num_flows == 0:
             raise FinError("Accrued interest - not enough flow dates.")
 
-        dc = DayCount(self.accrual_dc_type)
-
         self._set_cpn_period(settle_dt)
 
-        (acc_factor, num, _) = dc.year_frac(
-            self._pcd, settle_dt, self._ncd, self.freq_type
-        )
+        (acc_factor, num, _) = self._year_frac(self._pcd, settle_dt)
 
         self.alpha = 1.0 - acc_factor * self.freq
+
+        if self.accrual_dc_type == DayCountTypes.ACT_ACT_ICMA:
+            # Count from the start of the regular period, as Bond does
+            (ref_factor, _, _) = self._year_frac(self._ref_dt, settle_dt)
+            self.alpha = 1.0 - ref_factor * self.freq
+
         self.accrual_factor = acc_factor
         self.accrued_days = num
         self.accrued_int = acc_factor * next_cpn * 1.0

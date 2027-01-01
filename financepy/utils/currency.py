@@ -64,6 +64,10 @@ CCY_CALENDARS = {
     "CAD": CalendarTypes.CANADA,
     "AUD": CalendarTypes.AUSTRALIA,
     "NZD": CalendarTypes.NEW_ZEALAND,
+    "HKD": CalendarTypes.HONG_KONG,
+    "NOK": CalendarTypes.NORWAY,
+    "SEK": CalendarTypes.SWEDEN,
+    "SGD": CalendarTypes.SINGAPORE,
 }
 
 

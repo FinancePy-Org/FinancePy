@@ -4,10 +4,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 import pytest
 
-from financepy.utils.global_types import VolFuncTypes
+from financepy.utils.global_types import OptionTypes, VolFuncTypes
 from financepy.utils.date import Date
 from financepy.market.volatility.equity_vol_surface import EquityVolSurface
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
+from financepy.models.bs_european_analytic import delta as bs_delta
 from financepy.models.sabr import vol_function_sabr_beta_one
 from financepy.models.volatility_fns import vol_function_bloomberg
 from financepy.models.volatility_fns import vol_function_ssvi
@@ -136,3 +137,42 @@ def test_equity_vol_surface_refits_its_own_smile(vol_func_type, vol_function, pa
         for j, k in enumerate(strikes):
             vol = equity_surface.vol_from_strike_dt(k, expiry_dt)
             assert vol == pytest.approx(vol_grid[i][j], abs=1e-4)
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize("vol_func_type", [VolFuncTypes.CLARK, VolFuncTypes.SVI, VolFuncTypes.SSVI])
+@pytest.mark.parametrize("num_months", [1, 18])
+@pytest.mark.parametrize("call_delta", [0.25, 0.50, 0.75])
+def test_equity_vol_surface_delta_outside_quoted_expiries(vol_func_type, num_months, call_delta):
+    """Before the first expiry and after the last one the strike has the
+    requested delta at the volatility that is returned with it."""
+
+    value_dt = Date(11, 1, 2021)
+    stock_price = 3800.0
+    r = 0.03
+    q = 0.01
+    expiry_dts = [value_dt.add_months(m) for m in (3, 6, 12)]
+    strikes = np.array([3040.0, 3420.0, 3610.0, 3800.0, 3990.0, 4180.0, 4560.0])
+    x = np.log(strikes / stock_price)
+    vol_grid = np.array([atm_vol - 0.35 * x + 0.6 * x**2 for atm_vol in (0.20, 0.21, 0.22)])
+
+    equity_surface = EquityVolSurface(
+        value_dt,
+        stock_price,
+        FlatDiscountCurve(value_dt, r),
+        FlatDiscountCurve(value_dt, q),
+        expiry_dts,
+        strikes,
+        vol_grid,
+        vol_func_type,
+    )
+
+    expiry_dt = value_dt.add_months(num_months)
+    vol, k = equity_surface.vol_from_delta_date(call_delta, expiry_dt)
+    assert vol == pytest.approx(equity_surface.vol_from_strike_dt(k, expiry_dt), abs=1e-8)
+
+    t = (expiry_dt - value_dt) / 365.0
+    delta_out = bs_delta(stock_price, t, k, r, q, vol, OptionTypes.EUROPEAN_CALL.value)
+    assert delta_out == pytest.approx(call_delta, abs=1e-5)

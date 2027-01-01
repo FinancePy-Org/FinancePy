@@ -5,7 +5,8 @@ import pytest
 
 from financepy.utils.date import Date
 from financepy.utils.global_types import OptionTypes
-from financepy.models.heston import Heston, HestonValueTypes
+from financepy.models.heston import Heston, HestonValueTypes, get_paths
+from financepy.models.process_simulator import HestonNumericalSchemeTypes, ProcessSimulator, ProcessTypes
 
 
 # Reference see table 4.1 of Rouah book
@@ -148,3 +149,41 @@ def test_heston_analytical_methods_agree():
         for value in values:
             assert lower - 1.0e-9 <= value <= upper + 1.0e-9
             assert value == pytest.approx(values[0], abs=1.0e-6)
+
+
+########################################################################################
+
+
+def _heston_paths_from_simulator(scheme, params, num_steps, num_paths, seed):
+    model_params = (*params, scheme)
+    return ProcessSimulator().get_process(
+        ProcessTypes.HESTON_PROCESS, 1.0, model_params, num_steps, num_paths, seed
+    )
+
+
+def _heston_paths_from_model(scheme, params, num_steps, num_paths, seed):
+    s0, drift, v0, kappa, theta, sigma, rho = params
+    return get_paths(
+        s0, drift, 0.0, v0, kappa, theta, sigma, rho, 1.0, 1.0 / num_steps, num_paths, seed, scheme.value
+    )
+
+
+@pytest.mark.parametrize("get_heston_paths", [_heston_paths_from_simulator, _heston_paths_from_model])
+@pytest.mark.parametrize("rho", [-0.7, 0.0, 0.7])
+def test_heston_euler_scheme_has_the_milstein_error_of_the_stock(get_heston_paths, rho):
+
+    # If the variance is constant then the EULERLOG paths are exact, and with the
+    # same seed both schemes use the same random numbers. The second order term
+    # of the stock makes the error proportional to dt instead of sqrt(dt)
+    params = (100.0, 0.03, 0.09, 1.0, 0.09, 1e-8, rho)
+    errors = []
+
+    for num_steps in (25, 100):
+        euler, exact = (
+            get_heston_paths(scheme, params, num_steps, 20000, 1919)[:, -1]
+            for scheme in (HestonNumericalSchemeTypes.EULER, HestonNumericalSchemeTypes.EULERLOG)
+        )
+        errors.append(np.sqrt(np.mean((euler - exact) ** 2)))
+
+    assert errors[0] < 0.1
+    assert errors[0] / errors[1] == pytest.approx(4.0, rel=0.1)

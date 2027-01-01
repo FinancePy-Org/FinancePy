@@ -9,12 +9,12 @@ from ...utils.date import Date
 from ...utils.day_count import DayCountTypes
 from ...utils.error import FinError
 from ...market.curves.discount_curve import DiscountCurve
-from ...market.curves.interpolator import _uinterpolate, InterpTypes
+from ...market.curves.interpolator import _uinterpolate, interpolate, InterpTypes
 from ...utils.helpers import input_time, table_to_string, times_from_dates
 from ...utils.frequency import annual_frequency, FrequencyTypes
 from ...utils.helpers import check_argument_types, _func_name
 from ...utils.helpers import label_to_string
-from ...utils.global_vars import CLEAN
+from ...utils.global_vars import CLEAN, G_DAYS_IN_YEAR
 from ...utils.global_types import CDSModelTypes
 
 from ...utils.valuation_log import log_value, log_table, log_row, log_section
@@ -245,6 +245,34 @@ class CDSCurve:
             return q
 
         raise FinError("Unknown time type")
+
+    ###########################################################################
+
+    def survival_nodes(self, value_dt: Date) -> tuple[np.ndarray, np.ndarray]:
+        """Times and survival probabilities of the curve for the kernels, which
+        measure time as days / G_DAYS_IN_YEAR from the valuation date and
+        interpolate with flat forward rates. If the curve starts before the
+        valuation date they are conditional on survival to that date."""
+
+        if value_dt == self.anchor_dt:
+            return self._times, self._qs
+
+        # Keeps the nodes after value_dt
+        t0 = (value_dt - self.anchor_dt) / G_DAYS_IN_YEAR
+        times = np.asarray(self._times)
+        # The extra node continues the last forward hazard rate past the last node
+        times = np.append(times[times > t0], max(t0, times[-1]) + 1.0 / G_DAYS_IN_YEAR)
+
+        # Survival from anchor_dt to value_dt, then to each node
+        qs = interpolate(
+            np.append(t0, times),
+            self._times,
+            self._qs,
+            InterpTypes.FLAT_FWD_RATES.value,
+        )
+
+        # Computes times and survival from value_dt
+        return np.append(0.0, times - t0), qs / qs[0]
 
     ###########################################################################
 

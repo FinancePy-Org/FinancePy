@@ -726,6 +726,10 @@ class Calendar:
                     return True
             return False
 
+        # A holiday lasts the whole day, so ignore the time of an intraday date
+        if dt.excel_dt % 1:
+            dt = Date(dt.d, dt.m, dt.y)
+
         start_dt = Date(1, 1, dt.y)
         day_in_year = dt.excel_dt - start_dt.excel_dt + 1
         weekday = dt.weekday

@@ -137,6 +137,33 @@ def test_cross_currency_swap_pv01_and_swap_rate_on_a_fresh_object(swap_type):
 
 
 @pytest.mark.parametrize("swap_type", SWAP_TYPES)
+@pytest.mark.parametrize("value_dt", [Date(1, 1, 2024), Date(15, 8, 2024)])
+@pytest.mark.parametrize("leg_type", [SwapTypes.PAY, SwapTypes.RECEIVE])
+def test_cross_currency_swap_pv01_and_swap_rate_with_a_zero_coupon(
+    swap_type, value_dt, leg_type
+):
+    # The annuity is a property of the schedule and not of the coupon
+    effective_dt = Date(1, 1, 2024)
+    curve = FlatDiscountCurve(value_dt, 0.04)
+    args = _swap_args(effective_dt, fixed_leg_type=leg_type, fixed_cpn=0.0)
+    swap = swap_type(**args)
+    reference = IborSwap(**args)
+
+    pv01 = swap.pv01(value_dt, curve)
+
+    assert pv01 == pytest.approx(reference.pv01(value_dt, curve), rel=1e-10)
+    assert pv01 == pytest.approx(
+        swap_type(**{**args, "fixed_cpn": 0.02}).pv01(value_dt, curve), rel=1e-10
+    )
+
+    # The par rate is for a swap that has not started, as in IborSwap
+    if value_dt == effective_dt:
+        assert swap.swap_rate(value_dt, curve) == pytest.approx(
+            reference.swap_rate(value_dt, curve), rel=1e-10
+        )
+
+
+@pytest.mark.parametrize("swap_type", SWAP_TYPES)
 def test_cross_currency_swap_seasoned_with_first_fixing_matches_ibor_swap(swap_type):
     effective_dt = Date(1, 1, 2024)
     value_dt = Date(15, 8, 2024)

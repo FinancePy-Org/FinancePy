@@ -35,6 +35,7 @@ import numpy as np
 
 from financepy.utils.date import Date
 from financepy.utils.global_vars import CLEAN, DIRTY
+from financepy.utils.plot_style import set_plot_style
 
 from financepy.products.credit.cds import CDS
 

@@ -496,6 +496,10 @@ def callable_puttable_bond_tree_fast(
     num_cpns = len(cpn_times)
     for i in range(0, num_cpns):
         t_cpn = cpn_times[i]
+
+        if t_cpn < 0.0:  # the previous coupon date, which has no flow
+            continue
+
         n = int(t_cpn / _dt + 0.50)
         ttree = _tree_times[n]
         df_flow = _uinterpolate(t_cpn, _df_times, _df_values, INTERP_TYPE)
@@ -506,7 +510,13 @@ def callable_puttable_bond_tree_fast(
     # accrued interest in a consistent manner as using actual flows will
     # result in some convergence noise issues as it is inconsistent
 
-    mapped_times = np.array([0.0])
+    # The first coupon accrues from the previous coupon date, which has a negative
+    # time, unless a coupon is paid today
+    accrual_start = min(cpn_times[0], 0.0)
+    if tree_flows[0] > 0.0:
+        accrual_start = 0.0
+
+    mapped_times = np.array([accrual_start])
     mapped_amounts = np.array([0.0])
     for n in range(1, len(_tree_times)):
         if tree_flows[n] > 0.0:

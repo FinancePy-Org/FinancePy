@@ -123,9 +123,9 @@ class EquityQuantoVanillaOption:
         if t <= 0.0:
             raise FinError("Option must have positive time to expiry.")
 
-        rd = domestic_discount_curve.zero_rate_cc(self.expiry_dt)
-        rf = foreign_discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        rd = domestic_discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        rf = foreign_discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         # Quanto-adjusted dividend yield
         q_quanto = q + rd - rf + correlation * sigma * fx_volatility

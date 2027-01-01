@@ -712,7 +712,10 @@ def baw_value(s, t, k, r, q, v, opt_type_value):
 
         euro_type = OptionTypes.EUROPEAN_CALL.value
 
-        if b >= r:
+        # With no dividends to gain, a call is only exercised early if the rate is
+        # negative, since paying the strike sooner then saves interest. (If r < q < 0
+        # there are two exercise boundaries, which this approximation does not handle.)
+        if b >= r and (r >= 0.0 or q < 0.0):
             return european_value(s, t, k, r, q, v, euro_type)
 
         # The boundary does not depend on the spot price, so start at the strike.
@@ -740,9 +743,9 @@ def baw_value(s, t, k, r, q, v, opt_type_value):
 
         euro_type = OptionTypes.EUROPEAN_PUT.value
 
-        # With zero carry on the strike and a non-negative dividend yield,
-        # the European put already dominates immediate exercise.
-        if r == 0.0 and q >= 0.0:
+        # With no interest to earn on the strike and a dividend yield at or above
+        # the rate, the put is never exercised early.
+        if r <= 0.0 and q >= r:
             return european_value(s, t, k, r, q, v, euro_type)
 
         sstar = _baw_secant(k, t, k, r, q, v, -1)
@@ -768,6 +771,25 @@ def baw_value(s, t, k, r, q, v, opt_type_value):
 
 
 ########################################################################################
+
+@njit(cache=True, fastmath=True)
+def _bs_trigger_growth(t, b, v):
+    """The term b * t + 2 * v * sqrt(t) that sets how far the exercise trigger has
+    moved from its value at expiry, in both Bjerksund-Stensland approximations.
+
+    For b < 0 it peaks at t = (v / b)**2 and then falls, going negative at four times
+    that maturity. The trigger would then drop below the strike, although a longer
+    option never has a lower exercise boundary. Hold it at its peak instead.
+    """
+
+    if b < 0.0:
+        t = min(t, (v / b) ** 2)
+
+    return b * t + 2.0 * v * np.sqrt(t)
+
+
+########################################################################################
+
 
 @njit(cache=True, fastmath=True)
 def _bs93_phi(s, t, gamma, h, i, r, b, v):
@@ -848,7 +870,6 @@ def bjerksund_stensland_1993_value(
 
     b = r - q
     v2 = v * v
-    sqrt_t = np.sqrt(t)
 
     euro_call_type = OptionTypes.EUROPEAN_CALL.value
 
@@ -886,7 +907,7 @@ def bjerksund_stensland_1993_value(
     if denominator <= 0.0 or not np.isfinite(denominator):
         return np.nan
 
-    h_t = -(b * t + 2.0 * v * sqrt_t) * b_0 / denominator
+    h_t = -_bs_trigger_growth(t, b, v) * b_0 / denominator
 
     x_t = b_0 + denominator * (-np.expm1(h_t))
 
@@ -1230,22 +1251,15 @@ def bjerksund_stensland_2002_value(
 
     t1 = 0.5 * (np.sqrt(5.0) - 1.0) * t
 
-    sqrt_t1 = np.sqrt(t1)
-    sqrt_t = np.sqrt(t)
-
     # ------------------------------------------------------------
     # Two exercise boundaries
     # ------------------------------------------------------------
 
-    h1 = -(
-        b * t1 + 2.0 * v * sqrt_t1
-    ) * (k * k) / (
+    h1 = -_bs_trigger_growth(t1, b, v) * (k * k) / (
         denominator * b0
     )
 
-    h2 = -(
-        b * t + 2.0 * v * sqrt_t
-    ) * (k * k) / (
+    h2 = -_bs_trigger_growth(t, b, v) * (k * k) / (
         denominator * b0
     )
 

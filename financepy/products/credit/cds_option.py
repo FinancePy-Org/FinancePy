@@ -9,7 +9,7 @@ from ...utils.calendar import CalendarTypes
 from ...utils.calendar import BusDayAdjustTypes, DateGenRuleTypes
 from ...utils.day_count import DayCountTypes
 from ...utils.frequency import FrequencyTypes
-from ...utils.global_vars import ONE_MILLION, TO_BPS
+from ...utils.global_vars import G_DAYS_IN_YEAR, ONE_MILLION, TO_BPS
 from ...utils.math import normcdf
 from ...products.credit.cds import CDS
 from ...utils.helpers import check_argument_types
@@ -189,8 +189,13 @@ class CDSOption:
 
         if self.knockout_flag is False and self.is_payer is True:
 
-            df = issuer_curve.libor_curve.df_t(t_exp)
-            q = issuer_curve.survival_prob(t_exp)
+            # Computes discounting and survival from value_dt to expiry
+            libor_curve = issuer_curve.libor_curve
+            df = libor_curve.df(self.expiry_dt) / libor_curve.df(value_dt)
+            # The CDS legs read survival at days / G_DAYS_IN_YEAR for every curve day count
+            t0 = (value_dt - issuer_curve.anchor_dt) / G_DAYS_IN_YEAR
+            t1 = (self.expiry_dt - issuer_curve.anchor_dt) / G_DAYS_IN_YEAR
+            q = issuer_curve.survival_prob(t1) / issuer_curve.survival_prob(t0)
             recovery = issuer_curve.recovery_rate
 
             front_end_protection = df * (1.0 - q) * (1.0 - recovery)
@@ -217,8 +222,23 @@ class CDSOption:
     def implied_volatility(self, value_dt: Date, issuer_curve: DiscountCurve, option_value):
         """Calculate the implied CDS option volatility from a price."""
         arg_tuple = (self, value_dt, issuer_curve, option_value)
-        sigma = optimize.newton(_fvol, x0=0.3, args=arg_tuple, tol=1e-6, maxiter=50)
-        return sigma
+
+        # The value rises with the volatility, so the root is found between zero
+        # and a volatility that is too high. Newton steps can overshoot to a
+        # negative volatility when the option is away from the money.
+        diff = _fvol(0.0, *arg_tuple)
+        if diff > 1e-10 * self.notional:
+            raise FinError("Option value is below its value at zero volatility")
+        if diff >= 0.0:
+            return 0.0
+
+        high = 0.3
+        while _fvol(high, *arg_tuple) < 0.0:
+            high *= 2.0
+            if high > 100.0:
+                raise FinError("Option value is too high for any volatility")
+
+        return optimize.brentq(_fvol, 0.0, high, args=arg_tuple, xtol=1e-10)
 
     ###########################################################################
 

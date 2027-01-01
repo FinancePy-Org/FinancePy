@@ -82,6 +82,7 @@ This is a contract to buy or sell an option to enter into a swap to either pay o
 - Hull-White Tree Model
 - Black-Karasinski Tree Model
 - Black-Derman-Toy Tree Model
+- Two-factor Gaussian model (G2++) by least squares Monte Carlo, in value_mc
 
 It is also possible to price this using a Ibor Market Model. However for the moment this must be done directly via the Monte-Carlo implementation of the LMM found in FinModelRatesLMM.
 

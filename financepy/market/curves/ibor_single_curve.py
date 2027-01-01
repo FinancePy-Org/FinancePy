@@ -23,6 +23,7 @@ from ...products.rates.ibor_swap import IborSwap
 from ...utils.valuation_log import log_table, log_row, log_section, log_value
 
 SWAP_TOL = 1e-6
+DEPO_TOL = 1e-10
 FAST = True
 
 #########################################################################################
@@ -80,6 +81,18 @@ def _f_fast(
     # print("====================")
 
     return fixed_value - df_start
+
+
+########################################################################################
+
+
+def _d(df, *args):
+    """Root search objective function for deposits"""
+    curve = args[0]
+    depo = args[1]
+    curve.set_last_df(df)
+    curve.fit(curve._times, curve._dfs)
+    return curve.df(depo.maturity_dt) / curve.df(depo.start_dt) - depo.maturity_df()
 
 
 ########################################################################################
@@ -477,6 +490,12 @@ class IborSingleCurve(DiscountCurve):
             df_settle_dt = self.df(depo.start_dt)
             df_mat = depo.maturity_df() * df_settle_dt
 
+            t_set = times_from_dates(
+                self.anchor_dt,
+                depo.start_dt,
+                self.curve_dc_type,
+            )
+
             t_mat = times_from_dates(
                 self.anchor_dt,
                 depo.maturity_dt,
@@ -485,8 +504,24 @@ class IborSingleCurve(DiscountCurve):
 
             self._df_dts.append(depo.maturity_dt)
 
+            starts_after_curve = t_set > self._times[-1]
+
             self._times = np.append(self._times, t_mat)
             self._dfs = np.append(self._dfs, df_mat)
+
+            # The new node also changes the discount factor on the start date
+            # if that is after the last node, so solve for both together. The
+            # least squares build only needs an initial guess here.
+            if starts_after_curve and Interpolator.suitable_for_bootstrap(self._interp_type):
+                df_mat = optimize.newton(
+                    _d,
+                    x0=df_mat,
+                    args=(self, depo),
+                    tol=DEPO_TOL,
+                    maxiter=50,
+                )
+                self.set_last_df(df_mat)
+
             self.fit(self._times, self._dfs)
 
         oldt_mat = t_mat

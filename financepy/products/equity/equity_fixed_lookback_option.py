@@ -80,11 +80,11 @@ class EquityFixedLookbackOption(EquityOption):
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        df = discount_curve.df(self.expiry_dt)
-        dq = dividend_curve.df(self.expiry_dt)
+        df = discount_curve.df(self.expiry_dt) / discount_curve.df(value_dt)
+        dq = dividend_curve.df(self.expiry_dt) / dividend_curve.df(value_dt)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         t_exp = option_years(value_dt, self.expiry_dt)
 
@@ -226,9 +226,9 @@ class EquityFixedLookbackOption(EquityOption):
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        df = discount_curve.df(self.expiry_dt)
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        df = discount_curve.df(self.expiry_dt) / discount_curve.df(value_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         volatility = model.volatility
 

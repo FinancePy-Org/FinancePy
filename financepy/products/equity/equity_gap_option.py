@@ -90,8 +90,8 @@ class EquityGapOption(EquityOption):
         k2 = self.strike_price
         sigma = model.volatility
 
-        df = discount_curve.df(self.expiry_dt)
-        dq = dividend_curve.df(self.expiry_dt)
+        df = discount_curve.df(self.expiry_dt) / discount_curve.df(value_dt)
+        dq = dividend_curve.df(self.expiry_dt) / dividend_curve.df(value_dt)
 
         # exp((r-q)T) = dq / df
         sqrt_t = np.sqrt(t_exp)
@@ -170,8 +170,8 @@ class EquityGapOption(EquityOption):
         k2 = self.strike_price
         sigma = model.volatility
 
-        df = discount_curve.df(self.expiry_dt)
-        dq = dividend_curve.df(self.expiry_dt)
+        df = discount_curve.df(self.expiry_dt) / discount_curve.df(value_dt)
+        dq = dividend_curve.df(self.expiry_dt) / dividend_curve.df(value_dt)
 
         # Continuously compounded rates implied by the discount factors
         r = -np.log(df) / t_exp

@@ -280,17 +280,33 @@ class FXPowerOption(FXOption):
         rng = np.random.default_rng(seed)
         num_pairs = (num_paths + 1) // 2
         z = rng.standard_normal(num_pairs)
-        z = np.concatenate((z, -z))[:num_paths]
 
         mu = r_d - r_f - 0.5 * v * v
-        s_t = s0 * np.exp(mu * t_exp + v * np.sqrt(t_exp) * z)
+        vol_sqrt_t = v * np.sqrt(t_exp)
+        discount = np.exp(-r_d * t_exp) * self.notional
 
-        payoff = np.maximum(phi * (s_t**n - k), 0.0)
-        discounted_payoff = np.exp(-r_d * t_exp) * payoff * self.notional
+        s_pos = s0 * np.exp(mu * t_exp + vol_sqrt_t * z)
+        payoff_pos = discount * np.maximum(phi * (s_pos**n - k), 0.0)
 
-        value = float(np.mean(discounted_payoff))
-        std_error = float(np.std(discounted_payoff, ddof=1) / np.sqrt(num_paths))
+        if num_paths == 1:
+            return MCResult(float(payoff_pos[0]), 0.0)
 
+        num_full_pairs = num_paths // 2
+        s_neg = s0 * np.exp(mu * t_exp - vol_sqrt_t * z[:num_full_pairs])
+        payoff_neg = discount * np.maximum(phi * (s_neg**n - k), 0.0)
+
+        if num_paths % 2 == 0:
+            return MCResult.from_antithetic_samples(payoff_pos, payoff_neg)
+
+        pair_means = 0.5 * (payoff_pos[:num_full_pairs] + payoff_neg)
+        value = float((2.0 * np.sum(pair_means) + payoff_pos[-1]) / num_paths)
+        pair_var = (
+            float(np.var(pair_means, ddof=1)) if num_full_pairs > 1 else 0.0
+        )
+        single_var = float(np.var(payoff_pos, ddof=1))
+        std_error = float(
+            np.sqrt(4.0 * num_full_pairs * pair_var + single_var) / num_paths
+        )
         return MCResult(value, std_error)
 
     ###########################################################################

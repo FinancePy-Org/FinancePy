@@ -128,10 +128,11 @@ class InflationSwap:
             return 0.0
 
         day_counter = DayCount(self.dc_type)
+        df_value = discount_curve.df(value_dt)
 
         if self.swap_type == InflationSwapTypes.ZERO_COUPON:
             alpha = day_counter.year_frac(self.effective_dt, self.maturity_dt)[0]
-            df = discount_curve.df(self.maturity_dt)
+            df = discount_curve.df(self.maturity_dt) / df_value
             return float(self.notional * ((1.0 + self.fixed_rate) ** alpha - 1.0) * df)
 
         pv = 0.0
@@ -140,7 +141,7 @@ class InflationSwap:
             pay_dt = self.payment_dts[i]
             if pay_dt > value_dt:
                 alpha = day_counter.year_frac(prev_dt, pay_dt)[0]
-                df = discount_curve.df(pay_dt)
+                df = discount_curve.df(pay_dt) / df_value
                 pv += self.notional * self.fixed_rate * alpha * df
 
         return float(pv)
@@ -160,12 +161,14 @@ class InflationSwap:
         if value_dt >= self.maturity_dt:
             return 0.0
 
+        df_value = discount_curve.df(value_dt)
+
         if self.swap_type == InflationSwapTypes.ZERO_COUPON:
             cpi_start = inflation_curve.index_value(self.effective_dt)
             cpi_end = inflation_curve.index_value(self.maturity_dt)
             if cpi_start <= 0.0:
                 raise FinError("Start CPI index value must be positive")
-            df = discount_curve.df(self.maturity_dt)
+            df = discount_curve.df(self.maturity_dt) / df_value
             return float(self.notional * (cpi_end / cpi_start - 1.0) * df)
 
         pv = 0.0
@@ -177,7 +180,7 @@ class InflationSwap:
                 cpi_curr = inflation_curve.index_value(pay_dt)
                 if cpi_prev <= 0.0:
                     raise FinError("Period start CPI index value must be positive")
-                df = discount_curve.df(pay_dt)
+                df = discount_curve.df(pay_dt) / df_value
                 pv += self.notional * (cpi_curr / cpi_prev - 1.0) * df
 
         return float(pv)
@@ -215,10 +218,11 @@ class InflationSwap:
             raise FinError("No remaining cashflows after maturity date")
 
         day_counter = DayCount(self.dc_type)
+        df_value = discount_curve.df(value_dt)
 
         if self.swap_type == InflationSwapTypes.ZERO_COUPON:
             alpha = day_counter.year_frac(self.effective_dt, self.maturity_dt)[0]
-            return float(alpha * discount_curve.df(self.maturity_dt))
+            return float(alpha * discount_curve.df(self.maturity_dt) / df_value)
 
         annuity = 0.0
         for i in range(1, len(self.payment_dts)):
@@ -226,7 +230,7 @@ class InflationSwap:
             pay_dt = self.payment_dts[i]
             if pay_dt > value_dt:
                 alpha = day_counter.year_frac(prev_dt, pay_dt)[0]
-                annuity += alpha * discount_curve.df(pay_dt)
+                annuity += alpha * discount_curve.df(pay_dt) / df_value
 
         return float(annuity)
 

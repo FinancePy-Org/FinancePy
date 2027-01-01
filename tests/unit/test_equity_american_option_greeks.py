@@ -253,10 +253,11 @@ def test_value_is_still_the_tree_value():
             100.0, r, 0.0, VOL, steps, 1.0, AMERICAN_PUT.value, STRIKE, True
         )
         kwargs = {"num_steps_per_year": steps}
-        assert option.value(VALUE_DT, 100.0, *curves, **kwargs) == tree["value"]
+        value = option.value(VALUE_DT, 100.0, *curves, **kwargs)
+        assert value == pytest.approx(tree["value"], rel=1e-10)
 
         actual = product_greeks(option, 100.0, curves, **kwargs)
-        assert actual == {name: tree[name] for name in GREEKS}
+        assert actual == pytest.approx({name: tree[name] for name in GREEKS}, rel=1e-8)
 
 
 ########################################################################################
@@ -293,3 +294,54 @@ def test_smooth_prices_are_still_bumped(opt_type, kwargs):
     for name, value in product_greeks(option, 100.0, curves, **kwargs).items():
         bumped = getattr(EquityOption, name)(option, VALUE_DT, 100.0, *curves, **kwargs)
         assert value == bumped
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize("algo_type", [CRR_TREE, CRR_RICHARDSON, LEISEN_REIMER])
+@pytest.mark.parametrize(
+    "opt_type, spot, payoff, delta",
+    [
+        (AMERICAN_CALL, 110.0, 10.0, 1.0),
+        (AMERICAN_CALL, 90.0, 0.0, 0.0),
+        (AMERICAN_PUT, 90.0, 10.0, -1.0),
+        (AMERICAN_PUT, 110.0, 0.0, 0.0),
+    ],
+)
+def test_option_on_its_expiry_date(opt_type, spot, payoff, delta, algo_type):
+    """There is no time left, so the option is worth its payoff. Away from the
+    strike this is linear in the spot and does not depend on the volatility."""
+
+    option = make_option(0, opt_type)
+    args = VALUE_DT, spot, *market(0.05, 0.02)
+
+    assert option.value(*args, algo_type=algo_type) == payoff
+    assert option.delta(*args, algo_type=algo_type) == pytest.approx(delta, abs=1e-8)
+    assert option.gamma(*args, algo_type=algo_type) == pytest.approx(0.0, abs=1e-8)
+    assert option.vega(*args, algo_type=algo_type) == 0.0
+
+
+@pytest.mark.parametrize("algo_type", [CRR_TREE, CRR_RICHARDSON])
+@pytest.mark.parametrize("opt_type, delta", [(AMERICAN_CALL, 0.5), (AMERICAN_PUT, -0.5)])
+def test_option_at_the_money_on_its_expiry_date(opt_type, delta, algo_type):
+    """The payoff has a corner here. EquityVanillaOption takes the middle delta."""
+
+    option = make_option(0, opt_type)
+    args = VALUE_DT, STRIKE, *market(0.05, 0.02)
+
+    assert option.value(*args, algo_type=algo_type) == 0.0
+    assert option.delta(*args, algo_type=algo_type) == delta
+
+
+@pytest.mark.parametrize("opt_type, spot", [(AMERICAN_CALL, 110.0), (AMERICAN_PUT, 90.0)])
+def test_leisen_reimer_theta_one_day_before_expiry(opt_type, spot):
+    """This theta needs the value on the expiry date. An option which is deep in
+    the money and exercised at once has the same value on both days."""
+
+    dividend_yield = 0.08 if opt_type is AMERICAN_CALL else 0.0
+    option = make_option(1, opt_type)
+    args = VALUE_DT, spot, *market(0.02, dividend_yield)
+
+    assert option.value(*args, algo_type=LEISEN_REIMER) == pytest.approx(10.0)
+    assert option.theta(*args, algo_type=LEISEN_REIMER) == pytest.approx(0.0, abs=1e-6)

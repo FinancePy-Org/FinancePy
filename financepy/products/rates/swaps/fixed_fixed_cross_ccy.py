@@ -4,6 +4,8 @@
 
 from typing import Union
 
+import numpy as np
+
 from financepy.utils.frequency import annual_frequency
 
 from ....utils import FinError
@@ -200,9 +202,10 @@ class FixedFixedCrossCurrencySwap:
     def pv01(self, value_dt, discount_curve):
         """Calculate the value of 1 basis point cpn on the fixed leg."""
 
-        pv = self.fixed_leg_value(value_dt, discount_curve)
-        pv01 = pv / self._fixed_cpn / self.notional
-        return pv01
+        # Sum the annuity from the leg's schedule, so that it does not depend on
+        # the coupon and is defined when the coupon is zero
+        self.fixed_leg_value(value_dt, discount_curve)
+        return np.dot(self._fixed_year_fracs, self._fixed_dfs)
 
     ##########################################################################
 

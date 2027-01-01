@@ -2,7 +2,8 @@
 
 import pytest
 
-from financepy.products.bonds.bond import Bond, CouponType
+from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
+from financepy.products.bonds.bond import Bond, CouponType, YTMCalcType
 from financepy.products.bonds.bond_perpetual import BondPerpetual
 from financepy.utils.calendar import BusDayAdjustTypes, CalendarTypes
 from financepy.utils.date import Date
@@ -136,3 +137,72 @@ def test_act_act_isda_first_period_is_not_prorated_by_a_regular_period():
     expected = 0.06 * 100.0 * elapsed / days_2024
 
     assert bond.accrued_interest(settle_dt) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize(
+    "settle_dt", [Date(1, 5, 2024), Date(10, 7, 2024), Date(1, 9, 2024)]
+)
+@pytest.mark.parametrize(
+    "convention", [YTMCalcType.UK_DMO, YTMCalcType.US_TREASURY]
+)
+def test_icma_short_first_period_prices_match_an_ordinary_bond(
+    settle_dt, convention
+):
+    # The short first period pays the prorated coupon and is discounted over
+    # the part of the regular period left to run. At a yield of 50% the
+    # principal and the coupons after 2194 of a long bond with accrued
+    # coupons are worth less than 1e-9, so its price is that of the perpetual.
+    issue_dt = Date(1, 3, 2024)
+    first_cpn_dt = Date(15, 7, 2024)
+
+    perpetual = BondPerpetual(
+        issue_dt,
+        0.06,
+        FrequencyTypes.SEMI_ANNUAL,
+        DayCountTypes.ACT_ACT_ICMA,
+        first_coupon_dt=first_cpn_dt,
+        ex_div_days=7,
+        calendar_type=CalendarTypes.NONE,
+    )
+    bond = Bond(
+        issue_dt,
+        Date(15, 7, 2194),
+        0.06,
+        FrequencyTypes.SEMI_ANNUAL,
+        DayCountTypes.ACT_ACT_ICMA,
+        ex_div_days=7,
+        calendar_type=CalendarTypes.NONE,
+        cpn_type=CouponType.ACCRUED,
+    )
+
+    assert perpetual.dirty_price_from_ytm(
+        settle_dt, 0.5, convention
+    ) == pytest.approx(bond.dirty_price_from_ytm(settle_dt, 0.5, convention))
+
+
+def test_icma_short_first_period_curve_price_matches_an_ordinary_bond():
+    issue_dt = Date(1, 3, 2024)
+    settle_dt = Date(1, 5, 2024)
+
+    perpetual = BondPerpetual(
+        issue_dt,
+        0.06,
+        FrequencyTypes.SEMI_ANNUAL,
+        DayCountTypes.ACT_ACT_ICMA,
+        first_coupon_dt=Date(15, 7, 2024),
+        calendar_type=CalendarTypes.NONE,
+    )
+    bond = Bond(
+        issue_dt,
+        Date(15, 7, 2194),
+        0.06,
+        FrequencyTypes.SEMI_ANNUAL,
+        DayCountTypes.ACT_ACT_ICMA,
+        calendar_type=CalendarTypes.NONE,
+        cpn_type=CouponType.ACCRUED,
+    )
+    curve = FlatDiscountCurve(settle_dt, 0.5)
+
+    assert perpetual.dirty_price_from_discount_curve(
+        settle_dt, curve
+    ) == pytest.approx(bond.dirty_price_from_discount_curve(settle_dt, curve))

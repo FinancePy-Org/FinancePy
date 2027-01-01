@@ -26,6 +26,7 @@ import time
 import matplotlib.pyplot as plt
 
 from financepy.utils.date import Date
+from financepy.utils.plot_style import set_plot_style
 
 from financepy.products.credit.cds_index_portfolio import CDSIndexPortfolio
 

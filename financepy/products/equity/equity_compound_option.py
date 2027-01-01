@@ -121,11 +121,11 @@ class EquityCompoundOption(EquityOption):
         if not np.isfinite(stock_price) or stock_price <= 0.0:
             raise FinError("Stock price must be positive")
 
-        rc = discount_curve.zero_rate_cc(self.c_expiry_dt)
-        qc = dividend_curve.zero_rate_cc(self.c_expiry_dt)
+        rc = discount_curve.fwd_zero_rate_cc(value_dt, self.c_expiry_dt)
+        qc = dividend_curve.fwd_zero_rate_cc(value_dt, self.c_expiry_dt)
 
-        ru = discount_curve.zero_rate_cc(self.u_expiry_dt)
-        qu = dividend_curve.zero_rate_cc(self.u_expiry_dt)
+        ru = discount_curve.fwd_zero_rate_cc(value_dt, self.u_expiry_dt)
+        qu = dividend_curve.fwd_zero_rate_cc(value_dt, self.u_expiry_dt)
 
         tc = option_years(value_dt, self.c_expiry_dt)
         tu = option_years(value_dt, self.u_expiry_dt)
@@ -184,8 +184,8 @@ class EquityCompoundOption(EquityOption):
         ) or num_steps < 2:
             raise FinError("num_steps must be an integer >= 2")
 
-        ru = discount_curve.zero_rate_cc(self.u_expiry_dt)
-        qu = dividend_curve.zero_rate_cc(self.u_expiry_dt)
+        ru = discount_curve.fwd_zero_rate_cc(value_dt, self.u_expiry_dt)
+        qu = dividend_curve.fwd_zero_rate_cc(value_dt, self.u_expiry_dt)
 
         tc = option_years(value_dt, self.c_expiry_dt)
         tu = option_years(value_dt, self.u_expiry_dt)

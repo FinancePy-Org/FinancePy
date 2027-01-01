@@ -16,6 +16,28 @@ MIN_NUM_STEPS = 10
 
 
 @njit(fastmath=True, cache=True)
+def _values_at_expiry(stock_price, strike_price, is_call) -> np.ndarray:
+    """Price, delta, gamma and theta when there is no time left. A tree cannot
+    be built then, as its up and down moves are the same size. The option is
+    worth its payoff and at the money the delta is that of the vanilla option,
+    half way between its values on either side of the strike."""
+
+    phi = 1.0 if is_call else -1.0
+    payoff = phi * (stock_price - strike_price)
+
+    if payoff > 0.0:
+        return np.array([payoff, phi, 0.0, 0.0])
+
+    if payoff < 0.0:
+        return np.array([0.0, 0.0, 0.0, 0.0])
+
+    return np.array([0.0, 0.5 * phi, 0.0, 0.0])
+
+
+########################################################################################
+
+
+@njit(fastmath=True, cache=True)
 def crr_tree_val(
     stock_price,
     interest_rate,
@@ -62,6 +84,9 @@ def crr_tree_val(
         opt_type == OptionTypes.AMERICAN_CALL.value
         or opt_type == OptionTypes.AMERICAN_PUT.value
     )
+
+    if time_to_expiry == 0.0:
+        return _values_at_expiry(stock_price, strike_price, is_call)
 
     #    print(num_steps)
     # this is the size of the step
@@ -176,6 +201,9 @@ def crr_tree_val_fast(
         opt_type == OptionTypes.AMERICAN_CALL.value
         or opt_type == OptionTypes.AMERICAN_PUT.value
     )
+
+    if time_to_expiry == 0.0:
+        return _values_at_expiry(stock_price, strike_price, is_call)
 
     dt = time_to_expiry / num_steps
     u = np.exp(volatility * np.sqrt(dt))
@@ -450,6 +478,10 @@ def leisen_reimer_tree(
         opt_type == OptionTypes.AMERICAN_CALL.value
         or opt_type == OptionTypes.AMERICAN_PUT.value
     )
+
+    if time_to_expiry == 0.0:
+        v = _values_at_expiry(stock_price, strike_price, is_call)
+        return {"value": v[0], "delta": v[1], "gamma": v[2], "theta": v[3]}
 
     dt = time_to_expiry / num_steps
 

@@ -140,13 +140,13 @@ class EquityChooserOption(EquityOption):
             v = self.value_dt_on_choose_dt(value_dt, stock_price, discount_curve, dividend_curve, model)
             return v
 
-        df_t = discount_curve.df(self.choose_dt)
-        df_c = discount_curve.df(self.call_expiry_dt)
-        df_p = discount_curve.df(self.put_expiry_dt)
+        df_t = discount_curve.df(self.choose_dt) / discount_curve.df(value_dt)
+        df_c = discount_curve.df(self.call_expiry_dt) / discount_curve.df(value_dt)
+        df_p = discount_curve.df(self.put_expiry_dt) / discount_curve.df(value_dt)
 
-        dq_t = dividend_curve.df(self.choose_dt)
-        dq_c = dividend_curve.df(self.call_expiry_dt)
-        dq_p = dividend_curve.df(self.put_expiry_dt)
+        dq_t = dividend_curve.df(self.choose_dt) / dividend_curve.df(value_dt)
+        dq_c = dividend_curve.df(self.call_expiry_dt) / dividend_curve.df(value_dt)
+        dq_p = dividend_curve.df(self.put_expiry_dt) / dividend_curve.df(value_dt)
 
         if t_call > t_choose:
 
@@ -285,8 +285,8 @@ class EquityChooserOption(EquityOption):
         vol = model.volatility
         vol = max(vol, 1e-6)
 
-        df_t_choose = discount_curve.df(self.choose_dt)
-        dq_t_choose = dividend_curve.df(self.choose_dt)
+        df_t_choose = discount_curve.df(self.choose_dt) / discount_curve.df(value_dt)
+        dq_t_choose = dividend_curve.df(self.choose_dt) / dividend_curve.df(value_dt)
 
         if t_c > t_choose:
 
@@ -371,8 +371,8 @@ class EquityChooserOption(EquityOption):
         if t_call == 0.0:
             call_value = np.maximum(stock_price - self.call_strike, 0.0)
         else:
-            r_c = discount_curve.zero_rate_cc(self.call_expiry_dt)
-            q_c = dividend_curve.zero_rate_cc(self.call_expiry_dt)
+            r_c = discount_curve.fwd_zero_rate_cc(value_dt, self.call_expiry_dt)
+            q_c = dividend_curve.fwd_zero_rate_cc(value_dt, self.call_expiry_dt)
 
             call_value = european_value(
                 stock_price,
@@ -387,8 +387,8 @@ class EquityChooserOption(EquityOption):
         if t_put == 0.0:
             put_value = np.maximum(self.put_strike - stock_price, 0.0)
         else:
-            r_p = discount_curve.zero_rate_cc(self.put_expiry_dt)
-            q_p = dividend_curve.zero_rate_cc(self.put_expiry_dt)
+            r_p = discount_curve.fwd_zero_rate_cc(value_dt, self.put_expiry_dt)
+            q_p = dividend_curve.fwd_zero_rate_cc(value_dt, self.put_expiry_dt)
 
             put_value = european_value(
                 stock_price,

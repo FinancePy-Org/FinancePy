@@ -199,3 +199,44 @@ def test_validation_errors():
     mat_curve = FlatDiscountCurve(zcis.maturity_dt, 0.03)
     with pytest.raises(FinError):
         zcis.fair_rate(zcis.maturity_dt, mat_curve, infl_curve)
+
+
+@pytest.mark.parametrize(
+    "swap_type",
+    [InflationSwapTypes.ZERO_COUPON, InflationSwapTypes.YEAR_ON_YEAR],
+)
+@pytest.mark.parametrize("anchor_dt", [Date(1, 7, 2026), Date(1, 1, 2025)])
+def test_value_when_the_curve_starts_before_the_value_date(swap_type, anchor_dt):
+    """Cash flows are discounted to the valuation date, not to the curve start."""
+    value_dt = Date(1, 7, 2026)
+    infl_curve = _build_cpi_curve(Date(1, 1, 2025), annual_infl=0.03)
+    discount_curve = FlatDiscountCurve(anchor_dt, 0.05)
+
+    swap = InflationSwap(
+        Date(1, 1, 2025),
+        Date(1, 1, 2028),
+        SwapTypes.PAY,
+        0.02,
+        swap_type=swap_type,
+        dc_type=DayCountTypes.THIRTY_360_BOND,
+        calendar_type=CalendarTypes.NONE,
+        bus_day_adjust_type=BusDayAdjustTypes.NONE,
+    )
+
+    # Three periods of exactly one year, the first one already paid
+    cpi = [infl_curve.index_value(Date(1, 1, 2025 + i)) for i in range(4)]
+
+    if swap_type == InflationSwapTypes.ZERO_COUPON:
+        flows = [(Date(1, 1, 2028), cpi[3] / cpi[0] - 1.02**3, 3.0)]
+    else:
+        flows = [
+            (Date(1, 1, 2027), cpi[2] / cpi[1] - 1.02, 1.0),
+            (Date(1, 1, 2028), cpi[3] / cpi[2] - 1.02, 1.0),
+        ]
+
+    dfs = [np.exp(-0.05 * (dt - value_dt) / 365.0) for dt, _, _ in flows]
+    value = 1_000_000.0 * sum(flow * df for (_, flow, _), df in zip(flows, dfs))
+    pv01 = sum(alpha * df for (_, _, alpha), df in zip(flows, dfs))
+
+    assert swap.value(value_dt, discount_curve, infl_curve) == pytest.approx(value, abs=1e-6)
+    assert swap.pv01(value_dt, discount_curve) == pytest.approx(pv01, abs=1e-12)

@@ -93,7 +93,7 @@ class EquityForwardStartOption(EquityOption):
             self.start_dt, self.final_expiry_dt
         )
 
-        dq_start = dividend_curve.df(self.start_dt)
+        dq_start = dividend_curve.df(self.start_dt) / dividend_curve.df(value_dt)
 
         volatility = max(model.volatility, 1e-6)
 

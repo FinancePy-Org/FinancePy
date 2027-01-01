@@ -165,13 +165,16 @@ class FXForward:
             foreign_curve,
         )
 
-        dom_df = domestic_curve.df(self.settlement_dt)
+        dom_df_value = domestic_curve.df(value_dt)
+        for_df_value = foreign_curve.df(value_dt)
+
+        dom_df = domestic_curve.df(self.settlement_dt) / dom_df_value
 
         npv_dom = dom_df * (self.cashflow_for * fair_forward + self.cashflow_dom)
 
         # Convert domestic PV using the implied cash FX rate.
-        dom_df_spot = domestic_curve.df(self.spot_dt)
-        for_df_spot = foreign_curve.df(self.spot_dt)
+        dom_df_spot = domestic_curve.df(self.spot_dt) / dom_df_value
+        for_df_spot = foreign_curve.df(self.spot_dt) / for_df_value
 
         cash_fx_rate = spot_fx_rate * dom_df_spot / for_df_spot
 

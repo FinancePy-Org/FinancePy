@@ -5,6 +5,7 @@ import pytest
 from financepy.utils.date import Date
 from financepy.utils.error import FinError
 from financepy.products.rates.ibor_deposit import IborDeposit
+from financepy.market.curves.discount_curve import DiscountCurve
 from financepy.market.curves.ibor_single_curve import IborSingleCurve
 from financepy.utils.calendar import CalendarTypes
 from financepy.utils.day_count import DayCountTypes
@@ -92,3 +93,22 @@ def test_fin_fx_forward():
 def test_fx_forward_rejects_non_positive_or_non_finite_strikes(strike, notional_ccy):
     with pytest.raises(FinError, match="Strike FX rate must be positive and finite"):
         FXForward(Date(13, 2, 2019), strike, "EURUSD", 100.0, notional_ccy, "EUR")
+
+
+def test_fx_forward_after_curve_anchor():
+    anchor_dt = Date(3, 1, 2024)
+    value_dt = Date(6, 1, 2025)
+    spot_dt = Date(8, 1, 2025)
+    settlement_dt = Date(6, 1, 2026)
+    dates = [value_dt, spot_dt, settlement_dt]
+    usd = DiscountCurve(anchor_dt, dates, [0.95, 0.9497, 0.90])
+    eur = DiscountCurve(anchor_dt, dates, [0.98, 0.9799, 0.96])
+    forward = FXForward(settlement_dt, 1.10, "EURUSD", 100.0, "EUR", "EUR")
+
+    pv = forward.value(value_dt, 1.15, usd, eur)
+
+    # Exchange the two cash flows at the fair settlement forward, then
+    # discount each net amount in its own currency back to value_dt.
+    fair = 1.15 * (0.96 / 0.9799) / (0.90 / 0.9497)
+    assert pv["USD"] == pytest.approx((100.0 * fair - 110.0) * 0.90 / 0.95)
+    assert pv["EUR"] == pytest.approx((100.0 - 110.0 / fair) * 0.96 / 0.98)

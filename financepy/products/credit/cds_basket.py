@@ -5,7 +5,7 @@
 # TODO: There are several speed ups for the Monte-Carlo including calculating
 # all default baskets at the same time.
 
-from copy import deepcopy
+from copy import copy, deepcopy
 
 import numpy as np
 
@@ -35,6 +35,27 @@ from ...utils.global_vars import CLEAN, DIRTY
 
 ########################################################################################
 # TODO: Implement Student-t recursion
+########################################################################################
+
+
+def _curves_from(value_dt: Date, issuer_curves: list[CDSCurve]):
+    """Copies of the curves for the copulas, which draw default times from the
+    first node. The times are then from the valuation date, given that every
+    credit has survived to it."""
+
+    curves = []
+
+    for issuer_curve in issuer_curves:
+        # Replaces the nodes on a copy, so the caller's curve does not change
+        curve = copy(issuer_curve)
+        times, qs = issuer_curve.survival_nodes(value_dt)
+        curve.set_times(times)
+        curve.set_qs(qs)
+        curves.append(curve)
+
+    return curves
+
+
 ########################################################################################
 
 
@@ -125,7 +146,8 @@ class CDSBasket:
         check_curve_dt(value_dt, libor_curve)
         check_curve_dt(value_dt, *issuer_curves)
 
-        default_times = gauss_default_times(issuer_curves,
+        # Simulates default times from value_dt
+        default_times = gauss_default_times(_curves_from(value_dt, issuer_curves),
                                             corr_matrix,
                                             num_trials,
                                             seed,
@@ -195,7 +217,8 @@ class CDSBasket:
         check_curve_dt(value_dt, libor_curve)
         check_curve_dt(value_dt, *issuer_curves)
 
-        default_times = student_t_default_times(issuer_curves,
+        # Simulates default times from value_dt
+        default_times = student_t_default_times(_curves_from(value_dt, issuer_curves),
                                                 corr_matrix,
                                                 degrees_of_freedom,
                                                 num_trials,
@@ -406,7 +429,10 @@ class CDSBasket:
             )[0]
 
         libor_curve = issuer_curves[0].libor_curve
-        df_pay = libor_curve.df_t(pay_times)
+        # Computes discounting from value_dt to each payment
+        t0 = (value_dt - libor_curve.anchor_dt) / G_DAYS_IN_YEAR
+        df0 = libor_curve.df_t(t0)
+        df_pay = libor_curve.df_t(t0 + pay_times) / df0
 
         cum_pv01 = np.cumsum(accrual_factors * df_pay)
         full_risky_pv01 = cum_pv01[-1]
@@ -474,8 +500,8 @@ class CDSBasket:
                 * G_DAYS_IN_YEAR / 360.0
             )
 
-            # vectorised discount factors for all default times
-            df_def = libor_curve.df_t(tau_def)
+            # vectorised discount factors from value_dt to all default times
+            df_def = libor_curve.df_t(t0 + tau_def) / df0
 
             risky_pv01_paths[triggered] = (
                 scheduled_pv01 + partial_accrual * df_def

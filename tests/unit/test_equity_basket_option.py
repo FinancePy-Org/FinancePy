@@ -182,3 +182,13 @@ def test_inhomogeneous_put():
     )
 
     assert round(value_mc, 4) == 7.8185
+
+
+def test_basket_payoff_at_expiry():
+    prices = np.array([90.0, 130.0])
+    args = (value_dt, prices, discount_curve, [discount_curve] * 2, np.full(2, 0.3), np.eye(2))
+
+    # The equally weighted basket settles at (90 + 130) / 2 = 110.
+    for strike, call, put in [(100.0, 10.0, 0.0), (120.0, 0.0, 10.0), (110.0, 0.0, 0.0)]:
+        assert EquityBasketOption(value_dt, strike, OptionTypes.EUROPEAN_CALL, 2).value(*args) == call
+        assert EquityBasketOption(value_dt, strike, OptionTypes.EUROPEAN_PUT, 2).value(*args) == put

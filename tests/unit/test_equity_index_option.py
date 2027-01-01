@@ -52,6 +52,27 @@ def test_equity_european_index_option_price():
 ########################################################################################
 
 
+@pytest.mark.parametrize(
+    "option_type, delta",
+    [(OptionTypes.EUROPEAN_CALL, 0.5), (OptionTypes.EUROPEAN_PUT, -0.5)],
+)
+@pytest.mark.parametrize("volatility", [0.0, 0.2])
+def test_european_index_greeks_at_expiry(option_type, delta, volatility):
+    expiry_dt = Date(1, 7, 2026)
+    curve = FlatDiscountCurve(expiry_dt, 0.04)
+    option = EquityIndexOption(expiry_dt, 100.0, option_type)
+    args = (expiry_dt, 100.0, curve, Black(volatility))
+
+    # Use Black's expiry conventions even at the money.
+    assert option.delta(*args) == delta
+    assert option.gamma(*args) == 0.0
+    assert option.vega(*args) == 0.0
+    assert option.theta(*args) == 0.0
+
+
+########################################################################################
+
+
 def test_equity_american_index_option_price():
 
     # Just check crr_tree_val_avg can called correctly from EquityIndexOption

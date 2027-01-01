@@ -792,3 +792,19 @@ def test_joint_invalid_inputs_raise():
 
     with pytest.raises(FinError):
         Calendar([CalendarTypes.UNITED_STATES, "TARGET"])
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize("calendar_type", list(CalendarTypes))
+def test_time_of_day_does_not_change_holidays(calendar_type):
+
+    cal = Calendar(calendar_type)
+    dt = Date(1, 1, 2024)
+
+    while dt.y == 2024:
+        intraday_dt = Date(dt.d, dt.m, dt.y, 14, 30)
+        assert cal.is_holiday(intraday_dt) == cal.is_holiday(dt), str(dt)
+        assert cal.is_business_day(intraday_dt) == cal.is_business_day(dt), str(dt)
+        dt = dt.add_days(1)

@@ -107,7 +107,7 @@ class EquityVolatilitySwap:
         if not self.pay_strike_flag:
             payoff = -payoff
 
-        df = discount_curve.df(self.maturity_dt)
+        df = discount_curve.df(self.maturity_dt) / discount_curve.df(value_dt)
         v = payoff * self.notional * df
         return v
 

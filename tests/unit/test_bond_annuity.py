@@ -1,5 +1,6 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
+import numpy as np
 import pytest
 
 from financepy.utils.calendar import DateGenRuleTypes
@@ -8,8 +9,12 @@ from financepy.utils.day_count import DayCountTypes
 from financepy.utils.calendar import CalendarTypes
 from financepy.utils.frequency import FrequencyTypes
 from financepy.utils.date import Date
+from financepy.products.bonds.bond import Bond
 from financepy.products.bonds.bond_annuity import BondAnnuity
+from financepy.products.bonds.bond_zero import BondZero
+from financepy.market.curves.discount_curve import DiscountCurve
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
+from financepy.market.curves.interpolator import InterpTypes
 
 ########################################################################################
 
@@ -271,3 +276,66 @@ def test_act_act_icma__bond_annuity():
 
     # The annuity starts at settlement, so nothing has accrued there
     assert annuity.accrued_interest(settle_dt, face) == 0.0
+
+
+########################################################################################
+
+
+def _stepped_curve(anchor_dt):
+    """2% until 20 June 2024 and 6% after, continuously compounded."""
+    step_dt = Date(20, 6, 2024)
+    end_dt = Date(20, 6, 2040)
+    t_step = (step_dt - anchor_dt) / 365.0
+    t_end = t_step + (end_dt - step_dt) / 365.0
+
+    df_dts = [step_dt, end_dt] if anchor_dt < step_dt else [end_dt]
+    log_dfs = [-0.02 * t_step, -0.02 * t_step - 0.06 * (t_end - t_step)]
+    dfs = np.exp(log_dfs[-len(df_dts):])
+    return DiscountCurve(anchor_dt, df_dts, dfs, InterpTypes.FLAT_FWD_RATES)
+
+
+@pytest.mark.parametrize("anchor_dt", [Date(20, 6, 2024), Date(18, 6, 2024), Date(20, 6, 2023)])
+def test_price_is_as_of_settlement_when_the_curve_starts_earlier(anchor_dt):
+    # Rates after settlement are 6% whatever the start of the curve, so the
+    # price at settlement cannot depend on it.
+    settle_dt = Date(20, 6, 2024)
+    annuity = BondAnnuity(
+        Date(20, 6, 2026),
+        0.05,
+        FrequencyTypes.ANNUAL,
+        DayCountTypes.THIRTY_E_360,
+        CalendarTypes.NONE,
+    )
+    curve = _stepped_curve(anchor_dt)
+
+    # Two coupons of 5, paid 365 and 730 days after settlement
+    expected = 5.0 * np.exp(-0.06) + 5.0 * np.exp(-0.12)
+
+    dirty_price = annuity.dirty_price_from_discount_curve(settle_dt, curve)
+    clean_price = annuity.clean_price_from_discount_curve(settle_dt, curve)
+
+    assert dirty_price == pytest.approx(expected, rel=1e-9)
+    assert clean_price == pytest.approx(expected, rel=1e-9)
+
+
+@pytest.mark.parametrize("anchor_dt", [Date(20, 6, 2024), Date(18, 6, 2024), Date(20, 6, 2023)])
+def test_annuity_plus_zero_coupon_bond_equals_coupon_bond(anchor_dt):
+    issue_dt = Date(20, 6, 2020)
+    settle_dt = Date(20, 6, 2024)
+    maturity_dt = Date(20, 6, 2034)
+    coupon = 0.05
+    freq_type = FrequencyTypes.SEMI_ANNUAL
+    dc_type = DayCountTypes.THIRTY_E_360
+    curve = _stepped_curve(anchor_dt)
+
+    annuity = BondAnnuity(maturity_dt, coupon, freq_type, dc_type, CalendarTypes.NONE)
+    zero = BondZero(issue_dt, maturity_dt, 80.0)
+    bond = Bond(
+        issue_dt, maturity_dt, coupon, freq_type, dc_type, calendar_type=CalendarTypes.NONE
+    )
+
+    coupons = annuity.dirty_price_from_discount_curve(settle_dt, curve)
+    principal = zero.dirty_price_from_discount_curve(settle_dt, curve)
+    whole = bond.dirty_price_from_discount_curve(settle_dt, curve)
+
+    assert coupons + principal == pytest.approx(whole, rel=1e-9)

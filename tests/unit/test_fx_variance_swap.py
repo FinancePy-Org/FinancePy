@@ -3,11 +3,13 @@
 ########################################################################################
 
 import numpy as np
+import pytest
 
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
 from financepy.market.volatility.equity_vol_curve import EquityVolCurve
 from financepy.products.fx.fx_variance_swap import FinFXVarianceSwap
 from financepy.utils.date import Date
+from financepy.utils.error import FinError
 
 value_dt = Date(1, 1, 2026)
 maturity_dt = Date(1, 1, 2027)
@@ -58,6 +60,16 @@ def test_fair_strike_with_more_puts_than_positive_strikes():
     assert len(swap.put_wts) == swap.num_put_options
     assert np.all(np.asarray(swap.put_strikes) > 0.0)
     assert abs(fair_var - sigma**2) / sigma**2 < 0.01
+
+
+def test_value_before_effective_date():
+    # Negative elapsed time would give realised variance a negative weight.
+    swap = FinFXVarianceSwap(value_dt, maturity_dt, 0.04)
+    before_start = value_dt.add_days(-1)
+    curve = FlatDiscountCurve(before_start, 0.0)
+
+    with pytest.raises(FinError, match="before effective date"):
+        swap.value(before_start, 0.0, 0.04, curve)
 
 
 def test_realised_variance_of_constant_log_returns():

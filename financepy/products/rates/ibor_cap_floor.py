@@ -28,6 +28,8 @@ from ...utils.helpers import times_from_dates
 from ...models.black import Black
 from ...models.black_shifted import BlackShifted
 from ...models.bachelier import Bachelier
+from ...models.g2pp import G2PlusPlus
+from ...models.lmm import LMM
 from ...models.sabr import SABR
 from ...models.sabr_normal import NormalSABR
 from ...models.sabr_shifted import SABRShifted
@@ -135,7 +137,7 @@ class IborCapFloor:
     def value(self, value_dt: Date, libor_curve: DiscountCurve, model: Model):
         """Value the cap or floor using the chosen model which specifies
         the volatility of the Ibor rate to the cap start date. Bachelier,
-        NormalSABR and the shifted models permit negative strikes.
+        NormalSABR, G2PlusPlus and the shifted models permit negative strikes.
 
         A valuation date inside an accrual period needs last_fixing, since the
         rate for that period was fixed before the curve begins."""
@@ -145,7 +147,9 @@ class IborCapFloor:
         num_options = len(self.caplet_floorlet_dates)
         strike_rate = self.strike_rate
 
-        if strike_rate < 0.0 and not isinstance(model, (Bachelier, NormalSABR, BlackShifted, SABRShifted)):
+        negative_strike_models = (Bachelier, NormalSABR, BlackShifted, SABRShifted, G2PlusPlus)
+
+        if strike_rate < 0.0 and not isinstance(model, negative_strike_models):
             raise FinError("Strike < 0.0")
 
         if num_options <= 1:
@@ -355,6 +359,28 @@ class IborCapFloor:
                 caplet_floorlet_value = v[1] * notional_adj / alpha
             elif self.opt_type == CapFloorTypes.FLOOR:
                 caplet_floorlet_value = v[0] * notional_adj / alpha
+
+        elif isinstance(model, G2PlusPlus):
+
+            # A caplet is a payer swaption on a swap with one payment
+            t_mat = times_from_dates(value_dt, caplet_end_dt, curve_dc_type)
+            df_start = self._df_to_value_dt(value_dt, caplet_start_dt, libor_curve)
+            v = model.european_swaption(t_exp, t_mat, alpha * self.strike_rate, df_start, df)
+
+            # we divide by alpha to offset the multiplication below
+            if self.opt_type == CapFloorTypes.CAP:
+                caplet_floorlet_value = v[0] / alpha
+            elif self.opt_type == CapFloorTypes.FLOOR:
+                caplet_floorlet_value = v[1] / alpha
+
+        elif isinstance(model, LMM):
+
+            black = Black(model.caplet_vol(t_exp))
+
+            if self.opt_type == CapFloorTypes.CAP:
+                caplet_floorlet_value = black.value(fwd, k, t_exp, df, OptionTypes.EUROPEAN_CALL)
+            elif self.opt_type == CapFloorTypes.FLOOR:
+                caplet_floorlet_value = black.value(fwd, k, t_exp, df, OptionTypes.EUROPEAN_PUT)
 
         else:
             raise FinError("Unknown model type " + str(model))

@@ -81,8 +81,8 @@ class EquityVanillaOption:
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
         k = self.strike_price
         s0 = stock_price
 
@@ -109,8 +109,8 @@ class EquityVanillaOption:
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
         k = self.strike_price
         s0 = stock_price
 
@@ -147,8 +147,8 @@ class EquityVanillaOption:
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
         k = self.strike_price
 
         check_shapes(s0, k, t_exp)
@@ -183,8 +183,8 @@ class EquityVanillaOption:
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
         k = self.strike_price
 
         check_shapes(s0, k, t_exp)
@@ -219,8 +219,8 @@ class EquityVanillaOption:
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
         k = self.strike_price
 
         check_shapes(s0, k, t_exp)
@@ -255,8 +255,8 @@ class EquityVanillaOption:
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
         k = self.strike_price
 
         check_shapes(s0, k, t_exp)
@@ -289,8 +289,8 @@ class EquityVanillaOption:
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
         k = self.strike_price
 
         check_shapes(s0, k, t_exp)
@@ -323,8 +323,8 @@ class EquityVanillaOption:
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
         k = self.strike_price
 
         check_shapes(s0, k, t_exp)
@@ -361,8 +361,8 @@ class EquityVanillaOption:
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
         k = self.strike_price
 
         if np.ndim(k) != 0:
@@ -385,7 +385,7 @@ class EquityVanillaOption:
         num_paths: int = 10000,
         seed: int = 4242,
         use_sobol: int = 0,
-    ):
+    ) -> MCResult:
 
         t_exp = option_years(value_dt, self.expiry_dt)
 
@@ -395,8 +395,8 @@ class EquityVanillaOption:
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         vol = model.volatility
 
@@ -427,7 +427,7 @@ class EquityVanillaOption:
         num_paths: int = 10000,
         seed: int = 4242,
         use_sobol: int = 0,
-    ):
+    ) -> MCResult:
 
         t_exp = option_years(value_dt, self.expiry_dt)
 
@@ -437,8 +437,8 @@ class EquityVanillaOption:
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         vol = model.volatility
 
@@ -469,7 +469,7 @@ class EquityVanillaOption:
         num_paths: int = 10000,
         seed: int = 4242,
         use_sobol: int = 0,
-    ):
+    ) -> MCResult:
 
         t_exp = option_years(value_dt, self.expiry_dt)
 
@@ -479,8 +479,8 @@ class EquityVanillaOption:
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         vol = model.volatility
 
@@ -511,7 +511,7 @@ class EquityVanillaOption:
         num_paths: int = 10000,
         seed: int = 4242,
         use_sobol: int = 0,
-    ):
+    ) -> MCResult:
 
         t_exp = option_years(value_dt, self.expiry_dt)
 
@@ -521,8 +521,8 @@ class EquityVanillaOption:
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         vol = model.volatility
 
@@ -553,7 +553,7 @@ class EquityVanillaOption:
         num_paths: int = 10000,
         seed: int = 4242,
         use_sobol: int = 0,
-    ):
+    ) -> MCResult:
 
         t_exp = option_years(value_dt, self.expiry_dt)
 
@@ -563,8 +563,8 @@ class EquityVanillaOption:
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         vol = model.volatility
 
@@ -595,7 +595,7 @@ class EquityVanillaOption:
         num_paths: int = 10000,
         seed: int = 4242,
         use_sobol: int = 0,
-    ):
+    ) -> MCResult:
         """Value European style call or put option using Monte Carlo. This is
         mainly for educational purposes. Sobol numbers can be used."""
 
@@ -607,8 +607,8 @@ class EquityVanillaOption:
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         vol = model.volatility
 

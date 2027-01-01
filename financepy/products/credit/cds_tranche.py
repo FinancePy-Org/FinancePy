@@ -145,7 +145,8 @@ class CDSTranche:
 
         kappa = k2 / (k2 - k1)
 
-        payment_dts = self.cds_contract.payment_dts
+        # Coupons paid on or before the valuation date are no longer valued
+        payment_dts = [dt for dt in self.cds_contract.payment_dts if dt > value_dt]
         num_payments = len(payment_dts)
         num_times = num_payments + 1
 

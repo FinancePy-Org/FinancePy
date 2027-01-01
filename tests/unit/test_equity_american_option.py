@@ -425,3 +425,119 @@ def test_barone_adesi_whaley_in_the_money_put_product():
     )
 
     assert value == pytest.approx(30.0, abs=1e-6)
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize("spot", [60.0, 100.0, 150.0])
+@pytest.mark.parametrize(
+    "r, q", [(-0.03, 0.0), (-0.03, 0.02), (-0.03, -0.01), (-0.02, -0.02)]
+)
+def test_barone_adesi_whaley_put_at_negative_rates_is_european(spot, r, q):
+    """With r <= 0 and q >= r the put is never exercised early, so it is worth the
+    same as the European put."""
+
+    args = (spot, 3.0, 100.0, r, q, 0.10)
+
+    value = american_value(
+        *args,
+        OptionTypes.AMERICAN_PUT,
+        BlackScholesAlgorithmTypes.BARONE_ADESI_WHALEY,
+    )
+
+    assert value == pytest.approx(
+        american_value(*args, OptionTypes.EUROPEAN_PUT), abs=1e-10
+    )
+
+
+########################################################################################
+
+
+# References are a CRR tree written separately from the library, averaged over 3,000
+# and 3,001 steps. QuantLib's finite difference engine agrees to 0.003.
+@pytest.mark.parametrize(
+    "spot, reference",
+    [
+        (90.0, 1.2991),
+        (100.0, 4.2757),
+        (150.0, 50.0),
+    ],
+)
+def test_barone_adesi_whaley_call_at_negative_rates(spot, reference):
+    """With r < 0 and no dividends a call can be worth exercising early. At a spot
+    of 150 the European price is 40.88, below the exercise value of 50."""
+
+    value = american_value(
+        spot,
+        3.0,
+        100.0,
+        -0.03,
+        0.0,
+        0.10,
+        OptionTypes.AMERICAN_CALL,
+        BlackScholesAlgorithmTypes.BARONE_ADESI_WHALEY,
+    )
+
+    assert value == pytest.approx(reference, abs=0.05)
+
+
+########################################################################################
+
+
+# References are a CRR tree written separately from the library, averaged over 3,000
+# and 3,001 steps. The library's finite difference pricer agrees to 0.002.
+@pytest.mark.parametrize(
+    "algo_type",
+    [
+        BlackScholesAlgorithmTypes.BJERKSUND_STENSLAND_1993,
+        BlackScholesAlgorithmTypes.BJERKSUND_STENSLAND_2002,
+    ],
+)
+@pytest.mark.parametrize(
+    "spot, t, high_rate, low_rate, vol, reference",
+    [
+        (100.0, 10.0, 0.10, 0.00, 0.16, 4.4126),
+        (100.0, 10.0, 0.10, 0.00, 0.15, 3.9089),
+        (100.0, 5.0, 0.08, 0.01, 0.08, 1.6246),
+    ],
+)
+def test_bjerksund_stensland_long_maturity_with_negative_carry(
+    algo_type, spot, t, high_rate, low_rate, vol, reference
+):
+    """A put with r well above q, or a call with q well above r, keeps its early
+    exercise value at long maturities. The exercise trigger used to fall towards the
+    strike and then below it, giving 1.01 in the first case and nan in the second."""
+
+    put = american_value(
+        spot, t, 100.0, high_rate, low_rate, vol, OptionTypes.AMERICAN_PUT, algo_type
+    )
+    call = american_value(
+        spot, t, 100.0, low_rate, high_rate, vol, OptionTypes.AMERICAN_CALL, algo_type
+    )
+
+    assert put == pytest.approx(reference, abs=0.04)
+    assert call == pytest.approx(reference, abs=0.04)
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize(
+    "algo_type",
+    [
+        BlackScholesAlgorithmTypes.BJERKSUND_STENSLAND_1993,
+        BlackScholesAlgorithmTypes.BJERKSUND_STENSLAND_2002,
+    ],
+)
+def test_bjerksund_stensland_put_does_not_lose_value_with_maturity(algo_type):
+    """A longer American option can always be exercised when a shorter one can."""
+
+    values = [
+        american_value(
+            100.0, t, 100.0, 0.08, 0.01, 0.12, OptionTypes.AMERICAN_PUT, algo_type
+        )
+        for t in np.linspace(0.25, 20.0, 80)
+    ]
+
+    assert np.all(np.diff(values) >= -1e-4)

@@ -220,9 +220,11 @@ def _delta_fit(k: float, *args: Any) -> float:
     opt_type_value = args[5]
     inverse_delta_target = args[6]
     params = args[7]
+    f_smile = args[8]
+    t_smile = args[9]
 
-    f = s * np.exp((r - q) * t)
-    v = vol_function(vol_type_value, params, f, k, t)
+    # The smile keeps the forward and expiry it was fitted to
+    v = vol_function(vol_type_value, params, f_smile, k, t_smile)
     delta_out = delta(s, t, k, r, q, v, opt_type_value)
     inverse_delta_out = norminvcdf(np.abs(delta_out))
     inv_obj_fn = inverse_delta_target - inverse_delta_out
@@ -247,10 +249,13 @@ def _solver_for_smile_strike(
     delta_target: float,
     initial_guess: float,
     parameters: np.ndarray,
+    f_smile: float,
+    t_smile: float,
 ) -> float:
     """Solve for the strike that sets the delta of the option equal to the
     target value of delta allowing the volatility to be a function of the
-    strike."""
+    strike. The delta is for expiry time t while the volatility is read from
+    the smile fitted at expiry time t_smile with forward f_smile."""
 
     inverse_delta_target = norminvcdf(np.abs(delta_target))
 
@@ -263,6 +268,8 @@ def _solver_for_smile_strike(
         opt_type_value,
         inverse_delta_target,
         parameters,
+        f_smile,
+        t_smile,
     )
 
     k = newton_secant(_delta_fit, x0=initial_guess, args=argtuple, tol=1e-8, maxiter=50)
@@ -583,6 +590,8 @@ class EquityVolSurface:
             call_delta,
             initial_guess,
             self._parameters[index0],
+            fwd0,
+            t0,
         )
 
         vol0 = vol_function(vol_type_value, self._parameters[index0], fwd0, k_0, t0)
@@ -599,6 +608,8 @@ class EquityVolSurface:
                 call_delta,
                 initial_guess,
                 self._parameters[index1],
+                fwd1,
+                t1,
             )
 
             vol1 = vol_function(vol_type_value, self._parameters[index1], fwd1, k_1, t1)

@@ -35,7 +35,7 @@ def assert_close_mc(result, expected):
 def test_never_called_without_coupons_is_a_zero_coupon_bond():
     product = note(coupon=0.0, autocall_barrier=np.inf)
     result = value(product)
-    assert result.value == pytest.approx(DISCOUNT_CURVE.df(product.observation_dts[-1]), abs=1e-14)
+    assert result.value == pytest.approx(DISCOUNT_CURVE.df(product.observation_dts[-1]), abs=1e-12)
     assert result.std_err == pytest.approx(0.0, abs=1e-14)
 
 

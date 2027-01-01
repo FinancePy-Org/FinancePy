@@ -354,10 +354,18 @@ def black_vega(
     if opt_type not in (OptionTypes.EUROPEAN_CALL, OptionTypes.EUROPEAN_PUT):
         raise FinError("Option type must be a European Call or Put")
 
-    if t == 0.0 or v == 0.0:
+    if t == 0.0:
         return 0.0
 
-    d1, _ = calculate_d1_d2(fwd, t, k, v)
+    if v == 0.0:
+        # As volatility decreases to zero, d1 tends to zero at the money
+        # and to positive or negative infinity elsewhere.
+        if fwd != k:
+            return 0.0
+        d1 = 0.0
+    else:
+        d1, _ = calculate_d1_d2(fwd, t, k, v)
+
     return np.exp(-r * t) * fwd * np.sqrt(t) * normcdf_prime_vect(d1)
 
 
@@ -373,8 +381,12 @@ def black_theta(
     if opt_type not in (OptionTypes.EUROPEAN_CALL, OptionTypes.EUROPEAN_PUT):
         raise FinError("Option type must be a European Call or Put")
 
-    if t == 0.0 or v == 0.0:
+    if t == 0.0:
         return 0.0
+
+    if v == 0.0:
+        # With a fixed forward and no volatility, only the discount factor changes.
+        return r * black_value(fwd, t, k, r, v, opt_type)
 
     d1, d2 = calculate_d1_d2(fwd, t, k, v)
     df = np.exp(-r * t)

@@ -34,6 +34,71 @@ def _mixed(a, b, t):
     return (_b(a + b, t) - exp(-a * t) * _b(b, t)) / a
 
 
+# The outer integral of _basket_put uses these points and weights for a standard
+# normal variable. Beyond 8 standard deviations its density is below 1e-14.
+_NODES, _WEIGHTS = np.polynomial.legendre.leggauss(64)
+_NODES = 8.0 * _NODES
+_WEIGHTS = 8.0 * _WEIGHTS * np.exp(-_NODES**2 / 2) / sqrt(2 * np.pi)
+
+
+def _basket_put(forwards, loadings):
+    """Expected value of max(1 - S, 0) where S is a sum of lognormal variables
+
+        S = sum_j forwards[j] * exp(-g_j.z - g_j.g_j / 2),  g_j = loadings[j]
+
+    with positive forwards and z a pair of independent standard normals.
+
+    The axes of z are rotated to (s, w), with s along the direction in which S
+    changes most at z = 0. Given w, log(S) is a convex function of s, so S < 1
+    on one interval of s, whose ends are roots, and the integral over s is then a
+    sum of normal probabilities. The integral over w is done numerically. Its
+    integrand is smooth because S does not depend on w to first order, also when
+    the two factors are almost perfectly correlated."""
+
+    direction = forwards @ loadings
+    length = np.hypot(*direction)
+    c, d = direction / length if length > 0.0 else (1.0, 0.0)
+    along = loadings @ np.array([c, d])
+    across = loadings @ np.array([-d, c])
+
+    # Expected value of each term given w, one row for each w
+    terms = forwards * np.exp(-np.outer(_NODES, across) - across**2 / 2)
+    log_terms = np.log(terms) - along**2 / 2
+    limit = 9.0 + np.max(np.abs(along))
+
+    def end_of_interval(side):
+        """Newton iterations for log(S) = 0 from the end of the range of s on the
+        given side. They do not pass the root, because log(S) is convex."""
+        s = np.full(len(_NODES), side * limit)
+        for _ in range(100):
+            exponents = log_terms - np.outer(s, along)
+            largest = exponents.max(axis=1)
+            scaled = np.exp(exponents - largest[:, None])
+            total = scaled.sum(axis=1)
+            log_sum = largest + np.log(total)
+            slope = -(scaled @ along) / total
+            outside = log_sum > 0.0
+            # If log(S) > 0 rises towards the other side then there is no root
+            towards_root = side * slope > 0.0
+            step = np.zeros_like(s)
+            solve = outside & towards_root
+            step[solve] = log_sum[solve] / slope[solve]
+            step[outside & ~towards_root] = side * 2.0 * limit
+            new_s = np.clip(s - step, -limit, limit)
+            converged = np.max(np.abs(new_s - s)) < 1e-13 * limit
+            s = new_s
+            if converged:
+                break
+        return s
+
+    lower, upper = end_of_interval(-1.0), end_of_interval(1.0)
+    upper = np.maximum(lower, upper)
+    values = ndtr(upper) - ndtr(lower)
+    shifted = ndtr(upper[:, None] + along) - ndtr(lower[:, None] + along)
+    values -= np.sum(terms * shifted, axis=1)
+    return max(float(_WEIGHTS @ values), 0.0)
+
+
 class G2PlusPlus:
     """Two correlated Ornstein-Uhlenbeck factors with deterministic curve fit.
 
@@ -124,6 +189,12 @@ class G2PlusPlus:
         cash = strike * discount_curve.df_t(expiry)
         bx, by = _b(self.a, maturity - expiry), _b(self.b, maturity - expiry)
         vol = sqrt(self._bond_variance(expiry, bx, by))
+        return self._exchange_option(spot, cash, vol)
+
+    @staticmethod
+    def _exchange_option(spot, cash, vol):
+        """Call and put on a lognormal bond, given present values of the bond and
+        the strike and the standard deviation of the log price at expiry."""
         if not vol or not cash:
             return max(spot - cash, 0.0), max(cash - spot, 0.0)
         if spot == cash:
@@ -136,3 +207,69 @@ class G2PlusPlus:
             return call, call + (cash - spot)
         put = cash * ndtr(-d2) - spot * ndtr(-d1)
         return put + (spot - cash), put
+
+    def european_swaption(self, expiry: float, cpn_times, cpn_flows,
+                          expiry_df: float, cpn_dfs):
+        """Time-zero payer and receiver European swaption prices per unit notional.
+
+        The swap starts at expiry and exchanges the fixed coupons, amounts
+        cpn_flows paid at cpn_times, for a floating leg worth par. To pay fixed is
+        worth 1 - sum_j c_j * P(T, T_j) - P(T, T_n) at expiry T. A caplet is a
+        payer swaption with one payment, and a floorlet a receiver swaption.
+
+        expiry_df and cpn_dfs are the discount factors of today's curve at
+        expiry and at cpn_times. Coupons can be negative, but not of mixed sign.
+
+        One payment has a closed form. Otherwise the price is a one-dimensional
+        integral, as in Brigo and Mercurio, Interest Rate Models: Theory and
+        Practice, section 4.2, with the integration variables rotated as _basket_put
+        describes."""
+        times = np.atleast_1d(np.asarray(cpn_times, dtype=float))
+        flows = np.atleast_1d(np.array(cpn_flows, dtype=float))
+        dfs = np.atleast_1d(np.asarray(cpn_dfs, dtype=float))
+        if not (times.ndim == 1 and times.size and times.shape == flows.shape == dfs.shape):
+            raise FinError("Expected one coupon and discount factor for each time.")
+        if not (np.all(np.isfinite(flows)) and np.all(np.isfinite(dfs)) and isfinite(expiry_df)
+                and np.all(dfs > 0.0) and expiry_df > 0.0):
+            raise FinError("Expected finite coupons and positive discount factors.")
+        for time in (times[0], times[-1]):
+            self._times(expiry, time)
+        if times[0] == expiry or np.any(np.diff(times) <= 0.0):
+            raise FinError("Expected increasing coupon times after expiry.")
+        if np.any(flows > 0.0) and np.any(flows < 0.0):
+            raise FinError("Expected coupons of the same sign.")
+        negative_cpns = np.any(flows < 0.0)
+        flows[-1] += 1.0
+        if flows[-1] <= 0.0:
+            raise FinError("Expected a positive last payment with principal.")
+
+        bond_pvs = flows * dfs
+        swap_value = expiry_df - bond_pvs.sum()
+        b = np.array([[_b(self.a, t - expiry), _b(self.b, t - expiry)] for t in times])
+
+        if len(times) == 1:
+            vol = sqrt(self._bond_variance(expiry, *b[0]))
+            receiver, payer = self._exchange_option(bond_pvs[0], expiry_df, vol)
+            return payer, receiver
+
+        # Loadings of the log bond prices on two independent standard normals
+        vx, vy, cxy = self._covariance(expiry)
+        sx, sy = sqrt(vx), sqrt(vy)
+        corr = min(max(cxy / (sx * sy), -1.0), 1.0) if sx * sy > 0.0 else 0.0
+        loadings = b @ np.array([[sx, 0.0], [sy * corr, sy * sqrt(1.0 - corr**2)]])
+
+        # Value the side whose payoff is one bond less a sum of positive amounts,
+        # in units of that bond. The other side follows from put-call parity.
+        if not negative_cpns:
+            # Receive par at expiry and pay the coupons and principal
+            paid = bond_pvs > 0.0
+            payer = expiry_df * _basket_put(bond_pvs[paid] / expiry_df, loadings[paid])
+            return payer, max(payer - swap_value, 0.0)
+
+        # Receive the last payment, and pay par at expiry and the negative coupons
+        pvs = np.append(expiry_df, -bond_pvs[:-1])
+        loadings = np.vstack((np.zeros(2), loadings))
+        relative = loadings[:-1] - loadings[-1]
+        paid = pvs > 0.0
+        receiver = bond_pvs[-1] * _basket_put(pvs[paid] / bond_pvs[-1], relative[paid])
+        return max(receiver + swap_value, 0.0), receiver

@@ -30,12 +30,14 @@ from ...products.rates.ibor_swap import IborSwap
 from ...models.bachelier import Bachelier
 from ...models.black import Black
 from ...models.black_shifted import BlackShifted
+from ...models.g2pp import G2PlusPlus
 from ...models.sabr import SABR
 from ...models.sabr_normal import NormalSABR
 from ...models.sabr_shifted import SABRShifted
 from ...models.hw_tree import HWTree
 from ...models.bk_tree import BKTree
 from ...models.bdt_tree import BDTTree
+from ...models.lmm import LMM
 
 from ...utils.global_types import OptionTypes
 from ...utils.global_types import SwapTypes
@@ -114,8 +116,9 @@ class IborSwaption:
               model: Model):
         """Valuation of a Ibor European-style swaption using a choice of
         models on a specified valuation date. Models include Black, BlackShifted,
-        Bachelier, SABR, SABRShifted, NormalSABR, HWTree, BKTree and BDTTree.
-        Bachelier and NormalSABR permit negative forwards and strikes."""
+        Bachelier, SABR, SABRShifted, NormalSABR, HWTree, BKTree, BDTTree,
+        G2PlusPlus and LMM. Bachelier, NormalSABR and G2PlusPlus permit negative
+        forwards and strikes."""
 
         float_spread = 0.0
 
@@ -261,6 +264,22 @@ class IborSwaption:
             # Cancel the multiplication at the end below
             swaption_price /= pv01
 
+        elif isinstance(model, G2PlusPlus):
+
+            # Discount factors from the valuation date, on the actual dates
+            cpn_dfs = discount_curve.df(cpn_dates) / discount_curve.df(value_dt)
+            swaption_px = model.european_swaption(
+                t_exp, cpn_times[1:], cpn_flows[1:], cpn_dfs[0], cpn_dfs[1:]
+            )
+
+            if self.fixed_leg_type == SwapTypes.PAY:
+                swaption_price = swaption_px[0]
+            elif self.fixed_leg_type == SwapTypes.RECEIVE:
+                swaption_price = swaption_px[1]
+
+            # Cancel the multiplication at the end below
+            swaption_price /= pv01
+
         elif isinstance(model, BKTree):
 
             model.build_tree(t_mat, *discount_curve.tree_dfs(t_mat, value_dt))
@@ -300,6 +319,20 @@ class IborSwaption:
                 swaption_price = swaption_px[1]
 
             swaption_price /= pv01
+
+        elif isinstance(model, LMM):
+
+            # The forwards of the model are the periods of the floating leg,
+            # which swap_rate has just valued
+            float_leg = swap.float_leg
+            fix_times = [(dt - value_dt) / G_DAYS_IN_YEAR for dt in float_leg.start_accrued_dts]
+            black = Black(model.swaption_vol(t_exp, fix_times, float_leg.payment_pvs))
+
+            if self.fixed_leg_type == SwapTypes.PAY:
+                swaption_price = black.value(s, k, t_exp, df, OptionTypes.EUROPEAN_CALL)
+            elif self.fixed_leg_type == SwapTypes.RECEIVE:
+                swaption_price = black.value(s, k, t_exp, df, OptionTypes.EUROPEAN_PUT)
+
         else:
             raise FinError("Unknown swaption model " + str(model))
 

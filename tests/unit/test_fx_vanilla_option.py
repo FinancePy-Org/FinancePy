@@ -388,6 +388,41 @@ def test_greeks_match_value_with_spot_lag():
         assert abs(vega / fd_vega - 1.0) < 1e-4
 
 
+@pytest.mark.parametrize(
+    "opt_type, spot_fx_rate, expected_delta",
+    [
+        (OptionTypes.EUROPEAN_CALL, 1.30, 1.0),
+        (OptionTypes.EUROPEAN_CALL, 1.20, 0.0),
+        (OptionTypes.EUROPEAN_PUT, 1.30, 0.0),
+        (OptionTypes.EUROPEAN_PUT, 1.20, -1.0),
+    ],
+)
+def test_greeks_on_the_expiry_date(opt_type, spot_fx_rate, expected_delta):
+
+    # Away from the strike the value is the payoff paid on the spot date, a
+    # straight line in the spot rate that does not move with time or volatility
+
+    value_dt = Date(10, 4, 2024)
+    curves = FlatDiscountCurve(value_dt, 0.04), FlatDiscountCurve(value_dt, 0.02)
+    args = value_dt, spot_fx_rate, *curves, BlackScholes(0.12)
+
+    option = FXVanillaOption(value_dt, 1.25, "EURUSD", opt_type, 1.0, "USD")
+
+    delta = option.delta(*args)
+    spot_df = curves[0].df(fx_spot_date("EURUSD", value_dt))
+    payoff = option.value(*args)["v"] / spot_df
+
+    assert payoff == pytest.approx(max(expected_delta * (spot_fx_rate - 1.25), 0.0))
+    assert delta["pips_spot_delta"] == pytest.approx(expected_delta)
+    assert delta["pips_fwd_delta"] == pytest.approx(expected_delta)
+    assert delta["pct_spot_delta_prem_adj"] == pytest.approx(
+        expected_delta - payoff / spot_fx_rate
+    )
+    assert option.gamma(*args) == pytest.approx(0.0, abs=1e-12)
+    assert option.vega(*args) == pytest.approx(0.0, abs=1e-12)
+    assert option.theta(*args) == pytest.approx(0.0, abs=1e-12)
+
+
 ########################################################################################
 
 

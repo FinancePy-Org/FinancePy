@@ -101,8 +101,8 @@ class EquityAmericanOption(EquityOption):
         check_curve_dt(value_dt, dividend_curve)
         check_stock_price(stock_price)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         # The pricers accept a negative q because it is the foreign rate for FX
         # options, but the dividend yield of a stock cannot be negative.

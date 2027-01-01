@@ -1116,6 +1116,8 @@ class Bond:
                     cpn,
                     self.freq_type,
                     self.accrual_dc_type,
+                    # A tenor shorter than a coupon period pays a part coupon
+                    cpn_type=CouponType.ACCRUED,
                 )
                 par_bonds.append(par_bond)
 
@@ -1501,7 +1503,11 @@ class Bond:
             pv01 = pv01 + year_frac * df
             prev_dt = dt
 
-        asw = (pv_ibor - bond_price / self.par) / pv01
+        # The bond price is paid on the settlement date, so it is discounted to
+        # the curve anchor date like the two present values it is compared with
+        df_settle = discount_curve.df(settle_dt)
+
+        asw = (pv_ibor - df_settle * bond_price / self.par) / pv01
         return asw
 
     ###########################################################################
@@ -1522,7 +1528,8 @@ class Bond:
         bond_price = clean_price + accrued_amount
 
         def _bond_price_diff_from_z_spread(z_spr_try):
-            flat_curve = PWFONFDiscountCurve.flat_curve(settle_dt, z_spr_try)
+            # The two curves must start on the same date to be combined
+            flat_curve = PWFONFDiscountCurve.flat_curve(discount_curve.anchor_dt, z_spr_try)
             bumped_curve = CompositeDiscountCurve([discount_curve, flat_curve])
             curve_bond_price = self.dirty_price_from_discount_curve(settle_dt, bumped_curve)
             return curve_bond_price - bond_price

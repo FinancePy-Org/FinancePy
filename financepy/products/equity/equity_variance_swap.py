@@ -83,7 +83,7 @@ class EquityVarianceSwap:
         if not self.pay_strike_flag:
             payoff = -payoff
 
-        df = libor_curve.df(self.maturity_dt)
+        df = libor_curve.df(self.maturity_dt) / libor_curve.df(value_dt)
         v = payoff * self.notional * df
         return v
 
@@ -149,8 +149,8 @@ class EquityVarianceSwap:
 
         t_mat = (self.maturity_dt - value_dt) / G_DAYS_IN_YEAR
 
-        r = discount_curve.zero_rate_cc(self.maturity_dt)
-        q = dividend_curve.zero_rate_cc(self.maturity_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.maturity_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.maturity_dt)
 
         s0 = stock_price
         g = np.exp((r - q) * t_mat)

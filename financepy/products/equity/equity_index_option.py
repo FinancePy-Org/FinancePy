@@ -96,6 +96,15 @@ class EquityIndexOption:
 
     ###########################################################################
 
+    def _greek_time(self, value_dt: Date):
+        """Only the American CRR tree requires a positive time step at expiry."""
+        american = self.opt_type in (
+            OptionTypes.AMERICAN_CALL, OptionTypes.AMERICAN_PUT
+        )
+        return option_years(value_dt, self.expiry_dt, floor=1e-10 if american else None)
+
+    ###########################################################################
+
     def delta(
         self,
         value_dt: Date,
@@ -107,8 +116,7 @@ class EquityIndexOption:
 
         check_curve_dt(value_dt, discount_curve)
 
-        t_exp = option_years(value_dt, self.expiry_dt)
-        t_exp = np.maximum(t_exp, 1e-10)
+        t_exp = self._greek_time(value_dt)
 
         if np.any(forward_price <= 0.0):
             raise FinError("Forward price must be greater than zero.")
@@ -135,8 +143,7 @@ class EquityIndexOption:
         """Calculate gamma of a European/American Index option."""
         check_curve_dt(value_dt, discount_curve)
 
-        t_exp = option_years(value_dt, self.expiry_dt)
-        t_exp = np.maximum(t_exp, 1e-10)
+        t_exp = self._greek_time(value_dt)
 
         df = discount_curve.df(self.expiry_dt) / discount_curve.df(value_dt)
         k = self.strike_price
@@ -158,14 +165,10 @@ class EquityIndexOption:
         """Calculate vega of a European/American Index option."""
         check_curve_dt(value_dt, discount_curve)
 
-        t_exp = option_years(value_dt, self.expiry_dt)
-        t_exp = np.maximum(t_exp, 1e-10)
+        t_exp = self._greek_time(value_dt)
 
         if np.any(forward_price <= 0.0):
             raise FinError("Forward price must be greater than zero.")
-        if np.any(t_exp < 0.0):
-            raise FinError("Time to expiry must be positive.")
-        t_exp = np.maximum(t_exp, 1e-10)
         df = discount_curve.df(self.expiry_dt) / discount_curve.df(value_dt)
         k = self.strike_price
         if isinstance(model, Black):
@@ -186,8 +189,7 @@ class EquityIndexOption:
         """Calculate theta of a European/American Index option."""
         check_curve_dt(value_dt, discount_curve)
 
-        t_exp = option_years(value_dt, self.expiry_dt)
-        t_exp = np.maximum(t_exp, 1e-10)
+        t_exp = self._greek_time(value_dt)
 
         df = discount_curve.df(self.expiry_dt) / discount_curve.df(value_dt)
         k = self.strike_price

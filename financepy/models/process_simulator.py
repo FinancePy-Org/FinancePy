@@ -211,7 +211,7 @@ def get_heston_paths(
                 s += (
                     drift * s * dt
                     + rtv_plus * s * z_s
-                    + 0.5 * s * v_plus * (z_v * z_v - dt)
+                    + 0.5 * s * v_plus * (z_s * z_s - dt)
                 )
                 s_paths[i_path, i_step] = s
 
@@ -472,5 +472,23 @@ def get_cir_paths(
                 )
                 r = r + (kappa * (bhat - r) + sigma * beta * sqrt_rplus) * c * dt
                 rate_path[i_path, i_step] = r
+
+    elif scheme == CIRNumericalSchemeTypes.EXACT.value:
+        # Given r, the rate one step later is c times a noncentral chi-square
+        # variable. See Cox, Ingersoll and Ross (1985)
+        x = exp(-kappa * dt)
+        c = sigma * sigma * (1.0 - x) / (4.0 * kappa)
+        for i_path in nb.prange(num_paths):
+            r = r0
+            for i_step in range(1, num_steps + 1):
+                if c == 0.0:
+                    r = theta + (r - theta) * x
+                else:
+                    d = 4.0 * kappa * theta / (sigma * sigma)
+                    r = c * np.random.noncentral_chisquare(d, x * r / c)
+                rate_path[i_path, i_step] = r
+
+    else:
+        raise FinError("Unknown CIRNumericalSchemeTypes")
 
     return rate_path

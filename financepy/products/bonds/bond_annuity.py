@@ -81,7 +81,7 @@ class BondAnnuity:
         self, settle_dt: Date, discount_curve: DiscountCurve
     ):
         """Calculate the bond price using some discount curve to present-value
-        the bond's cash flows."""
+        the bond's cash flows to the settlement date."""
 
         check_curve_dt(settle_dt, discount_curve)
 
@@ -96,7 +96,8 @@ class BondAnnuity:
             flow = self.flow_amounts[i]
             pv = pv + flow * df
 
-        return pv * self.par
+        # The curve may start before settlement, so re-base to that date
+        return pv / discount_curve.df(settle_dt) * self.par
 
     ###########################################################################
 

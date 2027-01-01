@@ -142,6 +142,38 @@ def test_black_zero_vol_put_intrinsic_discounted():
     assert np.isclose(value, DF * max(STRIKE - FWD, 0.0), atol=1e-14)
 
 
+@pytest.mark.parametrize(
+    "option_type", [OptionTypes.EUROPEAN_CALL, OptionTypes.EUROPEAN_PUT]
+)
+def test_black_zero_vol_vega(option_type):
+    model = Black(0.0)
+
+    # The right derivative at zero volatility is nonzero only at the money.
+    expected = DF * FWD * np.sqrt(TEXP / (2.0 * np.pi))
+    assert model.vega(FWD, FWD, TEXP, DF, option_type) == pytest.approx(expected)
+    assert model.vega(FWD, STRIKE, TEXP, DF, option_type) == 0.0
+    assert model.vega(FWD, FWD, 0.0, 1.0, option_type) == 0.0
+
+
+@pytest.mark.parametrize(
+    "option_type, strike",
+    [(OptionTypes.EUROPEAN_CALL, 95.0), (OptionTypes.EUROPEAN_PUT, 105.0)],
+)
+@pytest.mark.parametrize("rate", [RATE, -0.02])
+def test_black_zero_vol_theta_matches_finite_difference(option_type, strike, rate):
+    model = Black(0.0)
+    h = 1.0e-4
+
+    def value(t):
+        return model.value(FWD, strike, t, np.exp(-rate * t), option_type)
+
+    # Let time to expiry decrease at a fixed forward and interest rate.
+    expected = (value(TEXP - h) - value(TEXP + h)) / (2.0 * h)
+    theta = model.theta(FWD, strike, TEXP, np.exp(-rate * TEXP), option_type)
+    assert theta == pytest.approx(expected)
+    assert black_theta(FWD, 0.0, strike, rate, 0.0, option_type) == 0.0
+
+
 def test_black_delta_matches_finite_difference():
 
     model = Black(VOL)

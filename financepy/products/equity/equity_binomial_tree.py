@@ -237,9 +237,9 @@ class EquityBinomialTree:
         if volatility <= 0.0:
             raise FinError("Volatility must be positive.")
 
-        r = discount_curve.zero_rate_cc(expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, expiry_dt)
 
-        dq = dividend_curve.df(expiry_dt)
+        dq = dividend_curve.df(expiry_dt) / dividend_curve.df(value_dt)
         q = -np.log(dq) / t_exp
 
         price1 = _value_once(

@@ -93,8 +93,8 @@ class EquityDigitalOption(EquityOption):
                 return float(payoff)
             return payoff
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         v = bs_digital_option_value(
             stock_price, t_exp, self.barrier, r, q, model.volatility, self.call_put_type.value, self.digital_type.value
@@ -137,9 +137,9 @@ class EquityDigitalOption(EquityOption):
 
         rng = np.random.default_rng(seed)
 
-        df = discount_curve.df(self.expiry_dt)
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        df = discount_curve.df(self.expiry_dt) / discount_curve.df(value_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
         mu = r - q
 
         volatility = model.volatility

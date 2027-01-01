@@ -408,7 +408,8 @@ def value_mc_numba_noanti(
     mu = r - q
     v2 = v**2
     v_sqrt_t = v * np.sqrt(t)
-    payoff = 0.0
+    sum_payoff = 0.0
+    sum_payoff_sq = 0.0
 
     if use_sobol == 1:
         g = get_gaussian_sobol(num_paths, 1)[:, 0]
@@ -422,17 +423,28 @@ def value_mc_numba_noanti(
         for i in range(0, num_paths):
             gg = g[i]
             s_1 = ss * np.exp(+gg * v_sqrt_t)
-            payoff += max(s_1 - k, 0.0)
+            p = max(s_1 - k, 0.0)
+            sum_payoff += p
+            sum_payoff_sq += p * p
 
     else:
 
         for i in range(0, num_paths):
             gg = g[i]
             s_1 = ss * np.exp(+gg * v_sqrt_t)
-            payoff += max(k - s_1, 0.0)
+            p = max(k - s_1, 0.0)
+            sum_payoff += p
+            sum_payoff_sq += p * p
 
-    value = payoff * np.exp(-r * t) / num_paths
-    return value, 0.0
+    mean_payoff = sum_payoff / num_paths
+    variance = (sum_payoff_sq - num_paths * mean_payoff * mean_payoff) / (
+        num_paths - 1
+    )
+    variance = max(variance, 0.0)
+    discount = np.exp(-r * t)
+    value = discount * mean_payoff
+    error = discount * np.sqrt(variance / num_paths)
+    return value, error
 
 
 ########################################################################################

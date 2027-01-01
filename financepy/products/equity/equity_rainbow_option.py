@@ -406,9 +406,9 @@ class EquityRainbowOption(EquityOption):
 
         # Use result by Stulz (1982) given by Haug Page 211
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q1 = dividend_curves[0].zero_rate_cc(self.expiry_dt)
-        q2 = dividend_curves[1].zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q1 = dividend_curves[0].fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q2 = dividend_curves[1].fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         rho = corr_matrix[0][1]
         s1 = stock_prices[0]
@@ -492,11 +492,11 @@ class EquityRainbowOption(EquityOption):
         check_corr_matrix(corr_matrix, self.num_assets)
         check_volatility(volatilities)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         qs = []
         for curve in dividend_curves:
-            q = curve.zero_rate_cc(self.expiry_dt)
+            q = curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
             qs.append(q)
 
         qs = np.array(qs)
@@ -542,14 +542,16 @@ class EquityRainbowOption(EquityOption):
         check_corr_matrix(corr_matrix, self.num_assets)
         check_volatility(volatilities)
 
-        r = discount_curve.zero_rate_cc(
+        r = discount_curve.fwd_zero_rate_cc(
+            value_dt,
             self.expiry_dt
         )
 
         qs = []
 
         for curve in dividend_curves:
-            q = curve.zero_rate_cc(
+            q = curve.fwd_zero_rate_cc(
+                value_dt,
                 self.expiry_dt
             )
             qs.append(q)

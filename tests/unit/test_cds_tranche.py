@@ -141,3 +141,24 @@ def test_gaussian_fit_senior_tranche_high_base_correlation():
     v_gauss = tranche5.value_bc(value_dt, issuer_curves, upfront, spd, 0.80, 0.90, num_points, method)
 
     assert v_gauss[3] == pytest.approx(v_exact[3], rel=0.01)
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize("k1, k2, corr_k2", [(0.0, 0.03, 0.35), (0.03, 0.06, 0.35), (0.0, 1.0, None)])
+@pytest.mark.parametrize("seasoned_dt", [Date(20, 3, 2007), Date(21, 3, 2007), Date(1, 7, 2010)])
+def test_value_after_coupon_payment(k1, k2, corr_k2, seasoned_dt):
+
+    libor = build_ibor_curve(seasoned_dt.add_days(-1))
+    issuer_curves = load_homogeneous_cds_curves(seasoned_dt, libor, 0.0012, 0.0025, 0.0034, 0.0046, 20)
+
+    # A tranche issued on the valuation date has the same coupons left to pay
+    seasoned = CDSTranche(value_dt, tranche_maturity, k1, k2)
+    new = CDSTranche(seasoned_dt, tranche_maturity, k1, k2)
+    assert seasoned.cds_contract.payment_dts[0] <= seasoned_dt
+
+    v = seasoned.value_bc(seasoned_dt, issuer_curves, 0.0, 0.01, corr1, corr_k2)
+    v_new = new.value_bc(seasoned_dt, issuer_curves, 0.0, 0.01, corr1, corr_k2)
+
+    assert v == pytest.approx(v_new, rel=1e-9)

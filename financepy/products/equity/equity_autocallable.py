@@ -240,7 +240,7 @@ class EquityAutocallable(EquityOption):
                 p_cross = np.exp(-2.0 * log_prev * log_now / (sigma * sigma * t))
                 no_knock_in *= np.where(below, 0.0, 1.0 - p_cross)
 
-            df = discount_curve.df(dt)
+            df = discount_curve.df(dt) / discount_curve.df(value_dt)
             called = alive & (s >= self.autocall_barriers[i] * s0)
             paid = alive & (called | (s >= self.coupon_barriers[i] * s0))
 
@@ -263,7 +263,7 @@ class EquityAutocallable(EquityOption):
         else:
             redemption = 1.0 - (s_prev < knock_in_level) * loss
 
-        pv += discount_curve.df(self.observation_dts[-1]) * np.where(alive, redemption, 0.0)
+        pv += discount_curve.df(self.observation_dts[-1]) / discount_curve.df(value_dt) * np.where(alive, redemption, 0.0)
 
         return pv
 

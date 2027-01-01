@@ -175,16 +175,23 @@ class EquitySwap:
         eq_freq = annual_frequency(self.equity_leg.freq_type)
         rate_freq = annual_frequency(self.rate_leg.freq_type)
 
-        multiple = int(rate_freq // eq_freq)
         is_multiple = int(rate_freq % eq_freq) == 0
 
         if (eq_freq is None or rate_freq is None) or (not is_multiple):
             raise FinError("Invalid frequency type assigned!")
 
+        # A stub contains fewer rate periods than a full equity period, so match
+        # the periods by date. Each rate period accrues on the notional of the
+        # equity period in which it starts.
+        equity_start_dts = self.equity_leg.start_accd_dts
+        last_period = len(equity_start_dts) - 1
+        i_period = 0
+
         self.rate_leg.notional_array = []
-        for last_notional in self.equity_leg.last_notionals:
-            for _ in range(multiple):
-                self.rate_leg.notional_array.append(last_notional)
+        for rate_start_dt in self.rate_leg.start_accrued_dts:
+            while i_period < last_period and equity_start_dts[i_period + 1] <= rate_start_dt:
+                i_period += 1
+            self.rate_leg.notional_array.append(self.equity_leg.last_notionals[i_period])
 
     ###########################################################################
 

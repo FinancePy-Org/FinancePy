@@ -85,8 +85,8 @@ class EquityBarrierOption(EquityOption):
 
         values = []
 
-        df = discount_curve.df(self.expiry_dt)
-        dq = dividend_curve.df(self.expiry_dt)
+        df = discount_curve.df(self.expiry_dt) / discount_curve.df(value_dt)
+        dq = dividend_curve.df(self.expiry_dt) / dividend_curve.df(value_dt)
 
         values = barrier_option_value(
             self.strike_price,
@@ -131,8 +131,8 @@ class EquityBarrierOption(EquityOption):
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         mu = r - q
 

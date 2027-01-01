@@ -108,8 +108,9 @@ def cds_fast_value(
         curve_recovery, contract_recovery, notional, direction
     )
 
+    # Unlike the spread, the rate can be negative
     rate_up = rate + bump_size
-    rate_dn = np.maximum(rate - bump_size, 0.0)
+    rate_dn = rate - bump_size
 
     dirty_pv_rate_up, _, _, _ = dirty_and_clean_pv(
         running_cpn, spread, rate_up, t_eff, t_mat, delta,

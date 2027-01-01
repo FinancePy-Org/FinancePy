@@ -377,7 +377,7 @@ def lmm_simulate_fwds_nf(num_fwds, num_paths, fwd0, zetas, correl, taus, seed):
 
         for j in range(1, num_fwds):  # TIME LOOP
 
-            dt = taus[j]
+            dt = taus[j - 1]
             sqrt_dt = np.sqrt(dt)
 
             for i in range(j, num_fwds):  # FORWARDS LOOP

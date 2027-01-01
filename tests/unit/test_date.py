@@ -8,8 +8,6 @@ import numpy as np
 from financepy.utils.date import Date, date_range
 from financepy.utils.date_format import DateFormatTypes, set_date_format
 
-set_date_format(DateFormatTypes.UK_LONGEST)
-
 # new sample tests
 
 ########################################################################################

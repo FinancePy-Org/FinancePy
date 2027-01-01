@@ -6,6 +6,7 @@ import pytest
 from financepy.models.lmm_mc import lmm_cap_flr_pricer
 from financepy.models.lmm_mc import lmm_simulate_fwds_1f
 from financepy.models.lmm_mc import lmm_simulate_fwds_mf
+from financepy.models.lmm_mc import lmm_simulate_fwds_nf
 from financepy.models.sobol import get_uniform_sobol
 from financepy.utils.error import FinError
 from financepy.utils.math import normcdf
@@ -177,6 +178,18 @@ def test_multi_factor_with_one_factor_matches_one_factor_simulation():
 
     for j in range(NUM_FWDS):
         assert np.allclose(fwds_mf[:, j, j:], fwds_1f[:, j, j:], rtol=0.0, atol=1e-13)
+
+
+def test_full_factor_step_lengths():
+    """Checks the length of each time step when the periods are not equal."""
+
+    taus = np.array([0.25, 0.5, 1.0, 0.5])
+    fwds = lmm_simulate_fwds_nf(4, 2, np.full(4, 1e-10), np.full(4, VOL), np.eye(4), taus, SEED)
+
+    # The two paths use opposite random draws, which cancel in the sum of their log changes.
+    # That leaves -VOL**2 times the length of each step (the drift is negligible here)
+    steps = -np.diff(np.log(fwds[:, :, 3]), axis=1).sum(axis=0) / VOL**2
+    assert steps == pytest.approx(taus[:-1], abs=1e-6)
 
 
 ########################################################################################

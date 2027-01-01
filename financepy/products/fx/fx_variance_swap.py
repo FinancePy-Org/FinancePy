@@ -68,6 +68,9 @@ class FinFXVarianceSwap:
         if isinstance(value_dt, Date) is False:
             raise FinError("Valuation date is not a Date")
 
+        if value_dt < self.effective_dt:
+            raise FinError("Valuation date before effective date.")
+
         if value_dt > self.maturity_dt:
             raise FinError("Valuation date after maturity date.")
 

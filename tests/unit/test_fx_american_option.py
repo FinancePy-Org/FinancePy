@@ -361,3 +361,27 @@ def test_implied_volatility_of_a_deep_in_the_money_option():
     implied = option.implied_volatility(*args, model, price)
 
     assert implied == pytest.approx(0.35, abs=1e-4)
+
+
+@pytest.mark.parametrize(
+    "opt_type, spot, payoff, delta",
+    [
+        (OptionTypes.AMERICAN_CALL, 1.30, 0.05, 1.0),
+        (OptionTypes.AMERICAN_CALL, 1.20, 0.00, 0.0),
+        (OptionTypes.AMERICAN_PUT, 1.20, 0.05, -1.0),
+        (OptionTypes.AMERICAN_PUT, 1.30, 0.00, 0.0),
+    ],
+)
+def test_option_on_its_expiry_date(opt_type, spot, payoff, delta):
+    """The value is the payoff, discounted from the spot date to the value date."""
+
+    option = FXVanillaOption(value_dt, 1.25, "EURUSD", opt_type, 1000000, "EUR")
+    args = value_dt, spot, domestic_curve, foreign_curve, model
+
+    spot_df = domestic_curve.df(fx_spot_date("EURUSD", value_dt))
+
+    assert option.value(*args)["v"] == pytest.approx(payoff * spot_df, abs=1e-12)
+    assert option.delta(*args)["pips_spot_delta"] == delta
+    assert option.gamma(*args) == 0.0
+    assert option.vega(*args) == 0.0
+    assert option.theta(*args) == 0.0

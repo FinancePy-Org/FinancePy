@@ -473,3 +473,23 @@ def test_non_converged_fit_raises(monkeypatch):
 
     with pytest.raises(FinError, match="Curve calibration failed"):
         IborSingleCurve(value_dt, depos, [], swaps, InterpTypes.PCHIP_ZERO_RATES)
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize("interp_type", InterpTypes)
+def test_spot_starting_deposits_reprice_without_swaps(interp_type):
+    """Deposits settling at T+2 leave a gap after the curve date which must not
+    change the rates that the curve implies for them."""
+    anchor_dt = Date(6, 3, 2024)
+    spot_dt = anchor_dt.add_weekdays(2)
+    dc_type = DayCountTypes.ACT_360
+
+    depos = [IborDeposit(spot_dt, tenor, rate, dc_type)
+             for tenor, rate in (("1M", 0.0530), ("3M", 0.0525), ("6M", 0.0515))]
+
+    curve = IborSingleCurve(anchor_dt, depos, [], [], interp_type)
+
+    for depo in depos:
+        assert depo.fair_rate(curve) == pytest.approx(depo.deposit_rate, abs=1e-6)

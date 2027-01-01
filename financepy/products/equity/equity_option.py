@@ -212,8 +212,9 @@ class EquityOption:
         old_discount_anchor_dt = discount_curve.anchor_dt
         old_dividend_anchor_dt = dividend_curve.anchor_dt
 
-        discount_curve.anchor_dt = next_dt
-        dividend_curve.anchor_dt = next_dt
+        # The curves move with the valuation date, also if they start before it.
+        discount_curve.anchor_dt = old_discount_anchor_dt.add_days(1)
+        dividend_curve.anchor_dt = old_dividend_anchor_dt.add_days(1)
 
         time_bump = (next_dt - value_dt) / G_DAYS_IN_YEAR
 

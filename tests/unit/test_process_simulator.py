@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+from scipy.stats import kstest, ncx2
 
 from financepy.models.process_simulator import (
     CIRNumericalSchemeTypes,
@@ -81,3 +82,43 @@ def test_paths_end_at_the_horizon(t, num_annual_steps, num_steps):
         paths = ProcessSimulator().get_process(process_type, t, model_params, num_annual_steps, 2, 1919)
         assert paths.shape == (2, num_steps + 1)
         assert paths[:, -1] == pytest.approx(expected, rel=1e-12)
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize(
+    "sigma",
+    [
+        0.1,  # 2 kappa theta > sigma^2, so the rate stays above zero
+        0.5,  # 2 kappa theta < sigma^2, so the rate can reach zero
+    ],
+)
+def test_cir_exact_scheme_has_the_noncentral_chi_square_distribution(sigma):
+
+    r0, kappa, theta, t = 0.05, 0.5, 0.08, 1.0
+    num_paths = 20000
+
+    model_params = (r0, kappa, theta, sigma, CIRNumericalSchemeTypes.EXACT)
+    paths = ProcessSimulator().get_process(ProcessTypes.CIR_PROCESS, t, model_params, 4, num_paths, 1919)
+
+    assert np.all(paths[:, 0] == r0)
+
+    # Cox, Ingersoll and Ross (1985). The scheme has no time step error, so the
+    # distribution is that of a single step at every date
+    for i_step in range(1, 5):
+        x = np.exp(-kappa * t * i_step / 4)
+        c = sigma**2 * (1.0 - x) / (4.0 * kappa)
+        dbn = ncx2(4.0 * kappa * theta / sigma**2, x * r0 / c, scale=c)
+        assert kstest(paths[:, i_step], dbn.cdf).pvalue > 1e-3
+
+
+def test_cir_exact_scheme_without_volatility():
+
+    r0, kappa, theta, t = 0.03, 0.5, 0.06, 1.0
+
+    model_params = (r0, kappa, theta, 0.0, CIRNumericalSchemeTypes.EXACT)
+    paths = ProcessSimulator().get_process(ProcessTypes.CIR_PROCESS, t, model_params, 4, 2, 1919)
+
+    expected = theta + (r0 - theta) * np.exp(-kappa * np.linspace(0.0, t, 5))
+    assert paths == pytest.approx(np.array([expected, expected]), rel=1e-12)

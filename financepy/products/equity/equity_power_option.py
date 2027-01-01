@@ -72,8 +72,8 @@ class EquityPowerOption(EquityOption):
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
         k = self.strike_price
         s0 = stock_price
         n = self.power
@@ -113,8 +113,8 @@ class EquityPowerOption(EquityOption):
         check_curve_dt(value_dt, discount_curve)
         check_curve_dt(value_dt, dividend_curve)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
         k = self.strike_price
         s0 = stock_price
         n = self.power
@@ -152,8 +152,8 @@ class EquityPowerOption(EquityOption):
         if not isinstance(model, BlackScholes):
             raise FinError("Unknown Model Type")
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         return self.num_options * power_option_delta(
             stock_price, t_exp, self.strike_price,
@@ -224,8 +224,8 @@ class EquityPowerOption(EquityOption):
         if num_paths <= 0:
             raise FinError("Number of paths must be positive")
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         s0 = stock_price
         k = self.strike_price
@@ -244,24 +244,32 @@ class EquityPowerOption(EquityOption):
         num_pairs = (num_paths + 1) // 2
         z = rng.standard_normal(num_pairs)
 
-        z = np.concatenate((z, -z))
-        z = z[:num_paths]
-
         mu = r - q - 0.5 * v * v
-        s_t = s0 * np.exp(mu * t_exp + v * np.sqrt(t_exp) * z)
+        vol_sqrt_t = v * np.sqrt(t_exp)
+        discount = np.exp(-r * t_exp) * self.num_options
 
-        payoff = np.maximum(phi * (s_t**n - k), 0.0)
+        s_pos = s0 * np.exp(mu * t_exp + vol_sqrt_t * z)
+        payoff_pos = discount * np.maximum(phi * (s_pos**n - k), 0.0)
 
-        discounted_payoff = np.exp(-r * t_exp) * payoff
-        discounted_payoff *= self.num_options
+        if num_paths == 1:
+            return MCResult(float(payoff_pos[0]), 0.0)
 
-        value = np.mean(discounted_payoff)
+        num_full_pairs = num_paths // 2
+        s_neg = s0 * np.exp(mu * t_exp - vol_sqrt_t * z[:num_full_pairs])
+        payoff_neg = discount * np.maximum(phi * (s_neg**n - k), 0.0)
 
-        std_error = (
-            np.std(discounted_payoff, ddof=1)
-            / np.sqrt(num_paths)
+        if num_paths % 2 == 0:
+            return MCResult.from_antithetic_samples(payoff_pos, payoff_neg)
+
+        pair_means = 0.5 * (payoff_pos[:num_full_pairs] + payoff_neg)
+        value = float((2.0 * np.sum(pair_means) + payoff_pos[-1]) / num_paths)
+        pair_var = (
+            float(np.var(pair_means, ddof=1)) if num_full_pairs > 1 else 0.0
         )
-
+        single_var = float(np.var(payoff_pos, ddof=1))
+        std_error = float(
+            np.sqrt(4.0 * num_full_pairs * pair_var + single_var) / num_paths
+        )
         return MCResult(value, std_error)
 
     ###########################################################################

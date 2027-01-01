@@ -463,3 +463,45 @@ def test_equity_swap_rate_leg_accrues_on_forward_notionals():
 
     assert swap.rate_leg.notional_array == pytest.approx(notionals, rel=1e-12)
     assert actual == pytest.approx(sum(equity_pvs) - rate_leg_pv, rel=1e-9)
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize(
+    "rate_freq_type",
+    [FrequencyTypes.ANNUAL, FrequencyTypes.SEMI_ANNUAL, FrequencyTypes.QUARTERLY, FrequencyTypes.MONTHLY],
+)
+@pytest.mark.parametrize("date_gen_rule_type", [DateGenRuleTypes.BACKWARD, DateGenRuleTypes.FORWARD])
+@pytest.mark.parametrize(
+    "num_months",
+    [
+        24,  # no stub
+        18,  # six month stub
+        27,  # three month stub
+        36,  # ends on a Saturday, so the backward schedule starts with two days
+    ],
+)
+def test_new_equity_swap_with_a_stub_is_worth_zero(num_months, date_gen_rule_type, rate_freq_type):
+
+    # Without dividends and spread, each period pays the growth of the stock at the
+    # index rate against the index rate on the notional at the start of the period
+    effective_dt = Date(13, 2, 2018)
+    curve = FlatDiscountCurve(effective_dt, 0.05)
+
+    swap = EquitySwap(
+        effective_dt,
+        effective_dt.add_months(num_months),
+        SwapTypes.RECEIVE,
+        FrequencyTypes.ANNUAL,
+        DayCountTypes.ACT_360,
+        100.0,
+        ONE_MILLION / 100.0,
+        rate_freq_type=rate_freq_type,
+        rate_dc_type=DayCountTypes.ACT_360,
+        date_gen_rule_type=date_gen_rule_type,
+    )
+
+    value = swap.value(effective_dt, curve, curve, FlatDiscountCurve(effective_dt, 0.0))
+
+    assert value == pytest.approx(0.0, abs=1e-6)

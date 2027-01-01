@@ -527,6 +527,19 @@ def test_key_rate_durations_bloomberg_example():
 # test_key_rate_durations_bloomberg_example()
 
 
+def test_key_rate_durations_annual_coupon_short_tenor():
+    """The 6M par bond of an annual coupon bond pays half a coupon, so on a
+    flat curve the durations add up to the modified duration."""
+    settle_dt = Date(15, 6, 2025)
+
+    for dc_type in (DayCountTypes.ACT_ACT_ICMA, DayCountTypes.THIRTY_E_360):
+        bond = Bond(Date(15, 6, 2020), Date(15, 12, 2025), 0.05, FrequencyTypes.ANNUAL, dc_type)
+        _, krd = bond.key_rate_durations(settle_dt, 0.05)
+        mod_dur = bond.modified_duration(settle_dt, 0.05, YTMCalcType.US_STREET)
+        assert krd[0] == pytest.approx(mod_dur, abs=1e-4)
+        assert krd[1:] == pytest.approx(0.0, abs=1e-8)
+
+
 def test_bond_us_treasury_final_period_uses_simple_interest():
     """31 CFR 356 Appendix B discounts the fractional period at simple
     interest. With no full coupon periods left the Treasury price is

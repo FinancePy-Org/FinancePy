@@ -85,8 +85,8 @@ class EquityFloatLookbackOption(EquityOption):
         if t_exp < 0.0:
             raise FinError("Expiry date must be after value date.")
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         v = volatility
         s0 = stock_price
@@ -224,9 +224,9 @@ class EquityFloatLookbackOption(EquityOption):
         if model.volatility < 0.0:
             raise FinError("Volatility must be non-negative.")
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
-        df = discount_curve.df(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        df = discount_curve.df(self.expiry_dt) / discount_curve.df(value_dt)
 
         num_time_steps = max(
             1,

@@ -89,9 +89,9 @@ class EquityOneTouchOption(EquityOption):
         check_curve_dt(value_dt, dividend_curve)
         check_stock_price(stock_price)
 
-        df = discount_curve.df(self.expiry_dt)
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        df = discount_curve.df(self.expiry_dt) / discount_curve.df(value_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         s0 = stock_price
         hh = self.barrier_price
@@ -333,8 +333,8 @@ class EquityOneTouchOption(EquityOption):
         t_exp = option_years(value_dt, self.expiry_dt)
         t_exp = max(t_exp, 1e-10)
 
-        r = discount_curve.zero_rate_cc(self.expiry_dt)
-        q = dividend_curve.zero_rate_cc(self.expiry_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         num_time_steps = max(1, int(t_exp * num_steps_per_year))
         dt = t_exp / num_time_steps

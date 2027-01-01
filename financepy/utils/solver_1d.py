@@ -643,13 +643,13 @@ def minimize_wolfe_powel(
         The length of the run. If positive, length gives the maximum
         number of line searches, if negative its absolute value gives
         the maximum number of function evaluations.
-    args : tuple
+    fargs : tuple
         Tuple of parameters to be passed to the function f.
     reduction : float
         The expected reduction in the function value in the first
         linesearch (if None, defaults to 1.0)
     verbose : bool
-        If True - prints the progress of minimize. (default is True)
+        If True - prints the progress of minimize. (default is False)
     concise : bool
         If True - returns concise convergence info, only the minimium function
         value (necessary when optimizing a large number of parameters)

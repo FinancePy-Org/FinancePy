@@ -21,7 +21,7 @@ from ...utils.helpers import times_from_dates
 from ...utils.date import Date
 from ...utils.helpers import label_to_string
 from ...utils.check_values import check_curve_dt
-from ...utils.global_vars import CLEAN
+from ...utils.global_vars import CLEAN, G_DAYS_IN_YEAR
 
 RPV01_INDEX = 1
 
@@ -121,11 +121,15 @@ class CDSIndexOption:
 
         #        t_exp = (self.expiry_dt - value_dt) / G_DAYS_IN_YEAR
         df = libor_curve.df(self.expiry_dt)
-        q_expiry_index = index_curve.survival_prob(t_exp)
+        # Computes survival from value_dt to expiry
+        # The CDS legs read survival at days / G_DAYS_IN_YEAR for every curve day count
+        t0 = (value_dt - index_curve.anchor_dt) / G_DAYS_IN_YEAR
+        t1 = (self.expiry_dt - index_curve.anchor_dt) / G_DAYS_IN_YEAR
+        q_expiry_index = index_curve.survival_prob(t1) / index_curve.survival_prob(t0)
 
         cds = self._cds(value_dt, k)
         strike_curve = CDSCurve(value_dt, [cds], libor_curve, index_recovery)
-        #        qExpiryStrike = strike_curve.surv_prob(time_to_expiry)
+        q_expiry_strike = strike_curve.survival_prob(t_exp)
 
         strike_rpv01 = self.cds_contract.rpv01(value_dt, strike_curve)[CLEAN]
         index_rpv01 = self.cds_contract.rpv01(value_dt, index_curve)[CLEAN]
@@ -134,7 +138,7 @@ class CDSIndexOption:
 
         fep = df * (1.0 - q_expiry_index) * (1.0 - index_recovery)
         adj_fwd = s + fep / index_rpv01
-        adj_strike = c + (k - c) * strike_rpv01 / index_rpv01 / q_expiry_index
+        adj_strike = c + (k - c) * strike_rpv01 / index_rpv01 / q_expiry_strike
 
         denom = sigma * sqrt(t_exp)
         if denom == 0.0:
@@ -199,7 +203,8 @@ class CDSIndexOption:
 
             s = self.cds_contract.par_spread(value_dt, issuer_curve, issuer_curve.recovery_rate)
             rpv01 = self.cds_contract.rpv01(value_dt, issuer_curve)
-            dh2 = (s - c) * rpv01[CLEAN] / (df_to_expiry * q_to_expiry)
+            # rpv01 is already weighted by this issuer's survival to expiry
+            dh2 = (s - c) * rpv01[CLEAN] / df_to_expiry
 
             h1 = h1 + dh1
             h2 = h2 + dh2
