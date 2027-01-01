@@ -155,3 +155,48 @@ def test_shifted_sabr_alpha_from_black_vol_when_no_atm_alpha_exists():
 
     model.set_alpha_from_black_vol(black_vol, f, k, t_exp)
     assert abs(model.black_vol(f, k, t_exp) - black_vol) < 1e-6
+
+
+########################################################################################
+
+
+def test_shifted_sabr_black_vol_multiple_arrays():
+    """SABRShifted.black_vol must accept two or three broadcastable numpy arrays."""
+
+    shift = 0.02
+    model = SABRShifted(0.2, 0.5, -0.3, 0.4, shift)
+
+    f_arr = np.array([-0.005, 0.01, 0.03])
+    k_arr = np.array([0.0, 0.015, 0.05])
+    t = 2.0
+    vols_fk = model.black_vol(f_arr, k_arr, t)
+    assert isinstance(vols_fk, np.ndarray)
+    assert vols_fk.shape == (3,)
+    for i in range(3):
+        assert vols_fk[i] == pytest.approx(
+            model.black_vol(float(f_arr[i]), float(k_arr[i]), t), rel=1e-14
+        )
+
+    t_arr = np.array([0.5, 1.0, 3.0])
+    vols_fkt = model.black_vol(f_arr, k_arr, t_arr)
+    assert vols_fkt.shape == (3,)
+    for i in range(3):
+        assert vols_fkt[i] == pytest.approx(
+            model.black_vol(float(f_arr[i]), float(k_arr[i]), float(t_arr[i])), rel=1e-14
+        )
+
+
+def test_shifted_sabr_set_alpha_from_black_vol_edge_cases():
+    """SABRShifted.set_alpha_from_black_vol must not skip when initial alpha
+    equals target black_vol and must converge accurately for small alpha."""
+
+    shift = 0.02
+    # k + shift = 1.0, t = 0 => initial ATM alpha == black_vol while f != k
+    model = SABRShifted(0.20, 0.5, 0.0, 0.0, shift)
+    model.set_alpha_from_black_vol(0.20, 1.0, 0.98, 0.0)
+    assert abs(model.black_vol(1.0, 0.98, 0.0) - 0.20) < 1e-8
+
+    model_small = SABRShifted(0.0, 0.0, -0.5, 0.5, shift)
+    model_small.set_alpha_from_black_vol(0.05, 0.03, 0.005, 0.25)
+    assert abs(model_small.black_vol(0.03, 0.005, 0.25) - 0.05) < 1e-8
+
