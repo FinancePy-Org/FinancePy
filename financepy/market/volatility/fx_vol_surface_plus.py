@@ -2668,11 +2668,9 @@ class FXVolSurfacePlus:
 
             d_fx = (high_fx - low_fx) / num_intervals
 
-            dom_df = self.domestic_curve.df_t(t)
-            for_df = self.foreign_curve.df_t(t)
-
-            r_d = -np.log(dom_df) / t
-            r_f = -np.log(for_df) / t
+            # The rates the smile was calibrated with, which give the forward
+            r_d = self.rd[i_tenor]
+            r_f = self.rf[i_tenor]
 
             ks = []
             vols = []
