@@ -63,11 +63,11 @@ class FXFloatLookbackOption(FXLookbackOption):
         check_curve_dt(value_dt, domestic_curve)
         check_curve_dt(value_dt, foreign_curve)
 
-        df = domestic_curve.df(self.expiry_dt)
-        dq = foreign_curve.df(self.expiry_dt)
+        df = domestic_curve.df(self.expiry_dt) / domestic_curve.df(value_dt)
+        dq = foreign_curve.df(self.expiry_dt) / foreign_curve.df(value_dt)
 
-        r = domestic_curve.zero_rate_cc(self.expiry_dt)
-        q = foreign_curve.zero_rate_cc(self.expiry_dt)
+        r = domestic_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = foreign_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         v = volatility
         s0 = stock_price
@@ -142,10 +142,10 @@ class FXFloatLookbackOption(FXLookbackOption):
         check_curve_dt(value_dt, domestic_curve)
         check_curve_dt(value_dt, foreign_curve)
 
-        r = domestic_curve.zero_rate_cc(self.expiry_dt)
-        q = foreign_curve.zero_rate_cc(self.expiry_dt)
+        r = domestic_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        q = foreign_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
-        df = domestic_curve.df(self.expiry_dt)
+        df = domestic_curve.df(self.expiry_dt) / domestic_curve.df(value_dt)
 
         mu = r - q
 
