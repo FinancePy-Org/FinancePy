@@ -87,16 +87,18 @@ class IborCapFloor:
         self.bus_day_adjust_type = bus_day_adjust_type
 
         if isinstance(maturity_dt_or_tenor, Date):
-            maturity_dt = maturity_dt_or_tenor
+            termination_dt = maturity_dt_or_tenor
+            maturity_dt = termination_dt
         else:
-            maturity_dt = start_dt.add_tenor(maturity_dt_or_tenor)
+            termination_dt = start_dt.add_tenor(maturity_dt_or_tenor)
             calendar = Calendar(self.calendar_type)
-            maturity_dt = calendar.adjust(maturity_dt, self.bus_day_adjust_type)
+            maturity_dt = calendar.adjust(termination_dt, self.bus_day_adjust_type)
 
         if start_dt > maturity_dt:
             raise FinError("Start date must be before maturity date")
 
         self.start_dt = start_dt
+        self.termination_dt = termination_dt
         self.maturity_dt = maturity_dt
         self.opt_type = opt_type
         self.strike_rate = strike_rate
@@ -121,9 +123,10 @@ class IborCapFloor:
 
     def _generate_dts(self):
 
+        # Use the unadjusted termination date. Schedule does the business day adjustment.
         schedule = Schedule(
             self.start_dt,
-            self.maturity_dt,
+            self.termination_dt,
             self.freq_type,
             self.calendar_type,
             self.bus_day_adjust_type,
