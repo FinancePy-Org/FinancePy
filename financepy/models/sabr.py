@@ -3,7 +3,7 @@
 
 import numpy as np
 from numba import njit, float64
-from scipy.optimize import minimize
+from scipy.optimize import brentq, minimize
 
 from ..utils.global_types import OptionTypes
 from ..utils.math import normcdf
@@ -84,37 +84,36 @@ def vol_function_sabr_beta_one(params, f, k, t):
     rho = params[1]
     nu = params[2]
 
-    if rho > 1.0:
+    if k <= 0.0:
+        raise FinError("Strike must be positive")
+
+    if f <= 0.0:
+        raise FinError("Forward must be positive")
+
+    if rho >= 1.0:
         rho = 0.99
 
-    if rho < -1.0:
+    if rho <= -1.0:
         rho = -0.99
 
-    m = f / k
+    num_term2 = rho * nu * alpha / 4.0
+    num_term3 = nu * nu * ((2.0 - 3.0 * (rho**2.0)) / 24.0)
+    num = alpha * (1.0 + (num_term2 + num_term3) * t)
 
-    if abs(m - 1.0) > 1e-6:
+    if nu == 0.0:
+        return num
 
-        sigma = 1.0
-        num_term1 = 0.0
-        num_term2 = rho * nu * alpha / 4.0
-        num_term3 = nu * nu * ((2.0 - 3.0 * (rho**2.0)) / 24.0)
-        num = alpha * (1.0 + (num_term1 + num_term2 + num_term3) * t)
-        log_m = np.log(m)
-        z = nu / alpha * log_m
-        denom = 1.0
-        x = np.log((np.sqrt(1.0 - 2.0 * rho * z + z**2.0) + z - rho) / (1.0 - rho))
-        sigma = num * z / (denom * x)
+    alpha_eff = max(1e-10, alpha)
+    log_m = np.log(f / k)
+    z = (nu / alpha_eff) * log_m
 
-    else:  # when the option is at the money
+    eps = 1e-07
 
-        num_term1 = 0.0
-        num_term2 = rho * nu * alpha / 4.0
-        num_term3 = nu * nu * ((2.0 - 3.0 * (rho**2.0)) / 24.0)
-        num = alpha * (1.0 + (num_term1 + num_term2 + num_term3) * t)
-        denom = 1.0
-        sigma = num / denom
+    if abs(z) > eps:
+        sigma = num * z / _x(rho, z)
+        return sigma
 
-    return sigma
+    return num
 
 
 ########################################################################################
@@ -188,27 +187,36 @@ class SABR:
 
         params = np.array([self.alpha, self.beta, self.rho, self.nu])
 
-        # I wish to enable vectorisations
-        if isinstance(f, np.ndarray):
-            vols = []
-            for x in f:
-                v = vol_function_sabr(params, x, k, t)
-                vols.append(v)
-            return np.array(vols)
+        is_array = (
+            isinstance(f, np.ndarray)
+            or isinstance(k, np.ndarray)
+            or isinstance(t, np.ndarray)
+        )
 
-        elif isinstance(k, np.ndarray):
-            vols = []
-            for x in k:
-                v = vol_function_sabr(params, f, x, t)
-                vols.append(v)
-            return np.array(vols)
+        if is_array:
+            try:
+                f_arr, k_arr, t_arr = np.broadcast_arrays(
+                    np.asarray(f, dtype=float),
+                    np.asarray(k, dtype=float),
+                    np.asarray(t, dtype=float),
+                )
+            except ValueError as exc:
+                raise FinError(
+                    "Forward, strike, and time arrays must have broadcast-compatible shapes."
+                ) from exc
 
-        elif isinstance(t, np.ndarray):
-            vols = []
-            for x in t:
-                v = vol_function_sabr(params, f, k, x)
-                vols.append(v)
-            return np.array(vols)
+            f_flat = f_arr.ravel()
+            k_flat = k_arr.ravel()
+            t_flat = t_arr.ravel()
+            n = len(f_flat)
+            vols = np.empty(n, dtype=float)
+
+            for i in range(0, n):
+                vols[i] = vol_function_sabr(
+                    params, float(f_flat[i]), float(k_flat[i]), float(t_flat[i])
+                )
+
+            return vols.reshape(f_arr.shape)
 
         v = vol_function_sabr(params, f, k, t)
         return v
@@ -249,7 +257,7 @@ class SABR:
         elif call_or_put == OptionTypes.EUROPEAN_PUT:
             return df * (k * normcdf(-d2) - f * normcdf(-d1))
         else:
-            raise Exception("Option type must be a European Call(C) or Put(P)")
+            raise FinError("Option type must be a European Call(C) or Put(P)")
 
     ####################################################################################
 
@@ -261,34 +269,85 @@ class SABR:
         f = forward
         k = strike
 
-        # The starting point is based on assuming that the strike is ATM
+        if black_vol <= 0.0:
+            raise FinError("Black volatility must be positive")
+
+        if f == k:
+            self.set_alpha_from_atm_black_vol(black_vol, k, t_exp)
+            return
+
+        # Seed from the ATM alpha at the strike, falling back to the linear term
         try:
             self.set_alpha_from_atm_black_vol(black_vol, strike, time_to_expiry)
         except FinError:
             # No alpha gives this ATM vol, so start from the alpha that solves
             # the ATM equation without its alpha^2 and alpha^3 terms
             nu_term = 1.0 + (2.0 - 3.0 * self.rho**2) * self.nu**2 * t_exp / 24.0
+            if nu_term <= 0.0:
+                nu_term = 1.0
             self.alpha = black_vol * strike ** (1.0 - self.beta) / nu_term
 
-        init_alpha = self.alpha
+        init_alpha = max(float(self.alpha), 1e-10)
 
-        if init_alpha != black_vol:
-            # Objective function
+        def vol_diff(a):
+            params = np.array([a, self.beta, self.rho, self.nu])
+            vol = vol_function_sabr(params, f, k, t_exp)
+            return vol - black_vol
 
-            ############################################################################
+        d_init = vol_diff(init_alpha)
 
-            def fn(x):
+        if abs(d_init) < 1e-12:
+            self.alpha = init_alpha
+            return
 
-                return np.sqrt(
-                    (black_vol - self.black_vol_with_alpha(x, f, k, t_exp)) ** 2
-                )
+        lo = init_alpha
+        hi = init_alpha
+        d_lo = d_init
+        d_hi = d_init
 
-            bnds = ((0.0, None),)
-            x0 = init_alpha
-            results = minimize(fn, x0, method="L-BFGS-B", bounds=bnds, tol=1e-8)
-            alpha = results.x[0]
+        if d_lo > 0.0:
+            cur = lo
+            for _ in range(0, 60):
+                nxt = cur * 0.5
+                if nxt <= 1e-10:
+                    lo = 1e-10
+                    d_lo = vol_diff(lo)
+                    break
+                cur = nxt
+                d_cur = vol_diff(cur)
+                if d_cur <= 0.0:
+                    lo = cur
+                    d_lo = d_cur
+                    hi = cur * 2.0
+                    d_hi = vol_diff(hi)
+                    break
+                lo = cur
+                d_lo = d_cur
         else:
-            alpha = init_alpha
+            cur = hi
+            for _ in range(0, 60):
+                nxt = cur * 2.0
+                if nxt > 1e8:
+                    break
+                cur = nxt
+                d_cur = vol_diff(cur)
+                if d_cur >= 0.0:
+                    hi = cur
+                    d_hi = d_cur
+                    break
+                lo = cur
+                d_lo = d_cur
+
+        if d_lo * d_hi <= 0.0 and lo < hi:
+            alpha = brentq(vol_diff, lo, hi, xtol=1e-14, rtol=1e-14, maxiter=200)
+        else:
+            def sq_err(x):
+                err = vol_diff(float(x[0]))
+                return err * err
+
+            bnds = ((1e-10, None),)
+            results = minimize(sq_err, [init_alpha], method="L-BFGS-B", bounds=bnds, tol=1e-12)
+            alpha = float(results.x[0])
 
         self.alpha = alpha
 
