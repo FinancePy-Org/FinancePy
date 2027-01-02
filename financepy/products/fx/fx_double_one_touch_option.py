@@ -75,9 +75,9 @@ class FXDoubleOneTouchOption(FXOption):
         check_curve_dt(value_dt, domestic_curve)
         check_curve_dt(value_dt, foreign_curve)
 
-        df_d = domestic_curve.df(self.expiry_dt)
-        r_d = domestic_curve.zero_rate_cc(self.expiry_dt)
-        r_f = foreign_curve.zero_rate_cc(self.expiry_dt)
+        df_d = domestic_curve.df(self.expiry_dt) / domestic_curve.df(value_dt)
+        r_d = domestic_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        r_f = foreign_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         # A spot on or beyond either barrier has already touched it: the double
         # no-touch is worthless and the double one-touch pays K at expiry.
@@ -130,9 +130,9 @@ class FXDoubleOneTouchOption(FXOption):
         check_curve_dt(value_dt, domestic_curve)
         check_curve_dt(value_dt, foreign_curve)
 
-        df_d = domestic_curve.df(self.expiry_dt)
-        r_d = domestic_curve.zero_rate_cc(self.expiry_dt)
-        r_f = foreign_curve.zero_rate_cc(self.expiry_dt)
+        df_d = domestic_curve.df(self.expiry_dt) / domestic_curve.df(value_dt)
+        r_d = domestic_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        r_f = foreign_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         num_time_steps = int(t_exp * num_steps_per_year) + 1
 
@@ -174,9 +174,9 @@ class FXDoubleOneTouchOption(FXOption):
         check_curve_dt(value_dt, domestic_curve)
         check_curve_dt(value_dt, foreign_curve)
 
-        df_d = domestic_curve.df(self.expiry_dt)
-        r_d = domestic_curve.zero_rate_cc(self.expiry_dt)
-        r_f = foreign_curve.zero_rate_cc(self.expiry_dt)
+        df_d = domestic_curve.df(self.expiry_dt) / domestic_curve.df(value_dt)
+        r_d = domestic_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        r_f = foreign_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         mu = r_d - r_f
         sigma = model.volatility
@@ -260,9 +260,9 @@ class FXDoubleOneTouchOption(FXOption):
         check_curve_dt(value_dt, domestic_curve)
         check_curve_dt(value_dt, foreign_curve)
 
-        df_d = domestic_curve.df(self.expiry_dt)
-        r_d = domestic_curve.zero_rate_cc(self.expiry_dt)
-        r_f = foreign_curve.zero_rate_cc(self.expiry_dt)
+        df_d = domestic_curve.df(self.expiry_dt) / domestic_curve.df(value_dt)
+        r_d = domestic_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
+        r_f = foreign_curve.fwd_zero_rate_cc(value_dt, self.expiry_dt)
 
         mu = r_d - r_f
         sigma = float(model.volatility)
