@@ -267,13 +267,10 @@ class BondConvertible:
         tconv = (self.start_convert_dt - settle_dt) / G_DAYS_IN_YEAR
         tconv = max(tconv, 0.0)
 
-        discount_factors = []
-        for t in cpn_times:
-            df = discount_curve.df_t(t)
-            discount_factors.append(df)
-
+        # The curve can start before the settlement date
         discount_times = np.array(cpn_times)
-        discount_factors = np.array(discount_factors)
+        discount_factors = discount_curve.df([settle_dt] + self.payment_dts[1:])
+        discount_factors = discount_factors / discount_curve.df(settle_dt)
 
         if test_monotonicity(cpn_times) is False:
             raise FinError("Coupon times not monotonic")

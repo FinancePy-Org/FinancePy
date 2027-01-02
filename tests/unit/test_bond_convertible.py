@@ -9,6 +9,7 @@ from financepy.utils.date import Date
 from financepy.utils.error import FinError
 from financepy.utils.frequency import FrequencyTypes
 from financepy.utils.day_count import DayCountTypes
+from financepy.market.curves.discount_curve import DiscountCurve
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
 
 maturity_dt = Date(15, 3, 2022)
@@ -414,3 +415,38 @@ def test_value_with_day_counts_that_need_the_frequency(accrual_dc_type):
         return convertible.value(today, 120.0, 0.25, [], [], curve, 0.0, 0.40, 5)["cbprice"]
 
     assert price(accrual_dc_type) == pytest.approx(price(DayCountTypes.ACT_365F))
+
+
+def test_value_does_not_depend_on_curve_start():
+    """Two curves with the same forward discount factors from settlement."""
+    settle_dt = Date(1, 7, 2026)
+    maturity_dt = Date(1, 7, 2031)
+    dts = [settle_dt.add_years(i) for i in range(6)]
+    dfs = np.exp(-0.05 * np.array([(dt - settle_dt) / 365.0 for dt in dts]))
+
+    same_day = DiscountCurve(settle_dt, dts[1:], dfs[1:])
+    # The rate is about 1% before settlement and 5% after it
+    early = DiscountCurve(Date(1, 1, 2025), dts, 0.985 * dfs)
+
+    convertible = BondConvertible(
+        maturity_dt,
+        0.04,
+        FrequencyTypes.SEMI_ANNUAL,
+        settle_dt,
+        3.0,
+        [Date(1, 7, 2029)],
+        np.array([110.0]),
+        [Date(1, 7, 2028)],
+        np.array([95.0]),
+        DayCountTypes.ACT_365F,
+    )
+    args = (settle_dt, 30.0, 0.30, [Date(1, 1, 2027)], np.array([0.02]))
+    expected = convertible.value(*args, same_day, 0.02)
+    actual = convertible.value(*args, early, 0.02)
+    for key in expected:
+        assert actual[key] == pytest.approx(expected[key], rel=1e-9), key
+
+    # Without credit risk the bond is worth its discounted cash flows
+    flow_dts = [settle_dt.add_months(6 * i) for i in range(1, 11)]
+    pv = sum(2.0 * same_day.df(dt) for dt in flow_dts) + 100.0 * same_day.df(maturity_dt)
+    assert convertible.value(*args, early, 0.0)["bond"] == pytest.approx(pv, rel=1e-5)
