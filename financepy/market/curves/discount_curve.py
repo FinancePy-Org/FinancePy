@@ -373,17 +373,19 @@ class DiscountCurve:
         if np.any(times < 0):
             raise FinError("Times to maturity cannot be zero or negative.")
 
-        times = np.maximum(times, G_SMALL)
+        # Evaluate t = 0 at a short positive step to avoid float64 cancellation
+        # in 1 - df(t) when t = G_SMALL (1e-10).
+        eval_times = np.where(times == 0.0, 1.0e-6, times)
 
-        dfs = self.df_t(times)
+        dfs = self.df_t(eval_times)
         f = annual_frequency(freq_type)
 
         if freq_type == FrequencyTypes.CONTINUOUS:
-            rates = -np.log(dfs) / times
+            rates = -np.log(dfs) / eval_times
         elif freq_type == FrequencyTypes.SIMPLE_INTEREST:
-            rates = (1.0 / dfs - 1.0) / times
+            rates = (1.0 / dfs - 1.0) / eval_times
         else:
-            rates = (np.power(dfs, -1.0 / (times * f)) - 1.0) * f
+            rates = (np.power(dfs, -1.0 / (eval_times * f)) - 1.0) * f
 
         return float(rates[0]) if scalar_input else rates
 
@@ -771,6 +773,7 @@ class DiscountCurve:
         else:
             raise FinError("Unknown Frequency type")
 
+        dfs = np.where(times == 0.0, 1.0, dfs)
         return np.asarray(dfs, dtype=float)
 
     ###########################################################################

@@ -77,11 +77,12 @@ class PolyDiscountCurve(DiscountCurve):
     def df_t(self, t: Union[float, list, np.ndarray]):
         """Return discount factors for scalar or vector times."""
 
-        times, scalar_input = self._to_time_array(t)
-        times = np.maximum(times, G_SMALL)
+        raw_times, scalar_input = self._to_time_array(t)
+        times = np.maximum(raw_times, G_SMALL)
 
         zero_rates = self.poly_cc_zero_rate(times)
         dfs = np.exp(-zero_rates * times)
+        dfs = np.where(raw_times == 0.0, 1.0, dfs)
 
         if scalar_input:
             return float(dfs[0])

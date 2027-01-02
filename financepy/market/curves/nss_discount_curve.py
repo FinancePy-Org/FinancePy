@@ -76,30 +76,41 @@ class NSSDiscountCurve(DiscountCurve):
         times. This function can return a single zero rate or a vector of zero
         rates. The compounding frequency must be provided."""
 
-        t = np.maximum(times, G_SMALL)
+        times_arr, scalar_input = self._to_time_array(times)
+        t = np.maximum(times_arr, G_SMALL)
 
         theta_1 = t / self._tau_1
         theta_2 = t / self._tau_2
         e_1 = np.exp(-theta_1)
         e_2 = np.exp(-theta_2)
+        factor_1 = np.where(times_arr == 0.0, 1.0, (1.0 - e_1) / theta_1)
+        factor_2 = np.where(times_arr == 0.0, 1.0, (1.0 - e_2) / theta_2)
         zero_rate = self._beta_0
-        zero_rate += self._beta_1 * (1.0 - e_1) / theta_1
-        zero_rate += self._beta_2 * ((1.0 - e_1) / theta_1 - e_1)
-        zero_rate += self._beta_3 * ((1.0 - e_2) / theta_2 - e_2)
-        return zero_rate
+        zero_rate += self._beta_1 * factor_1
+        zero_rate += self._beta_2 * (factor_1 - e_1)
+        zero_rate += self._beta_3 * (factor_2 - e_2)
+
+        if scalar_input:
+            return float(zero_rate[0])
+        else:
+            return zero_rate
 
     ###########################################################################
 
     def df_t(self, t: Union[float, list, np.ndarray]):
         """Return discount factors for scalar or vector times."""
 
-        times, scalar_input = self._to_time_array(t)
-        times = np.maximum(times, G_SMALL)
+        raw_times, scalar_input = self._to_time_array(t)
+        times = np.maximum(raw_times, G_SMALL)
 
         zero_rates = self.nss_cc_zero_rate(times)
         dfs = np.exp(-zero_rates * times)
+        dfs = np.where(raw_times == 0.0, 1.0, dfs)
 
-        return float(dfs[0]) if scalar_input else np.asarray(dfs, dtype=float)
+        if scalar_input:
+            return float(dfs[0])
+        else:
+            return np.asarray(dfs, dtype=float)
 
     ###########################################################################
 
