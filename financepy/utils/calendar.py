@@ -2189,6 +2189,10 @@ class Calendar:
         if m == 5 and d == 17:  # Independence day
             return True
 
+        # Norges Bank stopped NOK settlement on Christmas Eve in 2002.
+        if m == 12 and d == 24 and y >= 2002:
+            return True
+
         if m == 12 and d == 25:  # Xmas
             return True
 
