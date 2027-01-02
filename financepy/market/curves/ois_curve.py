@@ -3,6 +3,7 @@
 ##############################################################################
 
 import copy
+import warnings
 
 import numpy as np
 from scipy import optimize
@@ -499,6 +500,63 @@ class OISCurve(DiscountCurve):
 
     ####################################################################################
 
+    def _solve_last_df(self, objective, df_guess, args=()):
+        """Solve objective(df, *args) = 0 for the discount factor df of the node
+        being added to the curve, and leave the curve set to it.
+
+        The residual is the swap PV per unit of notional, or the error in the
+        discount factor ratio of a deposit or in the forward rate of a future.
+        Its size must not exceed SWAP_TOL.
+
+        The first solve is in df itself. A step can overshoot below zero, where
+        the objective returns a penalty and the solver stops away from the root.
+        If SciPy raises or the residual is too large, the solve is repeated in
+        log(df), where df stays positive.
+        """
+
+        try:
+            df = optimize.newton(
+                objective, x0=df_guess, args=args, tol=SWAP_TOL, maxiter=100
+            )
+
+            # This also sets the last node of the curve to df
+            residual = objective(df, *args)
+
+        except RuntimeError:  # SciPy did not converge
+            residual = np.inf
+
+        if not np.isfinite(residual) or abs(residual) > SWAP_TOL:
+
+            def log_objective(log_df):
+                trial_df = np.exp(log_df)
+                trial_residual = objective(trial_df, *args)
+                return trial_residual
+
+            # The residual decides success, so trial step warnings are noise
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", RuntimeWarning)
+
+                log_df = optimize.newton(
+                    log_objective,
+                    x0=np.log(df_guess),
+                    tol=SWAP_TOL,
+                    maxiter=100,
+                    disp=False,
+                )
+
+                df = np.exp(log_df)
+                residual = objective(df, *args)
+
+        if not np.isfinite(residual) or abs(residual) > SWAP_TOL:
+            raise FinError(
+                f"OIS bootstrap did not converge at {self._times[-1]:.2f} years, "
+                f"residual={residual:.12e}"
+            )
+
+        return df
+
+    ####################################################################################
+
     def _build_curve_using_1d_solver(self, **kwargs):
         """Construct the discount curve using a bootstrap approach. This is
         the non-linear slower method that allows the user to choose a number
@@ -536,9 +594,9 @@ class OISCurve(DiscountCurve):
                     self.set_last_df(df)
                     self.fit(self._times, self._dfs)
                     return self.df(depo.maturity_dt) / self.df(depo.start_dt) - depo.maturity_df()
-                df_mat = optimize.newton(deposit_objective, x0=df_mat,
-                                         tol=SWAP_TOL, maxiter=100)
-                self.set_last_df(df_mat)
+
+                df_mat = self._solve_last_df(deposit_objective, df_mat)
+
             self.fit(self._times, self._dfs)
 
             self._df_dts.append(depo.maturity_dt)
@@ -562,10 +620,8 @@ class OISCurve(DiscountCurve):
                 # The start DF also depends on the new maturity node.
                 self._times = np.append(self._times, t_mat)
                 self._dfs = np.append(self._dfs, df_mat)
-                df_mat = optimize.newton(
-                    _g, x0=df_mat, args=(self, future, target),
-                    tol=SWAP_TOL, maxiter=100)
-                self.set_last_df(df_mat)
+
+                df_mat = self._solve_last_df(_g, df_mat, (self, future, target))
 
             self.fit(self._times, self._dfs)
             self._df_dts.append(future.maturity_dt)
@@ -587,18 +643,8 @@ class OISCurve(DiscountCurve):
                 objective = _f
                 argtuple = (self, self.anchor_dt, swap)
 
-            df_mat = optimize.newton(
-                objective,
-                x0=df_mat,
-                fprime=None,
-                args=argtuple,
-                tol=SWAP_TOL,
-                maxiter=50,
-                fprime2=None,
-                full_output=False,
-            )
+            df_mat = self._solve_last_df(objective, df_mat, argtuple)
 
-            self.set_last_df(df_mat)
             self.fit(self._times, self._dfs)
 
             self._df_dts.append(maturity_dt)
