@@ -8,6 +8,7 @@ from financepy.market.curves.cds_curve import CDSCurve
 from financepy.market.curves.flat_discount_curve import FlatDiscountCurve
 from financepy.products.credit.cds import CDS
 from financepy.products.credit.cds_index_option import CDSIndexOption
+from financepy.utils.calendar import DateGenRuleTypes
 from financepy.utils.date import Date
 from financepy.utils.day_count import DayCount
 from financepy.utils.helpers import times_from_dates
@@ -65,13 +66,33 @@ def test_forward_rpv01_counts_every_coupon_and_the_accrued_premium(expiry_dt, sp
     assert from_pricer == pytest.approx(by_hand, rel=1e-6)
 
 
-def test_accrued_premium_is_not_negative_when_expiry_is_a_coupon_date():
+def test_accrued_premium_when_expiry_is_a_weekend_coupon_date():
 
-    # 20 December 2026 is a Sunday, so the first accrual start is adjusted to the
-    # Monday after expiry. Nothing has accrued, and the pricer must not add a
-    # negative accrual to the forward RPV01.
+    # 20 December 2026 is a Sunday, so that coupon is paid on the Monday after
+    # expiry. It is the first coupon of the forward contract and has accrued
+    # since the previous coupon date.
     expiry_dt = Date(20, 12, 2026)
     option = CDSIndexOption(expiry_dt, maturity_dt, index_cpn, 0.012)
+    contract = option.cds_contract
+    assert contract.accrual_start_dts[0] == Date(21, 9, 2026)
+    assert contract.payment_dts[0] == Date(21, 12, 2026)
+
+    spread = 0.015
+    from_pricer = _forward_rpv01_from_pricer(option, spread)
+    by_hand = _forward_rpv01_by_hand(option, spread)
+    assert from_pricer == pytest.approx(by_hand, rel=1e-6)
+
+
+def test_accrued_premium_is_not_negative_when_expiry_is_a_coupon_date():
+
+    # With FORWARD date generation the schedule starts on expiry. 20 December 2026
+    # is a Sunday, so the first accrual start is adjusted to the Monday after
+    # expiry. Nothing has accrued, and the pricer must not add a negative accrual
+    # to the forward RPV01.
+    expiry_dt = Date(20, 12, 2026)
+    option = CDSIndexOption(
+        expiry_dt, maturity_dt, index_cpn, 0.012, date_gen_rule_type=DateGenRuleTypes.FORWARD
+    )
     contract = option.cds_contract
     assert contract.accrual_start_dts[0] > expiry_dt
 
@@ -93,7 +114,7 @@ def test_anderson_close_to_adjusted_black():
 
     # Both models give the forward the same value (see test_put_call_parity), but not
     # the same distribution around it. Black keeps the RPV01 fixed, and Anderson lets it
-    # fall when the spread rises. The payer values differ by 0.02%, 0.15% and 2.2% at
+    # fall when the spread rises. The payer values differ by 0.02%, 0.06% and 1.8% at
     # these strikes. The last option is out of the money, so all of its value comes from
     # the distribution.
     for strike in [0.008, 0.012, 0.016]:
