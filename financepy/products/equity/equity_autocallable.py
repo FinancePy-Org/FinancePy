@@ -135,12 +135,75 @@ class EquityAutocallable(EquityOption):
         seed: int = 4242,
     ):
         """Value of the note by Monte Carlo, see value_mc. A fixed seed gives
-        the same paths for bumped inputs, so the perturbation Greeks of
-        EquityOption are stable."""
+        the same paths for bumped inputs, which reduces the noise of vega and
+        rho."""
 
         return self.value_mc(
             value_dt, stock_price, discount_curve, dividend_curve, model, num_paths, seed
         ).value
+
+    ###########################################################################
+
+    def delta(
+        self,
+        value_dt: Date,
+        stock_price: float,
+        discount_curve: DiscountCurve,
+        dividend_curve: DiscountCurve,
+        model: Model,
+        **kwargs,
+    ):
+        """Calculate delta with the initial price, which sets the barriers and
+        the repayment, held at stock_price. num_paths and seed are those of
+        value_mc, and more paths reduce the simulation noise. Raises an error
+        when the volatility is close to zero, and so does vanna."""
+
+        # The values from _simulate are smooth in the start, so a small bump
+        # works. It needs double precision.
+        stock_price = float(stock_price)
+        bump = 1.0e-5 * stock_price
+
+        v_dn, v_up = self._simulate(
+            [stock_price - bump, stock_price + bump],
+            value_dt,
+            stock_price,
+            discount_curve,
+            dividend_curve,
+            model,
+            **kwargs,
+        )
+
+        return float(np.mean(v_up - v_dn)) / (2.0 * bump)
+
+    ###########################################################################
+
+    def gamma(
+        self,
+        value_dt: Date,
+        stock_price: float,
+        discount_curve: DiscountCurve,
+        dividend_curve: DiscountCurve,
+        model: Model,
+        **kwargs,
+    ):
+        """Calculate gamma in the same way as delta. Its simulation noise is
+        larger, above all when the first observation date is near. With too few
+        paths, gamma can have the wrong sign."""
+
+        stock_price = float(stock_price)
+        bump = 1.0e-5 * stock_price
+
+        v_dn, v, v_up = self._simulate(
+            [stock_price - bump, stock_price, stock_price + bump],
+            value_dt,
+            stock_price,
+            discount_curve,
+            dividend_curve,
+            model,
+            **kwargs,
+        )
+
+        return float(np.mean(v_up - 2.0 * v + v_dn)) / bump**2
 
     ###########################################################################
 
@@ -175,6 +238,37 @@ class EquityAutocallable(EquityOption):
         and stock_price is the initial price that the barriers refer to.
         """
 
+        (pair_values,) = self._simulate(
+            [stock_price], value_dt, stock_price, discount_curve, dividend_curve, model, num_paths, seed
+        )
+
+        return MCResult(float(np.mean(pair_values)), float(std_err(pair_values)))
+
+    ###########################################################################
+
+    def _simulate(
+        self,
+        starts,
+        value_dt,
+        stock_price,
+        discount_curve,
+        dividend_curve,
+        model,
+        num_paths=200_000,
+        seed=4242,
+    ):
+        """The value of each antithetic pair of paths, one array for each price
+        in starts. The stock starts at that price, while the barriers and the
+        repayment stay relative to stock_price.
+
+        The value of a path jumps at a barrier. If the simulated prices moved
+        with the start, the few paths that jump would decide delta and gamma.
+        So the prices from the first observation date on stay where they are,
+        and each path has a weight instead: the density of its first price for
+        the new start over the density for stock_price. This is the likelihood
+        ratio method. Only the probability of a knock-in before that date is
+        calculated from the new start."""
+
         if not isinstance(value_dt, Date):
             raise FinError("Valuation date is not a Date")
 
@@ -201,20 +295,43 @@ class EquityAutocallable(EquityOption):
         num_obs = len(self.observation_dts)
         z = rng.standard_normal((num_obs, num_half_paths))
 
-        pv_plus = self._path_values(value_dt, stock_price, discount_curve, dividend_curve, sigma, z)
-        pv_minus = self._path_values(value_dt, stock_price, discount_curve, dividend_curve, sigma, -z)
+        sd = sigma * np.sqrt(option_years(value_dt, self.observation_dts[0]))
 
-        pair_values = 0.5 * (pv_plus + pv_minus) * self.notional
+        results = []
 
-        return MCResult(float(np.mean(pair_values)), float(std_err(pair_values)))
+        for start in starts:
+
+            # Move of the start in standard deviations of the first log price
+            shift = np.log(start / stock_price) / sd
+
+            if abs(shift) > 0.1:
+                raise FinError("Volatility is too low for a simulated delta or gamma")
+
+            pair_values = 0.0
+            pair_weights = 0.0
+
+            for normals in (z, -z):
+                weights = np.exp(shift * normals[0])
+                pair_values += weights * self._path_values(
+                    value_dt, start, stock_price, discount_curve, dividend_curve, sigma, normals
+                )
+                pair_weights += weights
+
+            # The weights are the density ratios up to a factor. Dividing by
+            # their mean removes it and most of the noise of the weights.
+            results.append(self.notional * pair_values / np.mean(pair_weights))
+
+        return results
 
     ###########################################################################
 
-    def _path_values(self, value_dt, s0, discount_curve, dividend_curve, sigma, z):
-        """Present value per unit notional of each simulated path."""
+    def _path_values(self, value_dt, start, s0, discount_curve, dividend_curve, sigma, z):
+        """Present value per unit notional of each simulated path. Prices,
+        barriers and repayment are relative to s0. Only the probability of a
+        knock-in before the first date depends on start."""
 
         num_half_paths = z.shape[1]
-        s_prev = np.full(num_half_paths, s0)
+        s_prev = np.full(num_half_paths, start)
         alive = np.ones(num_half_paths, dtype=bool)
         missed = np.zeros(num_half_paths)
         no_knock_in = np.ones(num_half_paths)
@@ -231,7 +348,10 @@ class EquityAutocallable(EquityOption):
             fwd = (dividend_curve.df(dt) / dividend_curve.df(dt_prev)) / (
                 discount_curve.df(dt) / discount_curve.df(dt_prev)
             )
-            s = s_prev * fwd * np.exp(-0.5 * sigma * sigma * t + sigma * np.sqrt(t) * z[i])
+
+            # The first price is drawn as if the stock started at s0, see _simulate
+            s_from = s0 if i == 0 else s_prev
+            s = s_from * fwd * np.exp(-0.5 * sigma * sigma * t + sigma * np.sqrt(t) * z[i])
 
             if knock_in_level is not None and self.knock_in_type == KnockInTypes.CONTINUOUS:
                 below = np.minimum(s_prev, s) <= knock_in_level
