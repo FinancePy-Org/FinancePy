@@ -389,6 +389,98 @@ def test_call_dates_one_day_apart_do_not_change_the_price():
     assert both == pytest.approx(cheaper_only)
 
 
+########################################################################################
+
+
+def test_rolling_tree_delayed_conversion_and_non_flat_curve():
+    """Verify delayed conversion lock-out and multi-interval flat-forward discounting."""
+    t_mat = 5.0
+    cpn_times = np.linspace(0.0, t_mat, 11)
+    cpn_flows = np.full(11, 0.025)
+    cpn_flows[0] = 0.0
+
+    # Non-flat upward-sloping zero curve (multi-segment flat forward rates)
+    zero_rates = np.array([0.02, 0.025, 0.03, 0.035, 0.04, 0.045, 0.048, 0.05, 0.052, 0.054, 0.055])
+    df_values = np.exp(-zero_rates * cpn_times)
+
+    call_times = np.array([2.0, 3.0, 4.0])
+    call_prices = np.array([105.0, 103.0, 101.0])
+    put_times = np.array([3.0, 4.0])
+    put_prices = np.array([95.0, 98.0])
+    div_times = np.array([1.0, 2.0, 3.0, 4.0])
+    div_yields = np.full(4, 0.02)
+
+    # Immediate conversion vs conversion locked out until maturity (no optionality)
+    res_imm = value_convertible(
+        t_mat, 100.0, cpn_times, cpn_flows,
+        call_times, call_prices, put_times, put_prices,
+        2.5, 0.0, 50.0, cpn_times, df_values, div_times, div_yields,
+        0.30, 0.015, 0.40, 100,
+    )
+    res_locked = value_convertible(
+        t_mat, 100.0, cpn_times, cpn_flows,
+        np.array([], dtype=float), np.array([], dtype=float),
+        np.array([], dtype=float), np.array([], dtype=float),
+        2.5, t_mat, 50.0, cpn_times, df_values, div_times, div_yields,
+        0.30, 0.015, 0.40, 100,
+    )
+    res_mid = value_convertible(
+        t_mat, 100.0, cpn_times, cpn_flows,
+        call_times, call_prices, put_times, put_prices,
+        2.5, 2.0, 50.0, cpn_times, df_values, div_times, div_yields,
+        0.30, 0.015, 0.40, 100,
+    )
+
+    res_mid_nocall = value_convertible(
+        t_mat, 100.0, cpn_times, cpn_flows,
+        np.array([], dtype=float), np.array([], dtype=float),
+        put_times, put_prices,
+        2.5, 2.0, 50.0, cpn_times, df_values, div_times, div_yields,
+        0.30, 0.015, 0.40, 100,
+    )
+
+    assert res_imm[0] > res_mid[0]
+    assert res_mid_nocall[0] >= res_locked[0] - 1e-6
+    assert res_imm[1] == pytest.approx(res_locked[1], rel=1e-10)
+
+    # Verify grid interpolator matches _uinterpolate(FLAT_FWD_RATES) to machine precision
+    from financepy.market.curves.interpolator import InterpTypes, _uinterpolate
+    from financepy.models.bond_convertible_bs_tree import _interp_flat_fwd_grid
+
+    grid_times = np.linspace(0.0, t_mat, 501)
+    grid_dfs = np.empty(501, dtype=np.float64)
+    _interp_flat_fwd_grid(grid_times, cpn_times, df_values, grid_dfs)
+    for idx in range(0, 501):
+        expected = _uinterpolate(grid_times[idx], cpn_times, df_values, InterpTypes.FLAT_FWD_RATES.value)
+        assert grid_dfs[idx] == pytest.approx(expected, abs=1e-13)
+
+
+def test_rolling_tree_high_step_count_convergence():
+    """Verify high step counts remain accurate, smooth, and fast."""
+    today = Date(1, 1, 2025)
+    maturity = Date(1, 1, 2030)
+    curve = FlatDiscountCurve(today, 0.04, FrequencyTypes.CONTINUOUS)
+    bond = BondConvertible(
+        maturity, 0.05, FrequencyTypes.SEMI_ANNUAL, today, 2.5,
+        [Date(1, 1, 2027), Date(1, 1, 2028), Date(1, 1, 2029)],
+        np.array([105.0, 103.0, 101.0]),
+        [Date(1, 1, 2028), Date(1, 1, 2029)],
+        np.array([95.0, 98.0]),
+        DayCountTypes.ACT_365F,
+    )
+    div_dts = [Date(1, 1, 2026), Date(1, 1, 2027), Date(1, 1, 2028), Date(1, 1, 2029)]
+    div_yields = np.full(4, 0.02)
+
+    v_200 = bond.value(today, 50.0, 0.30, div_dts, div_yields, curve, 0.015, 0.40, 200)
+    v_500 = bond.value(today, 50.0, 0.30, div_dts, div_yields, curve, 0.015, 0.40, 500)
+
+    assert v_500["cbprice"] == pytest.approx(v_200["cbprice"], abs=0.05)
+    assert v_500["delta"] == pytest.approx(v_200["delta"], abs=0.01)
+    assert v_500["gamma"] == pytest.approx(v_200["gamma"], abs=0.002)
+    assert v_500["bond"] == pytest.approx(v_200["bond"], abs=1e-3)
+
+
+
 @pytest.mark.parametrize(
     "accrual_dc_type", [DayCountTypes.ACT_ACT_ICMA, DayCountTypes.ACT_365L]
 )
