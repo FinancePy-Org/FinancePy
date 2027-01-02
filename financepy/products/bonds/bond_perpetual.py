@@ -9,7 +9,6 @@ from scipy import optimize
 from ...market.curves.discount_curve import DiscountCurve
 from ...products.bonds.bond import (
     YTMCalcType,
-    _validate_price,
     _validate_yield,
     _vectorise_price,
 )
@@ -32,6 +31,20 @@ def _f(ytm, *args):
     convention = args[3]
     px = bond.dirty_price_from_ytm(settle_dt, ytm, convention)
     return px - price
+
+
+def _validate_perpetual_prices(clean_prices: np.ndarray) -> None:
+    """Validate clean prices for a perpetual bond (must be finite and > 0)."""
+    if clean_prices.size == 0:
+        raise FinError("At least one clean price must be provided.")
+
+    for px in clean_prices:
+        if not np.isfinite(px) or px <= 0.0:
+            raise FinError(
+                "Perpetual bond clean price of "
+                + str(px)
+                + " must be finite and strictly positive."
+            )
 
 
 class BondPerpetual(Product):
@@ -268,7 +281,7 @@ class BondPerpetual(Product):
             raise FinError("Settlement date falls before issue date")
 
         clean_prices = _vectorise_price(clean_price)
-        _validate_price(clean_prices[0])
+        _validate_perpetual_prices(clean_prices)
 
         self.accrued_interest(settle_dt, 1.0)
         accrued_amount = self.accrued_int * self.par
@@ -281,16 +294,23 @@ class BondPerpetual(Product):
 
             argtuple = (self, settle_dt, dirty_price, convention)
 
+            low = 1.0e-6
+            while low > 1.0e-12 and _f(low, *argtuple) < 0.0:
+                low *= 0.1
+
+            high = 2.0
+
             try:
                 ytm = optimize.brentq(
                     _f,
-                    a=1e-6,
-                    b=2.0,
+                    a=low,
+                    b=high,
                     args=argtuple,
-                    xtol=1e-8,
+                    xtol=1e-12,
+                    rtol=1e-12,
                     maxiter=100,
                 )
-            except RuntimeError:
+            except (RuntimeError, ValueError):
                 print(f"Warning: YTM calculation did not converge for price {dirty_price}")
                 ytm = np.nan
 
@@ -310,7 +330,7 @@ class BondPerpetual(Product):
             raise FinError("Settlement date falls before issue date")
 
         clean_prices = _vectorise_price(clean_price)
-        _validate_price(clean_prices[0])
+        _validate_perpetual_prices(clean_prices)
 
         current_ys = (self.cpn * self.par) / clean_prices
         if len(current_ys) == 1:

@@ -273,3 +273,57 @@ def test_perpetual_bond_flat_curve_matches_ytm_formula():
         dp_curve = bond.dirty_price_from_discount_curve(settle_dt, curve)
         # On a coupon date the dirty price is the coupon over the yield
         assert dp_curve == pytest.approx(100.0 * 0.05 / 0.04, rel=2e-3), freq_type
+
+
+@pytest.mark.parametrize("settle_dt", [Date(15, 7, 2026), Date(15, 10, 2026)])
+@pytest.mark.parametrize("ytm", [0.015, 0.005])
+def test_perpetual_bond_low_yield_roundtrip_above_300(settle_dt, ytm):
+    issue_dt = Date(15, 1, 1923)
+    bond = BondPerpetual(issue_dt, 0.05, FrequencyTypes.SEMI_ANNUAL)
+
+    cp = bond.clean_price_from_ytm(settle_dt, ytm)
+    assert cp > 300.0
+
+    ytm_calc = bond.yield_to_maturity(settle_dt, cp)
+    assert ytm_calc == pytest.approx(ytm, abs=1e-7)
+
+    cy = bond.current_yield(settle_dt, cp)
+    assert cy == pytest.approx(5.0 / cp, rel=1e-12)
+
+
+@pytest.mark.parametrize("ytm", [1e-7, 0.0001, 1.5])
+def test_perpetual_bond_low_and_high_yield_roundtrip(ytm):
+    issue_dt = Date(15, 1, 1923)
+    bond = BondPerpetual(issue_dt, 0.05, FrequencyTypes.SEMI_ANNUAL)
+    settle_dt = Date(15, 7, 2026)
+
+    cp = bond.clean_price_from_ytm(settle_dt, ytm)
+    ytm_calc = bond.yield_to_maturity(settle_dt, cp)
+    assert ytm_calc == pytest.approx(ytm, rel=1e-5)
+
+
+@pytest.mark.parametrize(
+    "bad_price",
+    [
+        0.0,
+        -10.0,
+        np.nan,
+        np.inf,
+        -np.inf,
+        [100.0, 0.0],
+        [100.0, -10.0],
+        [100.0, np.nan],
+        [100.0, np.inf],
+    ],
+)
+def test_perpetual_bond_invalid_prices_rejected_across_vectors(bad_price):
+    issue_dt = Date(15, 1, 1923)
+    bond = BondPerpetual(issue_dt, 0.05, FrequencyTypes.SEMI_ANNUAL)
+    settle_dt = Date(15, 7, 2026)
+
+    with pytest.raises(FinError):
+        bond.yield_to_maturity(settle_dt, bad_price)
+
+    with pytest.raises(FinError):
+        bond.current_yield(settle_dt, bad_price)
+
