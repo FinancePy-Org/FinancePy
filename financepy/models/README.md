@@ -13,17 +13,18 @@ Also, Numba is used extensively, resulting in code speedups of between x 10 and 
 # Random Numbers and Reproducibility
 A Monte Carlo function that is given a `seed` draws the same random numbers each time, whatever was priced before. A different seed gives different random numbers. Use a whole number between 0 and 2**32 - 1.
 
-There are two exceptions:
+There is one exception:
 * The generator in sobol.py is deterministic, so the seed has no effect on paths drawn from it.
-* The value_mc_numba_parallel function of EquityVanillaOption draws on the worker threads of Numba, which the seed does not reach. With the same seed its value can still change from call to call.
 
 Functions that draw in ordinary Python create their own generator from the seed, for example `np.random.default_rng(seed)`. They never call `np.random.seed` or `random.seed`, so the random numbers of the calling program are not affected. New functions should do the same.
 
 Compiled functions that take a seed call `np.random.seed` or `random.seed`. There these have a different meaning:
 * They set the random state that belongs to Numba. The global state of `np.random` and `random` in Python does not change.
 * Numba keeps this state per thread and shares it between all compiled functions. If your own compiled functions draw from `np.random` or `random`, a compiled pricer called from the same thread can reset their random numbers too. Pass your functions a `np.random.Generator` instead, which the pricers do not touch.
-* The value_mc function of FXDoubleOneTouchOption also seeds the worker threads of Numba, so it can reset the random numbers of your parallel functions from any thread.
+* `FXDoubleOneTouchOption.value_mc` and `EquityVanillaOption.value_mc_numba_parallel` also seed the worker threads of Numba, so they can reset the random numbers of your parallel functions from any thread.
 * A Generator gives different random numbers for the same seed, so changing the pricers to one would change existing prices.
+
+A compiled function with `parallel=True` that draws inside `prange` gets random numbers that depend on how Numba splits the work between threads, so its value can change from call to call with the same seed. `get_gaussian_parallel` in parallel_rng.py draws the paths in blocks of 4,096, each seeded from the seed and its block number, so the random numbers are the same for any number of threads. `EquityVanillaOption.value_mc_numba_parallel` uses it; its value and standard error agree to rounding for different numbers of threads, since the sums of the parallel loops depend on how the paths are split. The block seeds of a call are all different, but distinct seeds of Numba's Mersenne Twister do not make provably independent streams. The docstring of parallel_rng.py explains this.
 
 # Generic Arbitrage-Free Models
 There are the following arbitrage-free models:

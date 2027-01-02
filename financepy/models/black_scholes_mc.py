@@ -24,6 +24,7 @@ import numpy as np
 from numba import njit, prange
 from ..utils.global_types import OptionTypes
 from ..models.sobol import get_gaussian_sobol
+from ..models.parallel_rng import get_gaussian_parallel
 from ..utils.stats import std_err
 from ..utils.error import FinError
 
@@ -465,6 +466,13 @@ def value_mc_numba_parallel(
 ) -> tuple[float, float]:
     """Black-Scholes Monte Carlo valuation using Numba parallelisation.
 
+    The random numbers come from get_gaussian_parallel in parallel_rng.py,
+    which draws them in seeded blocks on the worker threads of Numba, so they
+    are the same for any number of threads. The value and standard error are
+    the same on every call with the same seed and number of threads, and agree
+    to rounding for different numbers of threads, because the sums of the
+    parallel loops depend on how the paths are split between the threads.
+
     Returns
     -------
     tuple[float, float]
@@ -483,8 +491,6 @@ def value_mc_numba_parallel(
     if t == 0.0:
         return value_at_expiry(s, k, opt_type)
 
-    np.random.seed(seed)
-
     mu = r - q
     v2 = v**2
     v_sqrt_t = v * np.sqrt(t)
@@ -492,7 +498,7 @@ def value_mc_numba_parallel(
     if use_sobol == 1:
         g = get_gaussian_sobol(num_paths, 1)[:, 0]
     else:
-        g = np.random.standard_normal(num_paths)
+        g = get_gaussian_parallel(num_paths, 1, seed)[:, 0]
 
     ss = s * np.exp((mu - v2 / 2.0) * t)
 

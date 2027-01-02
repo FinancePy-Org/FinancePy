@@ -2,6 +2,7 @@ import random
 import subprocess
 import sys
 
+import numba
 import numpy as np
 import pytest
 
@@ -18,6 +19,7 @@ from financepy.models.heston import Heston
 from financepy.models.lmm_mc import lmm_simulate_fwds_1f
 from financepy.models.lmm_mc import lmm_simulate_fwds_mf
 from financepy.models.lmm_mc import lmm_simulate_fwds_nf
+from financepy.models.parallel_rng import PARALLEL_BLOCK_SIZE
 from financepy.models.process_simulator import CIRNumericalSchemeTypes
 from financepy.models.process_simulator import HestonNumericalSchemeTypes
 from financepy.models.process_simulator import ProcessSimulator, ProcessTypes
@@ -274,6 +276,7 @@ COMPILED_PRICERS = {
     "vanilla": lambda seed: VANILLA.value_mc(*MARKET, 200, seed),
     "vanilla_numpy_only": lambda seed: VANILLA.value_mc_numpy_only(*MARKET, 200, seed),
     "vanilla_numpy_numba": lambda seed: VANILLA.value_mc_numpy_numba(*MARKET, 200, seed),
+    "vanilla_numba_parallel": lambda seed: VANILLA.value_mc_numba_parallel(*MARKET, 200, seed),
     "asian": lambda seed: ASIAN.value_mc(*MARKET, 200, seed),
     "asian_fast": lambda seed: ASIAN.value_mc_fast(*MARKET, 200, seed),
     "asian_fast_cv": lambda seed: ASIAN.value_mc_fast_cv(*MARKET, 200, seed),
@@ -380,3 +383,27 @@ assert random.random() == random.Random(98765).random()
 """
     result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
+
+
+def test_value_mc_numba_parallel_reproducible_across_calls_and_threads():
+    orig_threads = numba.get_num_threads()
+    thread_counts = sorted({1, min(2, orig_threads), orig_threads})
+    num_paths = 2 * PARALLEL_BLOCK_SIZE + 123
+    try:
+        results = []
+        for n_threads in thread_counts:
+            numba.set_num_threads(n_threads)
+            res1 = VANILLA.value_mc_numba_parallel(*MARKET, num_paths, 42)
+            res2 = VANILLA.value_mc_numba_parallel(*MARKET, num_paths, 42)
+            assert res1.value == res2.value
+            assert res1.std_err == res2.std_err
+            results.append(res1)
+
+        alt = VANILLA.value_mc_numba_parallel(*MARKET, num_paths, 99)
+    finally:
+        numba.set_num_threads(orig_threads)
+
+    assert alt.value != results[0].value
+    for res in results[1:]:
+        assert res.value == pytest.approx(results[0].value, rel=1e-12, abs=0.0)
+        assert res.std_err == pytest.approx(results[0].std_err, rel=1e-12, abs=0.0)
