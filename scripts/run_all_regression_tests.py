@@ -3,7 +3,7 @@
 ########################################################################################
 
 from financepy.utils.error import FinError
-from financepy.utils.date_format import DateFormatTypes, set_date_format
+from financepy.utils.date_format import DateFormatTypes, get_date_format, set_date_format
 import financepy
 import glob
 import sys
@@ -21,8 +21,6 @@ print("They are mainly used for local development work.")
 print("")
 print("FinancePy imported successfully from:", financepy.__file__)
 print()
-
-set_date_format(DateFormatTypes.UK_LONG)
 
 ###############################################################################
 
@@ -57,7 +55,10 @@ def main(start_index=0, end_index=None):
 
         start_time = time.perf_counter()
 
+        # Each module runs its tests on import and may change the global format.
+        previous_format = get_date_format()
         try:
+            set_date_format(DateFormatTypes.UK_LONG)
             module = __import__(module_name)
 
             num_errors = getattr(module.test_cases, "_global_num_errors", 0)
@@ -86,6 +87,8 @@ def main(start_index=0, end_index=None):
             timings.append((module_name, elapsed))
             print(f"Unexpected {type(e).__name__}: {e} (TIME: {elapsed:6.3f} s)")
             traceback.print_exc()
+        finally:
+            set_date_format(previous_format)
 
 
 if __name__ == "__main__":

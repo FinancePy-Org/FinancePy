@@ -10,6 +10,7 @@ import add_fp_to_path
 
 from financepy.utils.global_types import SwapTypes
 from financepy.utils.date import Date
+from financepy.utils.date_format import DateFormatTypes, set_date_format
 from financepy.utils.day_count import DayCountTypes
 from financepy.utils.frequency import FrequencyTypes
 from financepy.utils.calendar import CalendarTypes
@@ -78,6 +79,7 @@ def test_cds_fast_approximation():
 
 def test_cds_curve_repricing():
 
+    set_date_format(DateFormatTypes.US_LONG)
     value_dt = Date(20, 6, 2018)
     recovery_rate = 0.40
 
@@ -583,6 +585,7 @@ def build_full_issuer_curve2(mkt_spd_bump, ir_bump):
 
 def test_dirty_price_cds_model_check():
 
+    set_date_format(DateFormatTypes.US_LONG)
     test_cases.print("Example", "MARKIT CHECK 19 Aug 2020")
 
     libor_curve, issuer_curve = build_full_issuer_curve2(0.0, 0.0)
@@ -660,6 +663,7 @@ def test_dirty_price_cds_model_check():
 
 def test_cds_date_generation():
 
+    set_date_format(DateFormatTypes.US_LONG)
     # This is the 10 year contract at an off market cpn
     maturity_dt = Date(20, 6, 2029)
     cds_cpn = 0.0100
