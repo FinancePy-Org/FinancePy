@@ -139,9 +139,9 @@ class FXBarrierOption(FXOption):
         spot_dt = fx_spot_date(self.currency_pair, value_dt)
         delivery_dt = fx_spot_date(self.currency_pair, self.expiry_dt)
 
-        domestic_df = domestic_curve.df(delivery_dt)
+        domestic_df = domestic_curve.df(delivery_dt) / domestic_curve.df(value_dt)
         fwd_over_spot = (foreign_curve.df(delivery_dt) / foreign_curve.df(spot_dt)) / (
-            domestic_df / domestic_curve.df(spot_dt)
+            domestic_curve.df(delivery_dt) / domestic_curve.df(spot_dt)
         )
 
         return domestic_df, domestic_df * fwd_over_spot

@@ -132,20 +132,16 @@ class FXDigitalOption:
         if np.any(t_del < 0.0):
             raise FinError("Option time to maturity is less than zero.")
 
-        t_del = np.maximum(t_del, 1e-10)
-        t_spot = option_years(value_dt, spot_dt)
-
         # Today's spot rate settles on the spot date, so the forward to delivery
         # grows from the spot date. The payment is discounted from delivery.
-        dom_df = domestic_curve.df_t(t_del)
-        dom_fwd_df = dom_df / domestic_curve.df_t(t_spot)
-        for_fwd_df = foreign_curve.df_t(t_del) / foreign_curve.df_t(t_spot)
+        dom_df = domestic_curve.df(self.delivery_dt) / domestic_curve.df(value_dt)
+        dom_fwd_df = domestic_curve.df(self.delivery_dt) / domestic_curve.df(spot_dt)
+        for_fwd_df = foreign_curve.df(self.delivery_dt) / foreign_curve.df(spot_dt)
 
         if not isinstance(model, BlackScholes):
             raise FinError("Model must be BlackScholes.")
 
-        # The time floor above is only for curve evaluation; at expiry the
-        # event is determined by spot, with no forward drift.
+        # At expiry the event is determined by spot, with no forward drift.
         if t_exp == 0.0:
             f = spot_fx_rate
         else:
@@ -218,8 +214,6 @@ class FXDigitalOption:
 
         spot_dt = value_dt.add_weekdays(self.spot_days)
 
-        t_spot = option_years(value_dt, spot_dt)
-        t_del = option_years(value_dt, self.delivery_dt)
         t_exp = option_years(value_dt, self.expiry_dt)
 
         # ------------------------------------------------------------------
@@ -230,9 +224,9 @@ class FXDigitalOption:
 
         # As in value(): the forward grows from the spot date to delivery and
         # the payment is discounted from delivery.
-        dom_df = domestic_curve.df_t(t_del)
-        dom_fwd_df = dom_df / domestic_curve.df_t(t_spot)
-        for_fwd_df = foreign_curve.df_t(t_del) / foreign_curve.df_t(t_spot)
+        dom_df = domestic_curve.df(self.delivery_dt) / domestic_curve.df(value_dt)
+        dom_fwd_df = domestic_curve.df(self.delivery_dt) / domestic_curve.df(spot_dt)
+        for_fwd_df = foreign_curve.df(self.delivery_dt) / foreign_curve.df(spot_dt)
 
         if t_exp == 0.0:
             f = spot_fx_rate

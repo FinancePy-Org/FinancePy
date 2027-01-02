@@ -15,6 +15,7 @@ from ...models.bs_european_analytic import european_value
 from ...market.curves.discount_curve import DiscountCurve
 from ...utils.valuation_log import log_value
 
+from ...utils.check_values import check_curve_dt
 from ...utils.helpers import check_argument_types
 
 ########################################################################################
@@ -74,8 +75,7 @@ class FinFXVarianceSwap:
         if value_dt > self.maturity_dt:
             raise FinError("Valuation date after maturity date.")
 
-        if libor_curve.anchor_dt != value_dt:
-            raise FinError("Domestic Curve valuation date not same as option value date")
+        check_curve_dt(value_dt, libor_curve)
 
         t1 = (value_dt - self.effective_dt) / G_DAYS_IN_YEAR
         t2 = (self.maturity_dt - self.effective_dt) / G_DAYS_IN_YEAR
@@ -87,7 +87,7 @@ class FinFXVarianceSwap:
         if not self.pay_strike_flag:
             payoff = -payoff
 
-        df = libor_curve.df(self.maturity_dt)
+        df = libor_curve.df(self.maturity_dt) / libor_curve.df(value_dt)
         v = payoff * self.notional * df
         return v
 
@@ -147,8 +147,8 @@ class FinFXVarianceSwap:
         if t_mat <= 0.0:
             raise FinError("Valuation date must be before maturity date.")
 
-        r = discount_curve.zero_rate_cc(self.maturity_dt)
-        q = dividend_curve.zero_rate_cc(self.maturity_dt)
+        r = discount_curve.fwd_zero_rate_cc(value_dt, self.maturity_dt)
+        q = dividend_curve.fwd_zero_rate_cc(value_dt, self.maturity_dt)
 
         s0 = stock_price
         g = np.exp((r - q) * t_mat)
