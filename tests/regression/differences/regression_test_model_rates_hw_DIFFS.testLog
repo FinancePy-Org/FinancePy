@@ -12,5 +12,5 @@ ERROR: Mismatch in headers. Rerun!
 ERROR: Mismatch in headers. Rerun! 
 ERROR: Mismatch in headers. Rerun! 
 ERROR: Mismatch in headers. Rerun! 
-Analysis of  regression_test_model_rates_hw  completed with  0  errors and  4  warnings. 
-NUM LINES: 23 ====> ERRORS: 0  WARNINGS: 4 
+Analysis of  regression_test_model_rates_hw  completed with  0  errors and  3  warnings. 
+NUM LINES: 23 ====> ERRORS: 0  WARNINGS: 3 

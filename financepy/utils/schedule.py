@@ -54,8 +54,8 @@ class Schedule:
         the unadjusted dates will fall on the 30 if a 30 is a previous date.
         - If the EOM flag is false and the start date is 28 Feb then all
         unadjusted dates will fall on the 28th.
-        - If the EOM flag is false and the start date is 28 Feb then all
-        unadjusted dates will fall on their respective EOM.
+        - If the EOM flag is true, generated intermediate dates roll to
+          calendar month-end before business day adjustment.
 
         We then adjust all of the flow dates if they fall on a weekend or
         holiday according to the calendar specified. These dates are adjusted
@@ -67,10 +67,11 @@ class Schedule:
         the trade confirm. However, it is adjusted in a CDS contract as
         standard.
 
-        Inputs first_dt and next_to_last_dt are for managing long payment
-        stubs at the start and end of the swap but *have not yet been
-        implemented*. All stubs are currently short, either at the start or
-        end of swap."""
+        Optional first_dt and next_to_last_dt specify the first and
+        penultimate coupon dates. Forward generation rolls from first_dt
+        or the effective date. Backward generation rolls from next_to_last_dt
+        or the unadjusted termination date. Explicit dates are subject to
+        the usual business day adjustment."""
 
         check_argument_types(self.__init__, locals())
 
@@ -161,21 +162,17 @@ class Schedule:
 
         if self._first_dt_given or self._next_to_last_dt_given:
 
-            # The anchors fix the coupon grid: first_dt is the end of the
-            # front stub and next_to_last_dt is the start of the back stub.
-            # Build the regular dates forward from first_dt (or the effective
-            # date) and stop at the last anchor.
+            # Explicit coupon dates bound the regular schedule.
             start_anchor = self.first_dt
             end_anchor = self.next_to_last_dt
 
-            backward = (
-                self.date_gen_rule_type == DateGenRuleTypes.BACKWARD
-                and not self._first_dt_given
-            )
+            if start_anchor > end_anchor:
+                raise FinError(
+                    "First coupon date must not be after the penultimate coupon date."
+                )
 
-            if backward:
-                # Only next_to_last_dt is given: step back from it so the
-                # front stub is the only other irregular period.
+            if self.date_gen_rule_type == DateGenRuleTypes.BACKWARD:
+                # Roll back from the penultimate coupon or contractual termination.
                 dts = [end_anchor]
                 flow_num = 1
 
@@ -190,6 +187,9 @@ class Schedule:
 
                     dts.insert(0, prev_dt)
                     flow_num += 1
+
+                if self._first_dt_given and dts[0] != start_anchor:
+                    dts.insert(0, start_anchor)
             else:
                 dts = [start_anchor]
                 flow_num = 1
@@ -306,15 +306,16 @@ class Schedule:
         # monotonic - this should never happen but ...
         #######################################################################
 
-        if len(self.adjusted_dts) < 2:
-            raise FinError("Schedule has fewer than two dates.")
-
         deduped = [self.adjusted_dts[0]]
         for dt in self.adjusted_dts[1:]:
+            if dt < deduped[-1]:
+                raise FinError("Dates are not monotonic")
             if dt != deduped[-1]:
-                if dt < deduped[-1]:
-                    raise FinError("Dates are not monotonic")
                 deduped.append(dt)
+
+        if len(deduped) < 2:
+            raise FinError("Schedule has fewer than two dates.")
+
         self.adjusted_dts = deduped
 
         #######################################################################

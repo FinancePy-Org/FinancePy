@@ -1,4 +1,3 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_cds_tranche 
-Row#  30  WARNING: Calculation time has changed by 62.59  percent. 
 Analysis of  regression_test_cds_tranche  completed with  0  errors and  70  warnings. 
 NUM LINES: 90 ====> ERRORS: 0  WARNINGS: 70 

@@ -1,3 +1,25 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_cds_basket 
+Row#  37  WARNING: Calculation time has changed by 51.05  percent. 
+Row#  40  WARNING: Calculation time has changed by 79.45  percent. 
+Row#  41  WARNING: Calculation time has changed by 77.86  percent. 
+Row#  42  WARNING: Calculation time has changed by 75.90  percent. 
+Row#  43  WARNING: Calculation time has changed by 54.08  percent. 
+Row#  44  WARNING: Calculation time has changed by 106.53  percent. 
+Row#  45  WARNING: Calculation time has changed by 65.12  percent. 
+Row#  46  WARNING: Calculation time has changed by 84.08  percent. 
+Row#  47  WARNING: Calculation time has changed by 84.56  percent. 
+Row#  49  WARNING: Calculation time has changed by 69.25  percent. 
+Row#  50  WARNING: Calculation time has changed by 80.36  percent. 
+Row#  51  WARNING: Calculation time has changed by 62.80  percent. 
+Row#  52  WARNING: Calculation time has changed by 70.43  percent. 
+Row#  53  WARNING: Calculation time has changed by 86.00  percent. 
+Row#  54  WARNING: Calculation time has changed by 61.76  percent. 
+Row#  55  WARNING: Calculation time has changed by 95.47  percent. 
+Row#  56  WARNING: Calculation time has changed by 72.63  percent. 
+Row#  61  WARNING: Calculation time has changed by 59.65  percent. 
+Row#  62  WARNING: Calculation time has changed by 58.89  percent. 
+Row#  66  WARNING: Calculation time has changed by 69.77  percent. 
+Row#  67  WARNING: Calculation time has changed by 63.81  percent. 
+Row#  68  WARNING: Calculation time has changed by 70.98  percent. 
 Analysis of  regression_test_cds_basket  completed with  0  errors and  50  warnings. 
 NUM LINES: 71 ====> ERRORS: 0  WARNINGS: 50 
