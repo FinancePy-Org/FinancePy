@@ -39,7 +39,9 @@ class FXBarrierOption(FXOption):
         notional: float = 1.0,
     ) -> None:
         """Create FX Barrier option product. This is an option that cancels if
-        the FX rate crosses a barrier during the life of the option."""
+        the FX rate crosses a barrier during the life of the option. The
+        notional can be in either currency of the pair. A domestic notional is
+        converted to foreign currency units at the strike."""
 
         check_argument_types(self.__init__, locals())
 
@@ -48,11 +50,29 @@ class FXBarrierOption(FXOption):
         self.expiry_dt = expiry_dt
         self.strike_fx_rate = float(strike_fx_rate)
         self.currency_pair = currency_pair
+
+        self.for_name = self.currency_pair[0:3]
+        self.dom_name = self.currency_pair[3:6]
+
+        if notional_currency not in (self.for_name, self.dom_name):
+            raise FinError("Notional currency not in currency pair.")
+
         self.barrier_type = barrier_type
         self.barrier_level = float(barrier_level)
         self.num_obs_per_year = int(num_obs_per_year)
         self.notional = notional
         self.notional_currency = notional_currency
+
+    ##########################################################################
+
+    def _foreign_notional(self) -> float:
+        """Notional in units of foreign currency. The model values an option
+        on one unit of foreign currency."""
+
+        if self.notional_currency == self.dom_name:
+            return self.notional / self.strike_fx_rate
+
+        return self.notional
 
     ##########################################################################
 
@@ -94,7 +114,7 @@ class FXBarrierOption(FXOption):
             self.num_obs_per_year,
         )
 
-        values = values * self.notional
+        values = values * self._foreign_notional()
 
         if np.isscalar(spot_fx_rate):
             return float(values)
@@ -181,7 +201,7 @@ class FXBarrierOption(FXOption):
             seed,
         )
 
-        value = value * self.notional
+        value = value * self._foreign_notional()
 
         return value
 

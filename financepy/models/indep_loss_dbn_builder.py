@@ -123,23 +123,25 @@ def indep_loss_dbn_hetero_adj_binomial(
 @njit(float64(float64[:]), fastmath=True, cache=True)
 def portfolio_gcd(actual_losses: Sequence[float]) -> float:
     """GCD of loss amounts rounded to a grid of 1e-6."""
-    scaling = 1000000
+    scaling = 1_000_000
     temp = 0
-    for i in range(len(actual_losses)):
-        num2 = int(round(abs(actual_losses[i]) * scaling))
+    for i_credit in range(len(actual_losses)):
+        
+        num2 = int(round(abs(actual_losses[i_credit]) * scaling))
+        
         if num2 != 0:
             if temp == 0:
                 temp = num2
             else:
                 temp = pair_gcd(temp, num2)
-    return float(temp / scaling)
+    return temp / scaling
 
 
 ########################################################################################
 
 
 @njit(float64[:](int64, float64[:], float64[:]), fastmath=True, cache=True)
-def indep_loss_dbn_recursion_gcd(
+def indep_loss_dbn_recursion_gcd_old(
     num_credits: int, cond_default_probs: Sequence[float], loss_units: Sequence[float]
 ) -> np.ndarray:
     """Exact independent loss recursion on a non-negative integer grid."""
@@ -184,3 +186,58 @@ def indep_loss_dbn_recursion_gcd(
         max_loss = new_max
 
     return dbn
+
+########################################################################################
+
+
+@njit(float64[:](int64, float64[:], float64[:]),
+      fastmath=True, cache=True)
+def indep_loss_dbn_recursion_gcd(
+    num_credits: int,
+    cond_default_probs: np.ndarray,
+    loss_units: np.ndarray,
+) -> np.ndarray:
+    """
+    Calculate the conditional portfolio loss distribution
+    using the Andersen-Sidenius-Basu recursion.
+
+    Loss amounts must be expressed as non-negative integer
+    multiples of a common loss unit.
+
+    The default events are assumed to be conditionally
+    independent.
+    """
+
+    max_loss = 0
+
+    for i in range(num_credits):
+        max_loss += int(round(loss_units[i]))
+
+    loss_dbn = np.zeros(max_loss + 1)
+    loss_dbn[0] = 1.0
+
+    current_max_loss = 0
+
+    for i in range(num_credits):
+
+        p = cond_default_probs[i]
+        n = int(round(loss_units[i]))
+
+        if n == 0:
+            continue
+
+        current_max_loss += n
+
+        # Update backwards to avoid overwriting the
+        # previous portfolio loss distribution.
+
+        for k in range(current_max_loss, n - 1, -1):
+            loss_dbn[k] = (
+                loss_dbn[k] * (1.0 - p)
+                + loss_dbn[k - n] * p
+            )
+
+        for k in range(n):
+            loss_dbn[k] *= 1.0 - p
+
+    return loss_dbn

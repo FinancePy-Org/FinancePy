@@ -5,7 +5,7 @@ import numpy as np
 from financepy.utils.date import Date
 from financepy.utils.math import corr_matrix_generator
 from financepy.products.credit.cds_basket import CDSBasket
-from financepy.products.credit.cds_index_portfolio import CDSIndexPortfolio
+from financepy.products.credit.cds_portfolio import CDSPortfolio
 
 from .helpers import build_ibor_curve
 from .helpers import load_hetero_spread_curves
@@ -18,7 +18,7 @@ libor_curve = build_ibor_curve(trade_dt)
 
 basket_maturity = Date(20, 12, 2011)
 
-cds_index = CDSIndexPortfolio()
+cds_index = CDSPortfolio()
 
 num_credits = 5
 issuer_curves = load_hetero_spread_curves(value_dt, libor_curve)

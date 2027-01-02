@@ -5,7 +5,7 @@ from os.path import dirname, join
 from financepy.utils.date import Date
 from financepy.market.curves.cds_curve import CDSCurve
 from financepy.products.credit.cds import CDS
-from financepy.products.credit.cds_index_portfolio import CDSIndexPortfolio
+from financepy.products.credit.cds_portfolio import CDSPortfolio
 
 from .helpers import build_ibor_curve
 
@@ -55,7 +55,7 @@ def test_perform_cds_index_hazard_rate_adjustment():
         issuer_curves.append(issuer_curve)
 
     # Now determine the average spread of the index
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     avg_spd_3yr = (
         cds_index.average_spread(
@@ -92,7 +92,7 @@ def test_perform_cds_index_hazard_rate_adjustment():
 
     # Now determine the intrinsic spread of the index to the same maturity dates
     # As the single name CDS contracts
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     intrinsic_spd_3yr = (
         cds_index.intrinsic_spread(

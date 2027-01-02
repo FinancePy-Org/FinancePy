@@ -341,6 +341,58 @@ option depending on whether the option is a call or a put.</div>
 
 <div class="member">
 
+<h4>delta</h4>
+
+
+<div class="signature">
+
+<code>
+delta(
+    self,
+    value_dt: Date,
+    stock_price: float,
+    discount_curve: DiscountCurve,
+    dividend_curve: DiscountCurve,
+    model: Model,
+    stock_min_max: float,
+)
+</code>
+
+</div>
+
+
+<div class="docstring">Option delta, also defined when the spot is at the running extreme.</div>
+
+</div>
+
+<div class="member">
+
+<h4>gamma</h4>
+
+
+<div class="signature">
+
+<code>
+gamma(
+    self,
+    value_dt: Date,
+    stock_price: float,
+    discount_curve: DiscountCurve,
+    dividend_curve: DiscountCurve,
+    model: Model,
+    stock_min_max: float,
+)
+</code>
+
+</div>
+
+
+<div class="docstring">Option gamma, also defined when the spot is at the running extreme.</div>
+
+</div>
+
+<div class="member">
+
 <h4>value_mc</h4>
 
 

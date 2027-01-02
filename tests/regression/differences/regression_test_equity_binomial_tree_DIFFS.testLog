@@ -1,12 +1,3 @@
 EXAMINING CHANGES IN NEW OUTPUT AND GOLDEN FOR Module: regression_test_equity_binomial_tree 
-Row#  5  WARNING: Calculation time has changed by 73.72  percent. 
-Row#  6  WARNING: Calculation time has changed by 81.74  percent. 
-Row#  10  WARNING: Calculation time has changed by 103.04  percent. 
-Row#  11  WARNING: Calculation time has changed by 72.15  percent. 
-Row#  12  WARNING: Calculation time has changed by 55.45  percent. 
-Row#  17  WARNING: Calculation time has changed by 55.55  percent. 
-Row#  19  WARNING: Calculation time has changed by 55.10  percent. 
-Row#  22  WARNING: Calculation time has changed by 59.01  percent. 
-Row#  23  WARNING: Calculation time has changed by 62.44  percent. 
 Analysis of  regression_test_equity_binomial_tree  completed with  0  errors and  12  warnings. 
 NUM LINES: 25 ====> ERRORS: 0  WARNINGS: 12 

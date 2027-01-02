@@ -332,6 +332,7 @@ financepy.utils.bond_market
 <div><code>NEW_ZEALAND</code> = <code>35</code></div>
 <div><code>NORWAY</code> = <code>36</code></div>
 <div><code>SOUTH_AFRICA</code> = <code>37</code></div>
+<div><code>CANADA</code> = <code>38</code></div>
 </div>
 
 </section>
@@ -350,9 +351,10 @@ get_bond_market_conventions(
 
 </div>
 
-<div class="docstring">Returns the day count convention for accrued interest, the frequency
-and the number of days from trade date to settlement date.
-This is for Treasury markets. And for secondary bond markets.</div>
+<div class="docstring">Return the conventions for fixed-rate government bonds in the domestic
+secondary market of a given country as a tuple:
+(accrual day count, coupon frequency, settlement days,
+ ex-dividend days, calendar type).</div>
 
 </div>
 

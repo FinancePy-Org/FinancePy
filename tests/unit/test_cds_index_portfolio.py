@@ -5,7 +5,7 @@ import os
 from financepy.utils.date import Date
 from financepy.market.curves.cds_curve import CDSCurve
 from financepy.products.credit.cds import CDS
-from financepy.products.credit.cds_index_portfolio import CDSIndexPortfolio
+from financepy.products.credit.cds_portfolio import CDSPortfolio
 from financepy.utils.day_count import DayCountTypes
 from financepy.utils.frequency import FrequencyTypes
 from financepy.utils.global_vars import CLEAN
@@ -15,7 +15,7 @@ from .helpers import build_ibor_curve
 ########################################################################################
 
 
-def test_cds_index_portfolio():
+def test_cds_portfolio():
 
     trade_dt = Date(1, 8, 2007)
     step_in_dt = trade_dt.add_days(1)
@@ -58,7 +58,7 @@ def test_cds_index_portfolio():
         issuer_curves.append(issuer_curve)
 
     # Now determine the average spread of the index
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     avg_spd_3yr = (
         cds_index.average_spread(
@@ -95,7 +95,7 @@ def test_cds_index_portfolio():
 
     # Now determine the intrinsic spread of the index to the same maturity
     # dates. As the single name CDS contracts
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     intrinsic_spd_3yr = (
         cds_index.intrinsic_spread(
@@ -131,7 +131,7 @@ def test_cds_index_portfolio():
     assert round(intrinsic_spd_10yr, 3) == 61.409
 
 
-def test_cds_index_portfolio_spreads_use_curve_recovery():
+def test_cds_portfolio_spreads_use_curve_recovery():
 
     # The par spread of a CDS on a curve calibrated from a quote at that CDS's
     # maturity must reproduce the quote. When the curve is calibrated with a
@@ -153,7 +153,7 @@ def test_cds_index_portfolio_spreads_use_curve_recovery():
     )
     issuer_curves = [issuer_curve, issuer_curve, issuer_curve]
 
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     avg_spd = cds_index.average_spread(
         value_dt, step_in_dt, maturity_5yr, issuer_curves
@@ -174,7 +174,7 @@ def test_cds_index_portfolio_spreads_use_curve_recovery():
     assert round(max_spd * 10000.0, 4) == 100.0
 
 
-def test_cds_index_portfolio_intrinsic_spread_uses_curve_recovery():
+def test_cds_portfolio_intrinsic_spread_uses_curve_recovery():
 
     # For identical issuer curves each protection leg over its risky PV01 is
     # that issuer's par spread, so the intrinsic spread must reproduce the
@@ -195,7 +195,7 @@ def test_cds_index_portfolio_intrinsic_spread_uses_curve_recovery():
     )
     issuer_curves = [issuer_curve, issuer_curve, issuer_curve]
 
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     intrinsic_spd = cds_index.intrinsic_spread(
         value_dt, step_in_dt, maturity_5yr, issuer_curves
@@ -204,7 +204,7 @@ def test_cds_index_portfolio_intrinsic_spread_uses_curve_recovery():
     assert round(intrinsic_spd * 10000.0, 4) == 100.0
 
 
-def test_cds_index_portfolio_uses_its_conventions():
+def test_cds_portfolio_uses_its_conventions():
 
     # A portfolio of semi-annual ACT/365F contracts, on curves calibrated to
     # semi-annual ACT/365F quotes, must reproduce those quotes.
@@ -226,7 +226,7 @@ def test_cds_index_portfolio_uses_its_conventions():
     issuer_curve = CDSCurve(value_dt, [cds_5yr], libor_curve, 0.40)
     issuer_curves = [issuer_curve, issuer_curve]
 
-    cds_index = CDSIndexPortfolio(freq_type=freq_type, accrual_dc_type=dc_type)
+    cds_index = CDSPortfolio(freq_type=freq_type, accrual_dc_type=dc_type)
     args = (value_dt, step_in_dt, maturity_5yr, issuer_curves)
 
     rpv01 = cds_5yr.rpv01(value_dt, issuer_curve)[CLEAN]

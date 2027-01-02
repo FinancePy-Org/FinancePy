@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="utf-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+>
+
+<title>ibor swap cva - FinancePy</title>
+
+
+<style>
+
+:root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #172033;
+    --muted: #667085;
+    --border: #e3e8ef;
+    --primary: #3157a4;
+    --primary-dark: #243f78;
+    --primary-soft: #eef3ff;
+    --accent: #0f766e;
+    --code-bg: #f4f7fb;
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.05);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.6;
+}
+
+header {
+    background: linear-gradient(135deg, #172554 0%, #274690 100%);
+    color: white;
+    padding: 26px max(32px, calc((100vw - 1180px) / 2));
+    border-bottom: 1px solid rgba(255,255,255,.12);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+}
+
+header p {
+    margin: 5px 0 0;
+    color: #dbe5ff;
+    font-size: 14px;
+}
+
+main {
+    max-width: 1180px;
+    margin: 28px auto 56px;
+    padding: 38px 48px 72px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+nav {
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 14px;
+}
+
+nav a, a {
+    color: var(--primary);
+    text-decoration: none;
+}
+
+a:hover { text-decoration: underline; }
+
+h1, h2, h3, h4 {
+    color: var(--text);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+}
+
+main > h1 {
+    margin: 0 0 14px;
+    font-size: 30px;
+}
+
+main > h1:not(:first-of-type) {
+    margin-top: 64px;
+    padding: 12px 0 10px;
+    color: var(--primary-dark);
+    font-size: 23px;
+    border-bottom: 2px solid #d9e3f7;
+}
+
+h2 {
+    margin: 38px 0 14px;
+    padding-bottom: 8px;
+    font-size: 21px;
+    border-bottom: 1px solid var(--border);
+}
+
+h3 {
+    margin: 28px 0 12px;
+    font-size: 17px;
+    color: var(--primary-dark);
+}
+
+h4 {
+    margin: 28px 0 9px;
+    font-size: 16px;
+}
+
+code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: .94em;
+}
+
+pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    line-height: 1.5;
+}
+
+.signature {
+    background: var(--code-bg);
+    border: 1px solid #dce4f0;
+    border-left: 4px solid var(--primary);
+    border-radius: 7px;
+    padding: 14px 16px;
+    margin: 10px 0 18px;
+    overflow-x: auto;
+    color: #24324a;
+}
+
+.signature code {
+    white-space: pre;
+    font-size: 13.5px;
+}
+
+.docstring {
+    white-space: pre-wrap;
+    line-height: 1.68;
+    color: #344054;
+    max-width: 92ch;
+}
+
+.member {
+    margin: 0 0 26px;
+    padding: 2px 0 22px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.member:last-child { border-bottom: 0; }
+
+.inheritance {
+    display: inline-block;
+    color: var(--muted);
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 10px;
+    margin: 0 0 16px;
+    font-size: 13px;
+}
+
+.source-name {
+    display: inline-block;
+    margin: 0 0 24px;
+    padding: 5px 9px;
+    color: #475467;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: "SFMono-Regular", Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+}
+
+.enum-members {
+    display: grid;
+    gap: 7px;
+    margin: 12px 0 26px;
+}
+
+.enum-members > div {
+    padding: 8px 11px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+.enum-members code:first-child {
+    color: var(--primary-dark);
+    font-weight: 650;
+}
+
+.package-list,
+.module-list { line-height: 1.9; }
+
+.module-list ul {
+    columns: 2;
+    column-gap: 32px;
+    padding-left: 22px;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.card {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 17px 18px;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .03);
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+}
+
+.card:hover {
+    transform: translateY(-1px);
+    border-color: #cbd7eb;
+    box-shadow: 0 5px 16px rgba(16, 24, 40, .06);
+}
+
+.card h3 { margin: 0 0 6px; }
+.card p { margin: 0; color: var(--muted); font-size: 13px; }
+
+.generated {
+    margin-top: 64px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    color: #98a2b3;
+    font-size: 12.5px;
+}
+
+@media (max-width: 760px) {
+    header { padding: 22px 20px; }
+    main {
+        margin: 0;
+        padding: 28px 20px 56px;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+    .module-list ul { columns: 1; }
+}
+
+</style>
+
+
+</head>
+
+<body>
+
+<header>
+
+<h1>FinancePy</h1>
+
+<p>FinancePy API Reference</p>
+
+</header>
+
+<main>
+<nav><a href="../../index.html">FinancePy</a> &rsaquo; <a href="../index.html">products</a> &rsaquo; <a href="index.html">rates</a> &rsaquo; ibor swap cva</nav>
+<h1>ibor swap cva</h1>
+
+<p class="source-name">
+financepy.products.rates.ibor_swap_cva
+</p>
+<h1>Class</h1>
+<section>
+
+<h2>IborSwapCVA</h2>
+
+
+<div class="signature">
+
+<code>IborSwapCVA(
+    swap: IborSwap,
+    recovery_rate: float,
+    freq_type: FrequencyTypes | None = None,
+) -&gt; None</code>
+
+</div>
+
+
+
+
+<div class="docstring">The credit valuation adjustment (CVA) of one interest rate swap: the
+value today of what its holder loses if the counterparty defaults. The
+value of the swap with counterparty risk is its value without it less the
+CVA.
+
+If the counterparty defaults, the holder loses a fraction (1 - recovery) of
+the value of the remaining swap if that is positive, and nothing if it is
+negative. The exposure on a future date is therefore a European swaption on
+the remaining swap. With grid dates t_1 &lt; ... &lt; t_n and t_0 the valuation
+date
+
+    CVA = (1 - recovery) x sum_i (Q(t_{i-1}) - Q(t_i)) x swaption(t_i)
+
+where Q is the survival probability of the counterparty and swaption(t_i)
+is the value today of the option to enter the remaining swap on t_i. A
+default inside a period is moved to the end of the period, after the
+payments of that date have been made. See equations (5.1) to (5.3) of
+
+    J. Cerny and J. Witzany, Interest Rate Swap Credit Valuation
+    Adjustment, IES Working Paper 16/2014, Charles University in Prague
+
+which attributes the swaption formula to Sorensen and Bollier (1994).
+
+By default the grid is the payment dates of the fixed leg. If the legs pay
+at different frequencies then one side has a coupon outstanding between
+those dates, which can be most of the exposure. A finer grid captures it.
+
+The limits are:
+
+- One swap, with no netting against other trades and no collateral.
+- Unilateral: the holder of the swap does not default.
+- Default is independent of interest rates, so no wrong-way risk.
+- The discount curve is also the index curve.</div>
+
+<h3>Methods</h3>
+<div class="member">
+
+<h4>value</h4>
+
+
+<div class="signature">
+
+<code>
+value(
+    self,
+    value_dt: Date,
+    discount_curve: DiscountCurve,
+    survival_curve: DiscountCurve,
+    model: Model,
+    first_fixing_rate: float = None,
+) -&gt; float
+</code>
+
+</div>
+
+
+<div class="docstring">Value the CVA as a positive amount. The survival curve is the one of
+the counterparty and the model is any model that IborSwaption takes.
+Both curves must be anchored on the valuation date, on which the
+counterparty has not defaulted. See expected_exposures for
+first_fixing_rate.</div>
+
+</div>
+
+<div class="member">
+
+<h4>expected_exposures</h4>
+
+
+<div class="signature">
+
+<code>
+expected_exposures(
+    self,
+    value_dt: Date,
+    discount_curve: DiscountCurve,
+    model: Model,
+    first_fixing_rate: float = None,
+) -&gt; tuple
+</code>
+
+</div>
+
+
+<div class="docstring">Return the grid dates after the valuation date and, for each of
+them, the value today of the option to enter the remaining swap. The
+last grid date is left out as nothing remains to be paid after it. For
+a swap that starts in the future the first grid date is its start date.
+
+first_fixing_rate is only used on grid dates inside the floating rate
+period that began before the valuation date, whose rate is known.</div>
+
+</div>
+
+
+</section>
+
+<div class="generated">
+
+Generated automatically from the FinancePy source code.
+Do not edit this file manually.
+
+</div>
+
+</main>
+
+</body>
+
+</html>

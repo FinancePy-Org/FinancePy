@@ -330,6 +330,29 @@ discount curves; an array of times returns an array.</div>
 
 </div>
 
+<div class="member">
+
+<h4>bump_parallel</h4>
+
+
+<div class="signature">
+
+<code>
+bump_parallel(
+    self,
+    bump_size: float,
+)
+</code>
+
+</div>
+
+
+<div class="docstring">Return a composite curve whose continuously compounded zero rates
+are those of this curve plus the bump size. The base class bump reads
+node discount factors, which a composite curve does not store.</div>
+
+</div>
+
 
 </section>
 

@@ -5,7 +5,7 @@ import pytest
 from financepy.utils.date import Date
 from financepy.models.gauss_copula_onefactor import gauss_approx_tranche_loss
 from financepy.products.credit.cds_tranche import CDSTranche
-from financepy.products.credit.cds_index_portfolio import CDSIndexPortfolio
+from financepy.products.credit.cds_portfolio import CDSPortfolio
 from financepy.products.credit.cds_tranche import DefaultLossDbnAlgoTypes
 
 from .helpers import (
@@ -43,7 +43,7 @@ corr2 = 0.35
 upfront = 0.0
 spd = 0.0
 
-cds_index = CDSIndexPortfolio()
+cds_index = CDSPortfolio()
 
 ########################################################################################
 

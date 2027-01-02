@@ -337,6 +337,93 @@ account the value of early exercise.</div>
 
 </div>
 
+<div class="member">
+
+<h4>delta</h4>
+
+
+<div class="signature">
+
+<code>
+delta(
+    self,
+    value_dt: Date,
+    stock_price: numpy.ndarray | float,
+    discount_curve: DiscountCurve,
+    dividend_curve: DiscountCurve,
+    model: Model,
+    **kwargs,
+)
+</code>
+
+</div>
+
+
+<div class="docstring">Delta with respect to the stock price. CRR_TREE (the default for
+American exercise) and CRR_RICHARDSON read it from the tree nodes. The
+other algorithms bump the stock price, see EquityOption.delta.</div>
+
+</div>
+
+<div class="member">
+
+<h4>gamma</h4>
+
+
+<div class="signature">
+
+<code>
+gamma(
+    self,
+    value_dt: Date,
+    stock_price: numpy.ndarray | float,
+    discount_curve: DiscountCurve,
+    dividend_curve: DiscountCurve,
+    model: Model,
+    **kwargs,
+)
+</code>
+
+</div>
+
+
+<div class="docstring">Gamma with respect to the stock price. CRR_TREE (the default for
+American exercise) and CRR_RICHARDSON read it from the tree nodes. The
+other algorithms bump the stock price, see EquityOption.gamma. That is
+not reliable for LSMC, whose value is not smooth in the stock price, or
+next to the exercise boundary, where gamma jumps.</div>
+
+</div>
+
+<div class="member">
+
+<h4>theta</h4>
+
+
+<div class="signature">
+
+<code>
+theta(
+    self,
+    value_dt: Date,
+    stock_price: numpy.ndarray | float,
+    discount_curve: DiscountCurve,
+    dividend_curve: DiscountCurve,
+    model: Model,
+    **kwargs,
+)
+</code>
+
+</div>
+
+
+<div class="docstring">Theta, the change in value per year as time passes. CRR_TREE (the
+default for American exercise) and CRR_RICHARDSON read it from the tree
+nodes. The other algorithms move the valuation date by one day, see
+EquityOption.theta. That is not reliable for LSMC.</div>
+
+</div>
+
 
 </section>
 

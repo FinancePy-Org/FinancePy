@@ -115,7 +115,7 @@ class CDSCurve:
         recovery_rate: float,
         dc_type: DayCountTypes = DayCountTypes.ACT_365F,
         interp_method: InterpTypes = InterpTypes.FLAT_FWD_RATES,
-        cds_model: CDSModelTypes = CDSModelTypes.OKANE_TURNBULL,
+        cds_model: CDSModelTypes = CDSModelTypes.MIDPOINT,
         settle_dt: Date | None = None,
         pay_accrued_on_default: bool = True,
     ) -> None:

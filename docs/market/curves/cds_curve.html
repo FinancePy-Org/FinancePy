@@ -301,7 +301,7 @@ financepy.market.curves.cds_curve
     recovery_rate: float,
     dc_type: DayCountTypes = &lt;DayCountTypes.ACT_365F: 7&gt;,
     interp_method: InterpTypes = &lt;InterpTypes.FLAT_FWD_RATES: 1&gt;,
-    cds_model: CDSModelTypes = &lt;CDSModelTypes.OKANE_TURNBULL: 0&gt;,
+    cds_model: CDSModelTypes = &lt;CDSModelTypes.MIDPOINT: 0&gt;,
     settle_dt: Date | None = None,
     pay_accrued_on_default: bool = True,
 ) -&gt; None</code>
@@ -462,7 +462,12 @@ build_curve(
 </div>
 
 
-<div class="docstring">Construct the CDS survival curve from a set of CDS contracts</div>
+<div class="docstring">Construct the CDS survival curve from a set of CDS contracts.
+
+Each survival probability is solved in the interval (0, Q(t_{i-1})],
+so the curve never increases and the forward hazard rate is never
+negative. A FinError is raised if a CDS cannot be repriced exactly
+within that interval.</div>
 
 </div>
 
@@ -507,7 +512,7 @@ zero_rate(
 
 
 <div class="docstring">Calculate the zero rate to date dt in the chosen compounding
-frequency where -1 is continuous is the default.</div>
+frequency, continuous by default.</div>
 
 </div>
 

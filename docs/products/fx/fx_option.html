@@ -319,6 +319,7 @@ value(
     domestic_curve: DiscountCurve,
     foreign_curve: DiscountCurve,
     model: Model,
+    **kwargs,
 )
 </code>
 
@@ -344,6 +345,7 @@ delta(
     domestic_curve: DiscountCurve,
     foreign_curve: DiscountCurve,
     model: Model,
+    **kwargs,
 )
 </code>
 
@@ -370,14 +372,14 @@ gamma(
     domestic_curve: DiscountCurve,
     foreign_curve: DiscountCurve,
     model: Model,
+    **kwargs,
 )
 </code>
 
 </div>
 
 
-<div class="docstring">Calculate the option gamma (delta sensitivity) by adding on a
-small bump and calculating the change in the option delta.</div>
+<div class="docstring">Calculate spot gamma by a centred difference of the option delta.</div>
 
 </div>
 
@@ -396,6 +398,7 @@ vega(
     domestic_curve: DiscountCurve,
     foreign_curve: DiscountCurve,
     model: Model,
+    **kwargs,
 )
 </code>
 
@@ -422,6 +425,7 @@ theta(
     domestic_curve: DiscountCurve,
     foreign_curve: DiscountCurve,
     model: Model,
+    **kwargs,
 )
 </code>
 
@@ -448,6 +452,7 @@ rho(
     domestic_curve: DiscountCurve,
     foreign_curve: DiscountCurve,
     model: Model,
+    **kwargs,
 )
 </code>
 

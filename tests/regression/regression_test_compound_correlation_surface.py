@@ -8,7 +8,7 @@ from financepy.utils.error import FinError
 from FinTestCases import FinTestCases, global_test_case_mode
 from financepy.market.curves.cds_curve import CDSCurve
 from financepy.products.credit.cds import CDS
-from financepy.products.credit.cds_index_portfolio import CDSIndexPortfolio
+from financepy.products.credit.cds_portfolio import CDSPortfolio
 from financepy.utils.date import Date
 from helpers import build_ibor_curve, load_hetero_spread_curves
 
@@ -116,7 +116,7 @@ def build_homogeneous_curves(ibor_curve, index_spreads):
 def calculate_index_spreads(curves):
     """Calculate intrinsic index spreads from constituent credit curves."""
 
-    index = CDSIndexPortfolio()
+    index = CDSPortfolio()
 
     spreads = []
 
@@ -142,7 +142,7 @@ def build_adjusted_heterogeneous_curves(ibor_curve, index_spreads):
 
     curves = load_hetero_spread_curves(VALUE_DT, ibor_curve)
 
-    index = CDSIndexPortfolio()
+    index = CDSPortfolio()
 
     index_coupons = index_spreads.tolist()
     index_upfronts = [0.0] * len(INDEX_DATES)
@@ -159,7 +159,6 @@ def build_adjusted_heterogeneous_curves(ibor_curve, index_spreads):
         index_coupons,
         index_upfronts,
         INDEX_DATES,
-        RECOVERY_RATE,
     )
 
     # Calculate intrinsic spreads after adjustment

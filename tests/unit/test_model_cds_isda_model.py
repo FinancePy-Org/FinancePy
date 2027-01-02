@@ -6,8 +6,8 @@ Requires OT fixes: inclusive-end Q and Z, honour default-accrual flag.
 import numpy as np
 import pytest
 from financepy.models import cds_isda_model as isda
-from financepy.models.cds_okane_turnbull_model import (
-    rpv01_ot_numba, prot_leg_pv_ot_numba,
+from financepy.models.cds_midpoint_model import (
+    rpv01_midpoint_numba, prot_leg_pv_midpoint_numba,
 )
 
 from financepy.utils.global_vars import CLEAN, DIRTY
@@ -57,14 +57,14 @@ def factor(t, nodes, values):
 def premiums(curves, sched, step, accrued, df, aod):
     a, b, p, f = sched
     dt, z, qt, q = curves
-    ot = rpv01_ot_numba((step-1)*DAY, accrued, p, f, dt, z, qt, q, a, b, df, aod)
+    ot = rpv01_midpoint_numba((step-1)*DAY, accrued, p, f, dt, z, qt, q, a, b, df, aod)
     ix = isda_rpv(step*DAY, accrued, p, f, dt, z, qt, q, a, b, df, aod)
     return ot, ix
 
 
 def protections(curves, step, maturity, recovery):
     dt, z, qt, q = curves
-    return (prot_leg_pv_ot_numba((step-1)*DAY, maturity*DAY, dt, z, qt, q, recovery),
+    return (prot_leg_pv_midpoint_numba((step-1)*DAY, maturity*DAY, dt, z, qt, q, recovery),
             isda_prot(step*DAY, maturity*DAY, dt, z, qt, q, recovery))
 
 

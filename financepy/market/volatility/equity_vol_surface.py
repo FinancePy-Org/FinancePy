@@ -69,6 +69,20 @@ from numba import njit, float64, int64
 ########################################################################################
 
 
+def _df_to_expiry(curve: DiscountCurve, value_dt: Date, expiry_dt: Date, t_exp: float) -> float:
+    """Discount factor over the life of an option that is valued on value_dt"""
+
+    # A curve that starts earlier also covers days that have already passed.
+    # The equity options use this rate, so their forward is the same.
+    if curve.anchor_dt < value_dt:
+        return np.exp(-curve.fwd_zero_rate_cc(value_dt, expiry_dt) * t_exp)
+
+    return curve.df_t(t_exp)
+
+
+########################################################################################
+
+
 @njit(fastmath=True, cache=True)
 def _obj(params: np.ndarray, *args: Any) -> float:
     """Return a value that is minimised when the ATM, MS and RR vols have
@@ -695,8 +709,8 @@ class EquityVolSurface:
             if t_exp <= 0.0:
                 raise FinError("Expiry time must be positive.")
 
-            dis_df = self._discount_curve.df_t(t_exp)
-            div_df = self._dividend_curve.df_t(t_exp)
+            dis_df = _df_to_expiry(self._discount_curve, spot_dt, expiry_dt, t_exp)
+            div_df = _df_to_expiry(self._dividend_curve, spot_dt, expiry_dt, t_exp)
             f = s * div_df / dis_df
 
             self._t_exp[i] = t_exp
@@ -817,8 +831,8 @@ class EquityVolSurface:
 
             ds = (high_s - low_s) / num_intervals
 
-            r = self._discount_curve.zero_rate_cc_t(t)
-            q = self._dividend_curve.zero_rate_cc_t(t)
+            r = self._r[i_tenor]
+            q = self._q[i_tenor]
 
             k_s = []
             vols = []

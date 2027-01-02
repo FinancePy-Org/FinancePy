@@ -34,7 +34,7 @@ ZERO_RATES = np.array([0.01, 0.025, 0.035, 0.04])
 
 
 def curve_at_anchor(
-    cds_model=CDSModelTypes.OKANE_TURNBULL, scale=1.0, dc_type=DayCountTypes.ACT_365F
+    cds_model=CDSModelTypes.MIDPOINT, scale=1.0, dc_type=DayCountTypes.ACT_365F
 ):
     """A credit curve built from CDS quotes on ANCHOR_DT, about six months before the
     valuation date. scale multiplies the quotes, to give credits different curves."""

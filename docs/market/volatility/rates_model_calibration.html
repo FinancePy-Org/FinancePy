@@ -310,6 +310,10 @@ use zero coupon bond options, both analytic, so each evaluation is cheap.
 Black-Karasinski (BKTree) is also registered for European swaptions.
 Its numerical tree is rebuilt for each swaption; use a fixed step count
 throughout calibration. Caps and floors currently do not accept BKTree.
+Black-Derman-Toy (BDTTree) is registered for European swaptions as well, and
+the same applies to its tree. Its constant volatility sigma is the only fitted
+parameter, so it can match one swaption but is a compromise for several, see
+price_errors for how far off each one is.
 Other models are added with a new entry or by passing a spec directly.</div><h1>Classes</h1>
 <section>
 

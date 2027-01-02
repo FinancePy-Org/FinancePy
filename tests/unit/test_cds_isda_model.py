@@ -347,7 +347,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('grid', nargs='?', type=Path, default=HERE/'data/CDS_ISDA_TEST_USD_SOFR_20210426.csv')
     parser.add_argument('--limit', type=int)
-    parser.add_argument('--model', choices=['ISDA', 'OKANE_TURNBULL'], default='ISDA')
+    parser.add_argument('--model', choices=['ISDA', 'MIDPOINT'], default='ISDA')
     parser.add_argument('--money-tol', type=float, default=0.01)
     parser.add_argument('--report', type=Path, default=Path('isda_ois_grid_errors.csv'))
     parser.add_argument('--reference-nodes', type=Path, help='Optional diagnostic CSV; never used for pricing')

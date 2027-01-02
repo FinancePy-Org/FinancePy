@@ -15,7 +15,7 @@ from financepy.market.curves.ibor_single_curve import IborSingleCurve
 from financepy.products.rates.ibor_swap import IborSwap
 from financepy.products.credit.cds import CDS
 from financepy.products.credit.cds_basket import CDSBasket
-from financepy.products.credit.cds_index_portfolio import CDSIndexPortfolio
+from financepy.products.credit.cds_portfolio import CDSPortfolio
 from financepy.utils.math import corr_matrix_generator
 
 
@@ -155,7 +155,7 @@ def test_fin_cds_basket():
 
     basket_maturity = Date(20, 12, 2011)
 
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     test_cases.banner(
         "==================================================================="

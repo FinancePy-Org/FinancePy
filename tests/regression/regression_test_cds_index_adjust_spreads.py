@@ -14,7 +14,7 @@ from financepy.market.curves.cds_curve import CDSCurve
 from financepy.market.curves.ibor_single_curve import IborSingleCurve
 from financepy.products.rates.ibor_swap import IborSwap
 from financepy.products.credit.cds import CDS
-from financepy.products.credit.cds_index_portfolio import CDSIndexPortfolio
+from financepy.products.credit.cds_portfolio import CDSPortfolio
 
 from FinTestCases import FinTestCases, global_test_case_mode
 
@@ -126,7 +126,7 @@ def test_cds_index_adjust_spreads():
 
     # Now determine the average spread of the index
 
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     avg_spd_3yr = cds_index.average_spread(value_dt, step_in_dt, maturity_3yr, issuer_curves) * 10000.0
 
@@ -145,7 +145,7 @@ def test_cds_index_adjust_spreads():
     # Now determine the intrinsic spread of the index to the same maturity dates
     # As the single name CDS contracts
 
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     intrinsic_spd_3yr = cds_index.intrinsic_spread(value_dt, step_in_dt, maturity_3yr, issuer_curves) * 10000.0
 
@@ -169,20 +169,18 @@ def test_cds_index_adjust_spreads():
         Date(20, 12, 2013),
         Date(20, 12, 2016),
     ]
-    index_recovery = 0.40
 
     tolerance = 1e-4  # should be smaller
 
     start = time.time()
 
-    index_portfolio = CDSIndexPortfolio()
+    index_portfolio = CDSPortfolio()
     adjusted_issuer_curves = index_portfolio.spread_adjust_intrinsic(
         value_dt,
         issuer_curves,
         index_cpns,
         index_upfronts,
         index_maturity_dts,
-        index_recovery,
         tolerance,
     )
 
@@ -190,7 +188,7 @@ def test_cds_index_adjust_spreads():
     test_cases.header("TIME")
     test_cases.print(end - start)
 
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     intrinsic_spd_3yr = (
         cds_index.intrinsic_spread(value_dt, step_in_dt, index_maturity_dts[0], adjusted_issuer_curves) * 10000.0

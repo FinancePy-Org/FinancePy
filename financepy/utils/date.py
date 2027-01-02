@@ -189,6 +189,9 @@ def vectorisation_helper(func):
             # Store the type of other, then cast the output to be the same type
             output_type = type(other)
             f = partial(func, self_)
+            # np.ndarray takes a shape, not the values
+            if output_type is np.ndarray:
+                return np.array([f(x) for x in other])
             return output_type(map(f, other))
         return NotImplemented
 
@@ -408,6 +411,12 @@ class Date:
     @vectorisation_helper
     def __eq__(self, other):
         return self.excel_dt == other.excel_dt
+
+    ####################################################################################
+
+    @vectorisation_helper
+    def __ne__(self, other):
+        return self.excel_dt != other.excel_dt
 
     ####################################################################################
 

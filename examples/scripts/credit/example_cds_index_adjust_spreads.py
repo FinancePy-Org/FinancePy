@@ -290,7 +290,6 @@ adjusted_issuer_curves = index_portfolio.spread_adjust_intrinsic(
     index_cpns,
     index_upfronts,
     index_maturity_dts,
-    index_recovery,
     tolerance,
 )
 

@@ -324,7 +324,7 @@ intrinsic_rpv01(
     value_dt: Date,
     step_in_dt: Date,
     maturity_dt: Date,
-    issuer_curves: list[financepy.market.curves.discount_curve.DiscountCurve],
+    issuer_curves: list[financepy.market.curves.cds_curve.CDSCurve],
 )
 </code>
 
@@ -349,7 +349,7 @@ intrinsic_prot_leg_pv(
     value_dt: Date,
     step_in_dt: Date,
     maturity_dt: Date,
-    issuer_curves: list[financepy.market.curves.discount_curve.DiscountCurve],
+    issuer_curves: list[financepy.market.curves.cds_curve.CDSCurve],
 )
 </code>
 
@@ -358,6 +358,32 @@ intrinsic_prot_leg_pv(
 
 <div class="docstring">Calculation of intrinsic protection leg value of the CDS portfolio
 by taking the average sum the protection legs of each contract.</div>
+
+</div>
+
+<div class="member">
+
+<h4>intrinsic_upfront</h4>
+
+
+<div class="signature">
+
+<code>
+intrinsic_upfront(
+    self,
+    value_dt: Date,
+    step_in_dt: Date,
+    maturity_dt: Date,
+    issuer_curves: list[financepy.market.curves.cds_curve.CDSCurve],
+    index_coupon: float,
+) -&gt; float
+</code>
+
+</div>
+
+
+<div class="docstring">Calculate the intrinsic clean upfront payment
+from the perspective of the protection buyer.</div>
 
 </div>
 
@@ -374,16 +400,17 @@ intrinsic_spread(
     value_dt: Date,
     step_in_dt: Date,
     maturity_dt: Date,
-    issuer_curves: list[financepy.market.curves.discount_curve.DiscountCurve],
-)
+    issuer_curves: list[financepy.market.curves.cds_curve.CDSCurve],
+) -&gt; float
 </code>
 
 </div>
 
 
-<div class="docstring">Calculation of the intrinsic spd of the CDS portfolio as the one
-which would make the value of the protection legs equal to the value of
-the premium legs if all premium legs paid the same spd.</div>
+<div class="docstring">This is the common contractual coupon which makes
+the intrinsic value of the CDS portfolio equal to
+zero. It is the risky-PV01-weighted average of the
+constituent par CDS spreads.</div>
 
 </div>
 
@@ -400,7 +427,7 @@ average_spread(
     value_dt: Date,
     step_in_dt: Date,
     maturity_dt: Date,
-    issuer_curves: list[financepy.market.curves.discount_curve.DiscountCurve],
+    issuer_curves: list[financepy.market.curves.cds_curve.CDSCurve],
 )
 </code>
 
@@ -424,7 +451,7 @@ total_spread(
     value_dt: Date,
     step_in_dt: Date,
     maturity_dt: Date,
-    issuer_curves: list[financepy.market.curves.discount_curve.DiscountCurve],
+    issuer_curves: list[financepy.market.curves.cds_curve.CDSCurve],
 )
 </code>
 
@@ -449,7 +476,7 @@ min_spread(
     value_dt: Date,
     step_in_dt: Date,
     maturity_dt: Date,
-    issuer_curves: list[financepy.market.curves.discount_curve.DiscountCurve],
+    issuer_curves: list[financepy.market.curves.cds_curve.CDSCurve],
 )
 </code>
 
@@ -474,7 +501,7 @@ max_spread(
     value_dt: Date,
     step_in_dt: Date,
     maturity_dt: Date,
-    issuer_curves: list[financepy.market.curves.discount_curve.DiscountCurve],
+    issuer_curves: list[financepy.market.curves.cds_curve.CDSCurve],
 )
 </code>
 
@@ -497,21 +524,25 @@ the CDS portfolio.</div>
 spread_adjust_intrinsic(
     self,
     value_dt: Date,
-    issuer_curves: list[financepy.market.curves.discount_curve.DiscountCurve],
-    index_cpns: float,
-    index_upfronts,
-    index_maturity_dts,
-    index_recovery_rate: float,
+    issuer_curves: list[financepy.market.curves.cds_curve.CDSCurve],
+    index_cpns: collections.abc.Sequence[float],
+    index_upfronts: collections.abc.Sequence[float],
+    index_maturity_dts: collections.abc.Sequence[financepy.utils.date.Date],
     tolerance = 1e-07,
+    return_multipliers: bool = False,
 )
 </code>
 
 </div>
 
 
-<div class="docstring">Adjust individual CDS discount to reprice CDS index prices.
-This approach uses an iterative scheme but is slow as it has to use a
-CDS curve bootstrap required when each trial spd adjustment is made</div>
+<div class="docstring">Fit a common par-spread multiplier at each index maturity.
+
+Reprice the original issuer curves on the union of their own and
+the index dates. Interpolate multipliers linearly in calendar time,
+holding the nearest multiplier constant outside the quoted range.
+Upfronts are clean PVs per unit notional, positive for a buyer payment.
+Return new issuer curves and optionally the index-date multipliers.</div>
 
 </div>
 
@@ -526,22 +557,25 @@ CDS curve bootstrap required when each trial spd adjustment is made</div>
 hazard_rate_adjust_intrinsic(
     self,
     value_dt: Date,
-    issuer_curves: list[financepy.market.curves.discount_curve.DiscountCurve],
-    index_cpns: float,
-    index_up_fronts,
-    index_maturity_dts,
-    index_recovery_rate: float,
+    issuer_curves: list[financepy.market.curves.cds_curve.CDSCurve],
+    index_cpns: collections.abc.Sequence[float],
+    index_upfronts: collections.abc.Sequence[float],
+    index_maturity_dts: collections.abc.Sequence[financepy.utils.date.Date],
     tolerance = 1e-07,
     max_iterations = 500,
+    return_multipliers: bool = False,
 )
 </code>
 
 </div>
 
 
-<div class="docstring">Adjust individual CDS discount to reprice CDS index prices.
-This approach adjusts the hazard rates and so avoids the slowish
-CDS curve bootstrap required when a spd adjustment is made.</div>
+<div class="docstring">Fit one nonnegative forward hazard multiplier per index interval.
+
+Insert missing index dates using flat forward hazards. A multiplier
+scales every issuer&#x27;s original integrated hazard over the interval.
+Later forward hazards are preserved. The returned curves contain
+survival probabilities, without recalibrated single-name contracts.</div>
 
 </div>
 

@@ -392,10 +392,47 @@ def test_in_plus_out_equals_vanilla_with_spot_lag():
 
         vanilla = FXVanillaOption(expiry_dt, strike, "EURUSD", opt_type, 1.0, "USD").value(
             value_dt, spot_fx_rate, domestic_curve, foreign_curve, model
-        )["v"]
+        )["cash_dom"]
 
         # The two pricers use different normal CDF approximations, worth ~1e-7 here.
         assert abs(sum(values) - vanilla) < 1e-6
+
+
+########################################################################################
+
+
+@pytest.mark.parametrize("ccy", ["USD", "JPY"])
+def test_notional_currency_matches_vanilla(ccy):
+    """A knock-out with an unreachable barrier is worth the vanilla option on
+    the same notional, whichever currency of the pair the notional is in."""
+
+    from financepy.products.fx.fx_vanilla_option import FXVanillaOption
+    from financepy.utils.global_types import OptionTypes
+
+    strike = 150.0
+    spot = 145.0
+    args = (value_dt, spot, domestic_curve, foreign_curve, model)
+
+    barrier_option = FXBarrierOption(expiry_dt, strike, currency_pair, BarrierTypes.DOWN_AND_OUT_CALL,
+                                     1.0, num_obs_per_year, ccy, 1000000.0)
+
+    vanilla = FXVanillaOption(expiry_dt, strike, currency_pair, OptionTypes.EUROPEAN_CALL,
+                              1000000.0, ccy).value(*args)["cash_dom"]
+
+    assert barrier_option.value(*args) == pytest.approx(vanilla, rel=1e-5)
+
+    value_mc = barrier_option.value_mc(*args, num_obs_per_year=12, num_paths=50000)
+    assert value_mc == pytest.approx(vanilla, rel=0.03)
+
+
+########################################################################################
+
+
+def test_notional_currency_must_be_in_the_pair():
+
+    with pytest.raises(FinError):
+        FXBarrierOption(expiry_dt, k, currency_pair, BarrierTypes.DOWN_AND_OUT_CALL,
+                        90.0, num_obs_per_year, "EUR", notional)
 
 
 ########################################################################################

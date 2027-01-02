@@ -29,7 +29,7 @@ class PaymentTimingTypes(Enum):
 class CDSModelTypes(Enum):
     """Pricing models for full curve-based CDS valuation."""
 
-    OKANE_TURNBULL = 0
+    MIDPOINT = 0
     ISDA = 1
 
 

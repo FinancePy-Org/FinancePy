@@ -5,7 +5,7 @@ from os.path import dirname, join
 from financepy.utils.date import Date
 from financepy.market.curves.cds_curve import CDSCurve
 from financepy.products.credit.cds import CDS
-from financepy.products.credit.cds_index_portfolio import CDSIndexPortfolio
+from financepy.products.credit.cds_portfolio import CDSPortfolio
 
 from .helpers import build_ibor_curve
 
@@ -55,7 +55,7 @@ def test_cds_index_adjust_spreads():
         issuer_curves.append(issuer_curve)
 
     # Now determine the average spread of the index
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     avg_spd_3yr = (
         cds_index.average_spread(
@@ -92,7 +92,7 @@ def test_cds_index_adjust_spreads():
 
     # Now determine the intrinsic spread of the index to the same maturity dates
     # As the single name CDS contracts
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     intrinsic_spd_3yr = (
         cds_index.intrinsic_spread(
@@ -153,11 +153,10 @@ def test_cds_index_spread_adjust_intrinsic_reprices_index():
 
     index_cpns = [0.0100, 0.0150]
     index_upfronts = [0.0, 0.0]
-    cds_index = CDSIndexPortfolio()
+    cds_index = CDSPortfolio()
 
     adjusted_curves = cds_index.spread_adjust_intrinsic(
-        value_dt, issuer_curves, index_cpns, index_upfronts, maturity_dts, 0.4
-    )
+        value_dt, issuer_curves, index_cpns, index_upfronts, maturity_dts)
 
     for mat_dt, cpn in zip(maturity_dts, index_cpns):
         before = cds_index.intrinsic_spread(value_dt, step_in_dt, mat_dt, issuer_curves)
@@ -168,8 +167,8 @@ def test_cds_index_spread_adjust_intrinsic_reprices_index():
     # With a non-zero upfront the adjusted curves must reprice the index value
     index_upfronts = [0.01, -0.005]
     adjusted_curves = cds_index.spread_adjust_intrinsic(
-        value_dt, issuer_curves, index_cpns, index_upfronts, maturity_dts, 0.4
-    )
+        value_dt, issuer_curves, index_cpns, index_upfronts, maturity_dts)
+
     for mat_dt, cpn, upfront in zip(maturity_dts, index_cpns, index_upfronts):
         index_cds = CDS(value_dt, mat_dt, cpn)
         clean_values = [index_cds.value(value_dt, c, 0.4)[1] for c in adjusted_curves]

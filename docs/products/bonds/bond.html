@@ -394,6 +394,38 @@ flows(
 
 <div class="member">
 
+<h4>cash_flow_schedule</h4>
+
+
+<div class="signature">
+
+<code>
+cash_flow_schedule(
+    self,
+    start_dt: Date,
+    end_dt: Date | None = None,
+    face: float = 100.0,
+) -&gt; list[financepy.products.bonds.cashflow.Cashflow]
+</code>
+
+</div>
+
+
+<div class="docstring">Return scheduled coupon and principal payments for a cash forecast.
+
+Each coupon is a Cashflow whose accrual dates are the unadjusted
+coupon period dates. The redemption is a separate Cashflow with
+is_principal set. The window includes payments on both boundaries
+and uses adjusted payment dates. Omit end_dt to include all
+remaining payments. A negative face represents a short position.
+The schedule uses nominal amounts; trade settlement, ex-dividend
+entitlement and indexation are handled by the relevant valuation
+methods.</div>
+
+</div>
+
+<div class="member">
+
 <h4>reset_flows</h4>
 
 
@@ -662,26 +694,13 @@ key_rate_durations_zero_tent(
 </div>
 
 
-<div class="docstring">Calculate key-rate durations using the textbook zero-rate tent formulation.
+<div class="docstring">Calculate key-rate durations by applying piecewise-linear
+perturbations to settlement-relative continuously compounded
+zero rates.
 
-This method perturbs the zero curve directly with piecewise-linear
-tent functions:
-    - interior key rates have triangular weights
-    - the first key rate is flat to the left
-    - the last key rate is flat to the right
-
-Parameters
-----------
-settle_dt : Date
-    Settlement date.
-zero_curve : DiscountCurve
-    Base zero/discount curve used for valuation. It must provide
-    discount factors through df(date).
-key_rate_tenors : list of float, optional
-    Key-rate maturities in years. If None, defaults to
-    [0.5, 1, 2, 3, 5, 7, 10, 20, 30].
-shift : float, optional
-    Size of the zero-rate bump. If None, defaults to 1 bp = 0.0001.
+The first key-rate weight is constant before the first
+key rate, and the final weight is constant after the last
+key rate.
 
 Returns
 -------
@@ -690,16 +709,10 @@ tuple
 
 Notes
 -----
-The bumped zero curve is defined by
+Key-rate tenors are measured from the settlement date
+using an ACT/365F time basis.
 
-    z_i^{up/down}(t) = z(t) +/- shift * w_i(t)
-
-where w_i(t) is the tent weight for key node i.
-
-This implementation assumes continuously-compounded zero rates:
-    z(t) = -log(df(t))/t
-
-For t = 0, the bump is taken to be zero.</div>
+The base discount curve is not recalibrated.</div>
 
 </div>
 
@@ -945,8 +958,13 @@ asset_swap_spread(
 
 
 <div class="docstring">Calculate the par asset swap spread of the bond. The discount curve
-is an Ibor curve that is passed in. This function is vectorised with
-respect to the clean price.</div>
+is an Ibor curve that is passed in. The floating leg starts on the
+settlement date, so its first period accrues from there and not from
+the previous coupon date of the bond. This function is vectorised with
+respect to the clean price.
+
+See the appendix of D. O&#x27;Kane, Introduction to Asset Swaps, Lehman
+Brothers Analytical Research Series, January 2000.</div>
 
 </div>
 
