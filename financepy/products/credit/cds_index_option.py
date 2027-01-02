@@ -347,9 +347,9 @@ class CDSIndexOption:
         # The forward CDS starts at expiry and its first coupon accrues from
         # the previous coupon date, so the buyer owes the accrued premium from
         # that date to expiry. The forward contract is built with expiry as its
-        # step-in date, so that date is its first accrual start date. It can
-        # fall after expiry when a business day adjustment moves it, in which
-        # case nothing has accrued.
+        # step-in date, so that date is its first accrual start date. With
+        # FORWARD date generation it can fall after expiry when a business day
+        # adjustment moves it, in which case nothing has accrued.
         pcd = self.cds_contract.accrual_start_dts[0]
         eff = self.expiry_dt
         accrual_factor_pcd_to_expiry = max(day_count.year_frac(pcd, eff)[0], 0.0)

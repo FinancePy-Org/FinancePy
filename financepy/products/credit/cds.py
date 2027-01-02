@@ -123,6 +123,15 @@ class CDS:
                 next_dt = next_dt.add_months(-num_months)
                 unadjusted_schedule_dts.append(next_dt)
 
+            # If the business day adjustment moves this date past the step-in
+            # date, it is the first coupon payment date and the schedule starts one
+            # period earlier.
+            adjusted = calendar.adjust(next_dt, self.bus_day_adjust_type)
+
+            if adjusted > start_dt:
+                next_dt = next_dt.add_months(-num_months)
+                unadjusted_schedule_dts.append(next_dt)
+
             # now we adjust for holiday using business day adjustment
             # convention specified
             adjusted_dts = []
