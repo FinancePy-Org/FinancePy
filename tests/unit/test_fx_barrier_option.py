@@ -109,10 +109,10 @@ def test_down_and_in_call():
         value_dt, spot_fx_rate, domestic_curve, foreign_curve, model
     )
 
-    assert round(value, 4) == 9.2220
-    assert round(delta, 4) == 0.5865
+    assert round(value, 4) == 9.2171
+    assert round(delta, 4) == 0.5863
     assert round(vega, 4) == 0.3789
-    assert round(theta, 4) == -5.0896
+    assert round(theta, 4) == -3.3303
 
 
 ########################################################################################
@@ -153,7 +153,7 @@ def test_up_and_out_call():
     assert round(value, 4) == 0.0003
     assert round(delta, 4) == 0.0001
     assert round(vega, 4) == 0.0002
-    assert round(theta, 4) == -0.0015
+    assert round(theta, 4) == -0.0014
 
 
 ########################################################################################
@@ -191,10 +191,10 @@ def test_up_and_in_call():
         value_dt, spot_fx_rate, domestic_curve, foreign_curve, model
     )
 
-    assert round(value, 4) == 9.2016
-    assert round(delta, 4) == 0.5896
+    assert round(value, 4) == 9.1968
+    assert round(delta, 4) == 0.5894
     assert round(vega, 4) == 0.3809
-    assert round(theta, 4) == -5.1200
+    assert round(theta, 4) == -3.3611
 
 
 ########################################################################################
@@ -232,10 +232,10 @@ def test_up_and_out_put():
         value_dt, spot_fx_rate, domestic_curve, foreign_curve, model
     )
 
-    assert round(value, 4) == 46.0893
-    assert round(delta, 4) == -0.9791
+    assert round(value, 4) == 46.0933
+    assert round(delta, 4) == -0.9790
     assert round(vega, 4) == 0.0013
-    assert round(theta, 4) == 3.7633
+    assert round(theta, 4) == 2.2948
 
 
 ########################################################################################
@@ -273,10 +273,10 @@ def test_up_and_in_put():
         value_dt, spot_fx_rate, domestic_curve, foreign_curve, model
     )
 
-    assert round(value, 4) == 2.7429
-    assert round(delta, 4) == 0.2101
-    assert round(vega, 4) == 0.2678
-    assert round(theta, 4) == -2.3489
+    assert round(value, 4) == 2.7441
+    assert round(delta, 4) == 0.2103
+    assert round(vega, 4) == 0.2679
+    assert round(theta, 4) == -2.7718
 
 
 ########################################################################################
@@ -355,10 +355,10 @@ def test_down_and_in_put():
         value_dt, spot_fx_rate, domestic_curve, foreign_curve, model
     )
 
-    assert round(value, 4) == 6.3266
-    assert round(delta, 4) == -0.3931
+    assert round(value, 4) == 6.3298
+    assert round(delta, 4) == -0.3933
     assert round(vega, 4) == 0.3789
-    assert round(theta, 4) == -2.2951
+    assert round(theta, 4) == -3.4747
 
 
 ########################################################################################

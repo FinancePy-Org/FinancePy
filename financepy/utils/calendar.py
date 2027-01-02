@@ -971,11 +971,15 @@ class Calendar:
         # --------------------------------------------------------------
         # ANZAC Day
         #
-        # NSW normally observes 25 April itself.
+        # Up to 2010 NSW added a Monday holiday when 25 April was a Sunday.
+        # Since 2011 NSW normally observes 25 April itself.
         # There was an additional NSW holiday in 2026 and 2027.
         # --------------------------------------------------------------
 
         if m == 4 and d == 25:
+            return True
+
+        if y <= 2010 and m == 4 and d == 26 and weekday == Date.MON:
             return True
 
         if y == 2026 and m == 4 and d == 27:
