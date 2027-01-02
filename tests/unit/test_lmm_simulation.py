@@ -4,9 +4,12 @@ import numpy as np
 import pytest
 
 from financepy.models.lmm_mc import lmm_cap_flr_pricer
+from financepy.models.lmm_mc import lmm_fwd_fwd_correlation
+from financepy.models.lmm_mc import lmm_price_caps_black
 from financepy.models.lmm_mc import lmm_simulate_fwds_1f
 from financepy.models.lmm_mc import lmm_simulate_fwds_mf
 from financepy.models.lmm_mc import lmm_simulate_fwds_nf
+from financepy.models.lmm_mc import lmm_swap_pricer
 from financepy.models.sobol import get_uniform_sobol
 from financepy.utils.error import FinError
 from financepy.utils.math import normcdf
@@ -276,3 +279,146 @@ def test_cap_flr_pricer_rejects_unknown_cap_floor_flag(semi_annual_paths):
         lmm_cap_flr_pricer(
             CAP_NUM_FWDS, CAP_NUM_PATHS, 0.045, CAP_FWD0, semi_annual_paths, CAP_TAUS, 2
         )
+
+
+########################################################################################
+
+
+def _reported_swap_outputs(capsys):
+    """Parse FLOAT LEG, FIXED LEG, SWAP RATE, NET VALUE printed by lmm_swap_pricer."""
+
+    out = capsys.readouterr().out
+    parsed = {}
+    for line in out.splitlines():
+        if ":" in line:
+            label, value = line.split(":", 1)
+            parsed[label.strip()] = float(value.strip())
+    return parsed
+
+
+def test_swap_pricer_matches_analytical_legs_and_par_rate(semi_annual_paths, capsys):
+    """On a spot-starting swap, the spot-measure floating leg telescopes to
+    1 - P(0, T_N) on every path and a par swap must have zero net PV."""
+
+    dfs = np.cumprod(1.0 / (1.0 + CAP_FWD0 * CAP_TAUS))
+    annuity = float(np.sum(CAP_TAUS * dfs))
+    float_pv = float(1.0 - dfs[-1])
+    par_rate = float_pv / annuity
+
+    # Par swap across 8 semi-annual periods (>= 3 periods exercises the recurrence)
+    net_val = lmm_swap_pricer(
+        par_rate, CAP_NUM_FWDS, CAP_NUM_PATHS, CAP_FWD0, semi_annual_paths, CAP_TAUS
+    )
+    reported = _reported_swap_outputs(capsys)
+
+    # Exact martingale check on deterministic paths (free of discretization error)
+    det_fwds = np.broadcast_to(CAP_FWD0, (2, CAP_NUM_FWDS, CAP_NUM_FWDS)).copy()
+    lmm_swap_pricer(par_rate, CAP_NUM_FWDS, 2, CAP_FWD0, det_fwds, CAP_TAUS)
+    det_reported = _reported_swap_outputs(capsys)
+
+    assert det_reported["FLOAT LEG"] == pytest.approx(float_pv, abs=1e-12)
+    assert det_reported["FIXED LEG"] == pytest.approx(float_pv, abs=1e-12)
+    assert det_reported["SWAP RATE"] == pytest.approx(par_rate, abs=1e-12)
+    assert det_reported["NET VALUE"] == pytest.approx(0.0, abs=1e-12)
+
+    # Spot-measure MC paths match analytical values within predictor-corrector accuracy
+    assert reported["FLOAT LEG"] == pytest.approx(float_pv, abs=0.25 * BP)
+    assert reported["FIXED LEG"] == pytest.approx(float_pv, abs=0.25 * BP)
+    assert reported["SWAP RATE"] == pytest.approx(par_rate, abs=0.5 * BP)
+    assert net_val == pytest.approx(0.0, abs=0.25 * BP)
+    assert net_val == pytest.approx(reported["NET VALUE"], abs=1e-12)
+
+
+def test_swap_pricer_off_market_and_zero_coupon(semi_annual_paths, capsys):
+    """Off-market receiver swaps and zero-coupon swaps match analytical leg PVs."""
+
+    dfs = np.cumprod(1.0 / (1.0 + CAP_FWD0 * CAP_TAUS))
+    annuity = float(np.sum(CAP_TAUS * dfs))
+    float_pv = float(1.0 - dfs[-1])
+
+    for cpn in (0.0, 0.03, 0.06):
+        net_val = lmm_swap_pricer(
+            cpn, CAP_NUM_FWDS, CAP_NUM_PATHS, CAP_FWD0, semi_annual_paths, CAP_TAUS
+        )
+        reported = _reported_swap_outputs(capsys)
+        expected_fixed = cpn * annuity
+        expected_net = expected_fixed - float_pv
+
+        assert reported["FLOAT LEG"] == pytest.approx(float_pv, abs=0.25 * BP)
+        assert reported["FIXED LEG"] == pytest.approx(expected_fixed, abs=0.25 * BP)
+        assert reported["SWAP RATE"] == pytest.approx(float_pv / annuity, abs=0.5 * BP)
+        assert net_val == pytest.approx(expected_net, abs=0.25 * BP)
+
+
+@pytest.mark.parametrize("strike", [0.035, 0.040, 0.045])
+def test_price_caps_black_matches_lmm_cap_pricer_and_respects_strike(semi_annual_paths, strike):
+    """lmm_price_caps_black must price caplets at the supplied strike across all
+    p forwards, matching Black's formula and the LMM MC cap pricer."""
+
+    vols = np.full(CAP_NUM_FWDS, CAP_VOL)
+    dfs = np.cumprod(1.0 / (1.0 + CAP_FWD0 * CAP_TAUS))
+    t_exp = np.concatenate(([0.0], np.cumsum(CAP_TAUS)[:-1]))
+    expected_black = np.array(
+        [
+            black_caplet(CAP_FWD0[i], strike, CAP_VOL, t_exp[i], CAP_TAUS[i], dfs[i], True)
+            for i in range(CAP_NUM_FWDS)
+        ]
+    )
+
+    black_caps = lmm_price_caps_black(
+        CAP_FWD0, vols, CAP_NUM_FWDS, strike, CAP_TAUS
+    )
+    mc_caps = lmm_cap_flr_pricer(
+        CAP_NUM_FWDS, CAP_NUM_PATHS, strike, CAP_FWD0, semi_annual_paths, CAP_TAUS, 1
+    )
+
+    assert len(black_caps) == CAP_NUM_FWDS
+    assert np.allclose(black_caps, expected_black, rtol=0.0, atol=1e-14)
+    assert np.allclose(black_caps, mc_caps, rtol=0.0, atol=0.1 * BP)
+
+
+def test_price_caps_black_uneven_time_grid_and_zero_vol():
+    """Caplet i fixes at T_i = sum(taus[0:i]), and zero vol gives intrinsic value."""
+
+    taus = np.array([0.25, 0.75, 0.5, 1.0])
+    fwd0 = np.array([0.04, 0.05, 0.03, 0.06])
+    vols = np.array([0.20, 0.25, 0.15, 0.20])
+    strike = 0.045
+
+    dfs = np.cumprod(1.0 / (1.0 + fwd0 * taus))
+    t_exp = np.concatenate(([0.0], np.cumsum(taus)[:-1]))
+    expected = np.array(
+        [
+            black_caplet(fwd0[i], strike, vols[i], t_exp[i], taus[i], dfs[i], True)
+            for i in range(len(fwd0))
+        ]
+    )
+
+    actual = lmm_price_caps_black(fwd0, vols, len(fwd0), strike, taus)
+    assert np.allclose(actual, expected, rtol=0.0, atol=1e-14)
+
+    # Zero volatility returns discounted intrinsic values without dividing by zero
+    intrinsic = np.maximum(fwd0 - strike, 0.0) * taus * dfs
+    actual_zero_vol = lmm_price_caps_black(
+        fwd0, np.zeros(len(fwd0)), len(fwd0), strike, taus
+    )
+    assert np.allclose(actual_zero_vol, intrinsic, rtol=0.0, atol=1e-14)
+
+    with pytest.raises(FinError):
+        lmm_price_caps_black(fwd0, vols, len(fwd0), 0.0, taus)
+
+
+def test_fwd_fwd_correlation_zero_vol_is_finite_zero():
+    """Zero forward volatility must not divide by zero or return NaN correlations."""
+
+    num_fwds = 5
+    taus = np.full(num_fwds, 0.5)
+    fwd0 = np.full(num_fwds, 0.04)
+    gammas = np.zeros(num_fwds)
+    fwds = lmm_simulate_fwds_1f(num_fwds, 16, 0, fwd0, gammas, taus, USE_SOBOL, SEED)
+
+    corr = lmm_fwd_fwd_correlation(num_fwds, 16, 1, fwds)
+
+    assert corr.shape == (num_fwds - 1, num_fwds - 1)
+    assert np.all(np.isfinite(corr))
+    assert np.all(corr == 0.0)
