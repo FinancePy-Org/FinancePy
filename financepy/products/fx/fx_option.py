@@ -37,20 +37,22 @@ class FXOption:
     ###########################################################################
 
     def delta(self, value_dt: Date, spot_fx_rate: float, domestic_curve: DiscountCurve, foreign_curve: DiscountCurve, model: Model, **kwargs):
-        """Calculate the option delta (FX rate sensitivity) by adding on a
-        small bump and calculating the change in the option price."""
+        """Calculate spot delta by a centred difference of the option value. The
+        bump is a fraction of the spot FX rate, so that the accuracy does not
+        depend on how the currency pair is quoted."""
 
         check_curve_dt(value_dt, domestic_curve)
         check_curve_dt(value_dt, foreign_curve)
 
-        v = self.value(value_dt, spot_fx_rate, domestic_curve, foreign_curve, model, **kwargs)
+        bump = BUMP * spot_fx_rate
 
-        v_bumped = self.value(value_dt, spot_fx_rate + BUMP, domestic_curve, foreign_curve, model, **kwargs)
+        v_dn = self.value(value_dt, spot_fx_rate - bump, domestic_curve, foreign_curve, model, **kwargs)
+        v_up = self.value(value_dt, spot_fx_rate + bump, domestic_curve, foreign_curve, model, **kwargs)
 
-        if isinstance(v_bumped, dict):
-            delta = (v_bumped["value"] - v["value"]) / BUMP
+        if isinstance(v_up, dict):
+            delta = (v_up["value"] - v_dn["value"]) / (2.0 * bump)
         else:
-            delta = (v_bumped - v) / BUMP
+            delta = (v_up - v_dn) / (2.0 * bump)
 
         return delta
 
