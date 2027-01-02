@@ -12,6 +12,7 @@ import numpy as np
 from scipy.optimize import brentq
 
 from ...utils.date import Date
+from ...market.curves.discount_curve import DiscountCurve
 from ...utils.global_types import CDSModelTypes
 from ...utils.helpers import times_from_dates
 from ...models.cds_midpoint_model import prot_leg_pv_midpoint_numba, rpv01_midpoint_numba
@@ -26,7 +27,7 @@ from ...market.curves.cds_curve import CDSCurve
 from ...utils.helpers import check_argument_types
 from ...utils.helpers import label_to_string
 from ...utils.check_values import check_curve_dt
-from ...utils.global_vars import CLEAN, G_DAYS_IN_YEAR
+from ...utils.global_vars import CLEAN, DIRTY, G_DAYS_IN_YEAR
 
 ###########################################################################
 
@@ -294,6 +295,39 @@ class CDSPortfolio:
 
     ####################################################################################
 
+    def intrinsic_value(
+        self,
+        value_dt: Date,
+        step_in_dt: Date,
+        maturity_dt: Date,
+        issuer_curves: list[CDSCurve],
+        index_coupon: float,
+    ):
+        """Average dirty and clean buyer PVs per unit of outstanding notional."""
+
+        self._validate_issuer_curves(value_dt, issuer_curves)
+
+        contract = self._cds(step_in_dt, maturity_dt)
+        num_issuers = len(issuer_curves)
+
+        dirty_pv = 0.0
+        clean_pv = 0.0
+
+        for curve in issuer_curves:
+
+            protection = contract.prot_leg_pv(value_dt, curve, curve.recovery_rate)
+            annuity = contract.rpv01(value_dt, curve)
+
+            dirty_pv += protection - index_coupon * annuity[DIRTY]
+            clean_pv += protection - index_coupon * annuity[CLEAN]
+
+        dirty_pv /= num_issuers
+        clean_pv /= num_issuers
+
+        return dirty_pv, clean_pv
+
+    ###########################################################################
+
     def intrinsic_upfront(
         self,
         value_dt: Date,
@@ -306,21 +340,15 @@ class CDSPortfolio:
         from the perspective of the protection buyer.
         """
 
-        self._validate_issuer_curves(value_dt, issuer_curves)
+        values = self.intrinsic_value(
+            value_dt, step_in_dt, maturity_dt, issuer_curves, index_coupon
+        )
 
-        prot_pv = self.intrinsic_prot_leg_pv(value_dt, 
-                                             step_in_dt, 
-                                             maturity_dt, 
-                                             issuer_curves)
+        upfront = values[CLEAN]
 
-        rpv01 = self.intrinsic_rpv01(value_dt, 
-                                     step_in_dt, 
-                                     maturity_dt, 
-                                     issuer_curves)
+        return upfront
 
-        return prot_pv - index_coupon * rpv01
-
-    ####################################################################################
+    ###########################################################################
 
     def intrinsic_spread(
         self,
@@ -352,6 +380,128 @@ class CDSPortfolio:
             raise FinError("Portfolio risky PV01 must be positive")
 
         return prot_pv / rpv01
+
+    ####################################################################################
+
+    def intrinsic_implied_spread(
+        self,
+        value_dt: Date,
+        step_in_dt: Date,
+        maturity_dt: Date,
+        issuer_curves: list[CDSCurve],
+        index_coupon: float,
+        index_recovery_rate: float = 0.40,
+        discount_curve: DiscountCurve | None = None,
+        cds_model: CDSModelTypes | None = None,
+    ) -> float:
+        """Calculate the flat spread reproducing the intrinsic clean upfront.
+
+        Use a common discount curve and pricing model across all issuers.
+        Coupon, recovery rate and returned spread are in decimal units.
+        """
+
+        self._validate_issuer_curves(value_dt, issuer_curves)
+
+        if maturity_dt <= value_dt:
+            raise FinError("Maturity date must be after valuation date.")
+
+        if not isfinite(index_coupon) or index_coupon < 0.0:
+            raise FinError("Index coupon must be non-negative and finite.")
+
+        if not 0.0 <= index_recovery_rate < 1.0:
+            raise FinError("Index recovery rate must be in [0, 1).")
+
+        intrinsic_upfront = self.intrinsic_upfront(
+            value_dt, step_in_dt, maturity_dt, issuer_curves, index_coupon
+        )
+
+        if discount_curve is None:
+            discount_curve = issuer_curves[0].libor_curve
+
+        if cds_model is None:
+            cds_model = issuer_curves[0].cds_model
+
+        implied_spread = self.spread_from_upfront(
+            value_dt, step_in_dt, maturity_dt, discount_curve, index_coupon,
+            intrinsic_upfront, index_recovery_rate, cds_model
+        )
+
+        return implied_spread
+
+    ###########################################################################
+
+    def spread_from_upfront(
+        self,
+        value_dt: Date,
+        step_in_dt: Date,
+        maturity_dt: Date,
+        discount_curve: DiscountCurve,
+        index_coupon: float,
+        intrinsic_upfront: float,
+        index_recovery_rate: float,
+        cds_model: CDSModelTypes,
+    ):
+        """Invert the buyer's valuation-date clean PV per unit of notional."""
+
+        cds_contract = self._cds(step_in_dt, maturity_dt)
+
+        index_curve = CDSCurve(
+            value_dt, [], discount_curve, index_recovery_rate, cds_model=cds_model
+        )
+
+        t_mat = times_from_dates(value_dt, maturity_dt, index_curve.dc_type)
+
+        times = np.array([0.0, t_mat])
+        survival_probs = np.array([1.0, 1.0])
+
+        index_curve.set_times(times)
+        index_curve.set_qs(survival_probs)
+
+        # Match the protection buyer's clean PV per unit of notional.
+
+        def objective(q):
+
+            index_curve.set_last_q(q)
+
+            prot_pv = cds_contract.prot_leg_pv(
+                value_dt, index_curve, index_recovery_rate
+            )
+
+            rpv01 = cds_contract.rpv01(value_dt, index_curve)
+            clean_rpv01 = rpv01[CLEAN]
+
+            index_upfront = prot_pv - index_coupon * clean_rpv01
+            error = index_upfront - intrinsic_upfront
+
+            return error
+
+        # A lower bound above zero avoids taking the logarithm of zero.
+
+        q_lower = 1.0e-14
+        q_upper = 1.0
+
+        error_lower = objective(q_lower)
+        error_upper = objective(q_upper)
+
+        if abs(error_upper) < 1.0e-13:
+            implied_spread = 0.0
+
+            return implied_spread
+
+        if error_lower * error_upper > 0.0:
+            raise FinError("Cannot bracket the index survival probability.")
+
+        q = brentq(objective, q_lower, q_upper, xtol=1.0e-16)
+
+        # Quote the calibrated curve using its par spread.
+
+        index_curve.set_last_q(q)
+
+        implied_spread = cds_contract.par_spread(
+            value_dt, index_curve, index_recovery_rate
+        )
+
+        return implied_spread
 
     ####################################################################################
 

@@ -50,9 +50,12 @@ def test_knock_in_plus_knock_out_has_the_vanilla_delta_and_gamma(
         BarrierTypes.DOWN_AND_IN_CALL,
         BarrierTypes.DOWN_AND_OUT_CALL,
     ):
+
+        ccy = currency_pair[:3]
+
         option = FXBarrierOption(
-            expiry_dt, strike, currency_pair, barrier_type, barrier, 252, "USD"
-        )
+            expiry_dt, strike, currency_pair, barrier_type, barrier, 252, ccy)
+        
         delta += option.delta(VALUE_DT, spot, DOMESTIC_CURVE, FOREIGN_CURVE, MODEL)
         gamma += option.gamma(VALUE_DT, spot, DOMESTIC_CURVE, FOREIGN_CURVE, MODEL)
 

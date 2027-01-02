@@ -1,5 +1,10 @@
 ## CHANGE LOG
 These are my changes and so do not include Pull Requests which are documented on Github. 
+3 Jane 2027
+- Repaied test_fx_option_delta
+- Added CDSIndex 
+- Deprecated CDSIndexPortfolio
+- Added CDSPortfolio
 
 1 Jan 2027
 - Regenerated doc files

@@ -5,16 +5,20 @@
 from math import isfinite
 
 import numpy as np
-from scipy.optimize import brentq
+
 
 from ...market.curves.cds_curve import CDSCurve
 from ...utils.date import Date
 from ...utils.error import FinError
 from ...utils.global_types import CDSModelTypes
-from ...utils.global_vars import CLEAN, DIRTY, ONE_MILLION
+from ...utils.global_vars import CLEAN, ONE_MILLION
 from ...market.curves.discount_curve import DiscountCurve
-from ...utils.helpers import check_argument_types, label_to_string, times_from_dates
+from ...utils.helpers import check_argument_types, label_to_string
+from ...utils.calendar import CalendarTypes, BusDayAdjustTypes, DateGenRuleTypes
+from ...utils.day_count import DayCountTypes
+from ...utils.frequency import FrequencyTypes
 from .cds import CDS
+from .cds_portfolio import CDSPortfolio
 
 
 class CDSIndex:
@@ -39,6 +43,11 @@ class CDSIndex:
         index_factor: float = 1.0,
         index_recovery_rate: float = 0.40,
         cds_model: CDSModelTypes = CDSModelTypes.ISDA,
+        freq_type: FrequencyTypes = FrequencyTypes.QUARTERLY,
+        accrual_dc_type: DayCountTypes = DayCountTypes.ACT_360,
+        calendar_type: CalendarTypes = CalendarTypes.WEEKEND,
+        bus_day_adjust_type: BusDayAdjustTypes = BusDayAdjustTypes.FOLLOWING,
+        date_gen_rule_type: DateGenRuleTypes = DateGenRuleTypes.BACKWARD,
     ) -> None:
         """Create an index trade using the original notional and current factor."""
 
@@ -68,6 +77,21 @@ class CDSIndex:
         self.index_recovery_rate = float(index_recovery_rate)
         self.cds_model = cds_model
 
+        # The portfolio stores conventions. Supply surviving issuer curves
+        # at valuation time so the same trade can be used for scenarios.
+
+        self.portfolio = CDSPortfolio(
+            freq_type,
+            accrual_dc_type,
+            calendar_type,
+            bus_day_adjust_type,
+            date_gen_rule_type,
+        )
+
+        # Price the buyer before applying the position sign.
+
+        self.cds_contract = self._make_cds(self.running_cpn, self.outstanding_notional)
+
     ###########################################################################
 
     @property
@@ -80,19 +104,20 @@ class CDSIndex:
 
     ###########################################################################
 
-    def _equivalent_cds(self):
-        """Create the equivalent CDS using today's outstanding notional.
-
-        Always price the protection buyer first. Only the position PV and
-        its sensitivities change sign when the trade direction changes.
-        """
+    def _make_cds(self, coupon: float, notional: float):
+        """Use identical conventions for the index and its calibration CDS."""
 
         cds = CDS(
             self.step_in_dt,
             self.maturity_dt,
-            self.running_cpn,
-            self.outstanding_notional,
+            coupon,
+            notional,
             True,
+            self.portfolio.freq_type,
+            self.portfolio.accrual_dc_type,
+            self.portfolio.calendar_type,
+            self.portfolio.bus_day_adjust_type,
+            self.portfolio.date_gen_rule_type,
         )
 
         return cds
@@ -117,7 +142,7 @@ class CDSIndex:
 
         # A single par CDS fixes the flat hazard rate to index maturity.
 
-        benchmark = CDS(self.step_in_dt, self.maturity_dt, float(quoted_spread))
+        benchmark = self._make_cds(float(quoted_spread), 1.0)
 
         index_curve = CDSCurve(
             value_dt,
@@ -137,7 +162,7 @@ class CDSIndex:
         """Signed (dirty PV, clean PV) in currency at the valuation date."""
 
         curve = self.index_curve(value_dt, discount_curve, quoted_spread)
-        cds = self._equivalent_cds()
+        cds = self.cds_contract
 
         dirty_pv, clean_pv = cds.value(value_dt, curve, self.index_recovery_rate)
 
@@ -159,7 +184,7 @@ class CDSIndex:
         """Clean fraction of outstanding notional paid by the buyer at settlement."""
 
         curve = self.index_curve(value_dt, discount_curve, quoted_spread)
-        cds = self._equivalent_cds()
+        cds = self.cds_contract
 
         upfront = cds.upfront(value_dt, curve, self.index_recovery_rate, settle_dt)
 
@@ -184,65 +209,6 @@ class CDSIndex:
 
     ###########################################################################
 
-    def _spread_from_pv(
-        self, value_dt: Date, discount_curve: DiscountCurve, target: float
-    ):
-        """Invert buyer clean currency PV by solving for terminal survival."""
-
-        self._check_date(value_dt)
-
-        recovery = self.index_recovery_rate
-
-        curve = CDSCurve(
-            value_dt, [], discount_curve, recovery, cds_model=self.cds_model
-        )
-
-        maturity = times_from_dates(value_dt, self.maturity_dt, curve.dc_type)
-        curve.set_times(np.array([0.0, maturity]))
-        curve.set_qs(np.array([1.0, 1.0]))
-        cds = self._equivalent_cds()
-
-        def residual(survival_prob: float):
-
-            curve.set_last_q(survival_prob)
-
-            values = cds.value(value_dt, curve, recovery)
-            pv = values[CLEAN]
-
-            error = (pv - target) / self.outstanding_notional
-
-            return error
-
-        # Zero hazard gives the lowest possible protection value.
-        # Keep the lower survival bound positive for log interpolation.
-
-        min_survival = 1.0e-14
-        max_survival = 1.0
-
-        zero_hazard_error = residual(max_survival)
-
-        if abs(zero_hazard_error) < 1.0e-13:
-            spread = 0.0
-
-            return spread
-
-        high_hazard_error = residual(min_survival)
-
-        if zero_hazard_error > 0.0 or high_hazard_error < 0.0:
-            raise FinError("No flat nonnegative hazard in the supported range.")
-
-        # Recover the par spread of the curve that matches the clean PV.
-
-        survival_prob = brentq(residual, min_survival, max_survival, xtol=1.0e-16)
-
-        curve.set_last_q(survival_prob)
-
-        spread = cds.par_spread(value_dt, curve, recovery)
-
-        return spread
-
-    ###########################################################################
-
     def quoted_spread(
         self,
         value_dt: Date,
@@ -255,107 +221,102 @@ class CDSIndex:
         if not isfinite(clean_price):
             raise FinError("Price must be finite.")
 
-        cds = self._equivalent_cds()
+        cds = self.cds_contract
         settle_dt = cds.get_settle_dt(value_dt, settle_dt)
         upfront = 1.0 - clean_price / 100.0
         settlement_df = discount_curve.df(settle_dt)
 
-        target = upfront * settlement_df * self.outstanding_notional
+        target = upfront * settlement_df
 
-        quoted_spread = self._spread_from_pv(value_dt, discount_curve, target)
+        self._check_date(value_dt)
+
+        quoted_spread = self.portfolio.spread_from_upfront(
+            value_dt,
+            self.step_in_dt,
+            self.maturity_dt,
+            discount_curve,
+            self.running_cpn,
+            target,
+            self.index_recovery_rate,
+            self.cds_model,
+        )
 
         return quoted_spread
 
     ###########################################################################
 
-    def _intrinsic_legs(self, value_dt: Date, issuer_curves: list[CDSCurve]):
-        """Average unit protection PV and dirty and clean risky annuities."""
+    def intrinsic_value(self, value_dt: Date, issuer_curves: list[CDSCurve]):
+        """Signed dirty and clean currency PVs for the surviving issuers."""
 
         self._check_date(value_dt)
 
-        if len(issuer_curves) == 0:
-            raise FinError("At least one surviving issuer is required.")
-        cds = self._equivalent_cds()
-
-        num_issuers = len(issuer_curves)
-        total_protection_pv = 0.0
-        total_dirty_rpv01 = 0.0
-        total_clean_rpv01 = 0.0
-
-        for issuer_curve in issuer_curves:
-
-            if issuer_curve.anchor_dt != value_dt:
-                raise FinError("Issuer curve date must match valuation date.")
-
-            recovery_rate = issuer_curve.recovery_rate
-            protection_pv = cds.prot_leg_pv(value_dt, issuer_curve, recovery_rate)
-            rpv01 = cds.rpv01(value_dt, issuer_curve)
-
-            total_protection_pv += protection_pv
-            total_dirty_rpv01 += rpv01[DIRTY]
-            total_clean_rpv01 += rpv01[CLEAN]
-
-        # CDS returns protection in currency and annuities per unit notional.
-
-        protection_pv = total_protection_pv / num_issuers
-        unit_protection_pv = protection_pv / self.outstanding_notional
-        dirty_rpv01 = total_dirty_rpv01 / num_issuers
-        clean_rpv01 = total_clean_rpv01 / num_issuers
-
-        return unit_protection_pv, dirty_rpv01, clean_rpv01
-
-    ###########################################################################
-
-    def intrinsic_value(self, value_dt: Date, issuer_curves: list[CDSCurve]):
-        """Return signed dirty and clean values in currency for the surviving names."""
-
-        protection, dirty_rpv01, clean_rpv01 = self._intrinsic_legs(
-            value_dt, issuer_curves
+        dirty, clean = self.portfolio.intrinsic_value(
+            value_dt, self.step_in_dt, self.maturity_dt, issuer_curves, self.running_cpn
         )
 
-        dirty_premium = self.running_cpn * dirty_rpv01
-        clean_premium = self.running_cpn * clean_rpv01
-
-        dirty_pv = self.outstanding_notional * (protection - dirty_premium)
-        clean_pv = self.outstanding_notional * (protection - clean_premium)
+        signed_notional = self.outstanding_notional
 
         if not self.long_protect:
-            dirty_pv = -dirty_pv
-            clean_pv = -clean_pv
+            signed_notional = -signed_notional
+
+        dirty_pv = signed_notional * dirty
+        clean_pv = signed_notional * clean
 
         return dirty_pv, clean_pv
 
     ###########################################################################
 
+    def intrinsic_spread(self, value_dt: Date, issuer_curves: list[CDSCurve]):
+        """Calculate the risky-PV01-weighted spread of the surviving issuers."""
+
+        self._check_date(value_dt)
+
+        spread = self.portfolio.intrinsic_spread(
+            value_dt, self.step_in_dt, self.maturity_dt, issuer_curves
+        )
+
+        return spread
+
+    ###########################################################################
+
     def par_spread(self, value_dt: Date, issuer_curves: list[CDSCurve]):
-        """Return the intrinsic par spread from the aggregate portfolio legs."""
+        """Retain the original name for the intrinsic spread."""
 
-        protection, _, clean_rpv01 = self._intrinsic_legs(value_dt, issuer_curves)
+        spread = self.intrinsic_spread(value_dt, issuer_curves)
 
-        if clean_rpv01 <= 0.0:
-            raise FinError("Clean risky annuity must be positive.")
-
-        par_spread = protection / clean_rpv01
-
-        return par_spread
+        return spread
 
     ###########################################################################
 
     def intrinsic_implied_spread(
         self,
         value_dt: Date,
-        discount_curve: DiscountCurve,
-        issuer_curves: list[CDSCurve],
+        discount_curve: DiscountCurve | list[CDSCurve] | None = None,
+        issuer_curves: list[CDSCurve] | None = None,
     ):
-        """Flat quoted spread reproducing the portfolio clean PV."""
+        """Pass issuer curves alone or supply a separate quotation discount curve."""
 
-        values = self.intrinsic_value(value_dt, issuer_curves)
-        target = values[CLEAN]
+        self._check_date(value_dt)
 
-        if not self.long_protect:
-            target = -target
+        # Support both (date, curves) and the original (date, discount, curves).
 
-        implied_spread = self._spread_from_pv(value_dt, discount_curve, target)
+        if issuer_curves is None and isinstance(discount_curve, (list, tuple)):
+            issuer_curves = discount_curve
+            discount_curve = None
+
+        if issuer_curves is None:
+            raise FinError("Supply the surviving issuer curves.")
+
+        implied_spread = self.portfolio.intrinsic_implied_spread(
+            value_dt,
+            self.step_in_dt,
+            self.maturity_dt,
+            issuer_curves,
+            self.running_cpn,
+            self.index_recovery_rate,
+            discount_curve=discount_curve,
+            cds_model=self.cds_model,
+        )
 
         return implied_spread
 
@@ -381,7 +342,7 @@ class CDSIndex:
     def risky_pv01(self, value_dt: Date, index_curve: CDSCurve):
         """Dirty and clean annuities per unit of outstanding notional."""
 
-        cds = self._equivalent_cds()
+        cds = self.cds_contract
 
         rpv01 = cds.rpv01(value_dt, index_curve)
 
@@ -392,7 +353,7 @@ class CDSIndex:
     def prot_leg_pv(self, value_dt: Date, index_curve: CDSCurve):
         """Unsigned protection PV in currency."""
 
-        cds = self._equivalent_cds()
+        cds = self.cds_contract
 
         protection_pv = cds.prot_leg_pv(value_dt, index_curve, self.index_recovery_rate)
 
@@ -403,7 +364,7 @@ class CDSIndex:
     def premium_leg_pv(self, value_dt: Date, index_curve: CDSCurve):
         """Unsigned dirty premium PV in currency."""
 
-        cds = self._equivalent_cds()
+        cds = self.cds_contract
 
         premium_pv = cds.premium_leg_pv(value_dt, index_curve)
 
@@ -414,7 +375,7 @@ class CDSIndex:
     def accrued_interest(self, value_dt: Date):
         """Unsigned accrued premium rebate in currency."""
 
-        cds = self._equivalent_cds()
+        cds = self.cds_contract
 
         accrued = cds.accrued_interest(value_dt)
 
@@ -448,6 +409,66 @@ class CDSIndex:
         interest_dv01 = bumped[CLEAN] - base[CLEAN]
 
         return interest_dv01
+
+    ###########################################################################
+
+    def single_name_dv01(self, value_dt: Date, issuer_curves: list[CDSCurve]):
+        """Currency PV changes in issuer order for independent 1 bp quote bumps.
+
+        Each bump moves all calibration spreads of one issuer. Curves containing
+        survival probabilities alone have no quotes to bump.
+        """
+
+        self._check_date(value_dt)
+        self.portfolio._validate_issuer_curves(value_dt, issuer_curves)
+
+        num_issuers = len(issuer_curves)
+        sensitivities = np.zeros(num_issuers)
+
+        for i in range(num_issuers):
+
+            curve = issuer_curves[i]
+
+            if not curve.cds_contracts:
+                raise FinError("Single-name DV01 requires calibrated CDS contracts.")
+
+            change = self.cds_contract.spread_dv01(value_dt, curve, curve.recovery_rate)
+            sensitivities[i] = change / num_issuers
+
+        if not self.long_protect:
+            sensitivities = -sensitivities
+
+        return sensitivities
+
+    ###########################################################################
+
+    def jump_to_default(self, value_dt: Date, issuer_curves: list[CDSCurve]):
+        """Approximate currency P&L on immediate default, in issuer order.
+
+        Use each curve's recovery and clean mark. Ignore accrued premium,
+        settlement delay and changes in the surviving issuers' spreads.
+        """
+
+        self._check_date(value_dt)
+        self.portfolio._validate_issuer_curves(value_dt, issuer_curves)
+
+        num_issuers = len(issuer_curves)
+        jumps = np.zeros(num_issuers)
+
+        for i in range(num_issuers):
+
+            curve = issuer_curves[i]
+            recovery = curve.recovery_rate
+
+            values = self.cds_contract.value(value_dt, curve, recovery)
+            payment = self.outstanding_notional * (1.0 - recovery)
+
+            jumps[i] = (payment - values[CLEAN]) / num_issuers
+
+        if not self.long_protect:
+            jumps = -jumps
+
+        return jumps
 
     ###########################################################################
 

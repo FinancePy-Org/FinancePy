@@ -118,6 +118,7 @@ class CDSCurve:
         cds_model: CDSModelTypes = CDSModelTypes.MIDPOINT,
         settle_dt: Date | None = None,
         pay_accrued_on_default: bool = True,
+        ticker: str = ""
     ) -> None:
         """Construct a credit curve from a sequence of maturity-ordered CDS
         contracts and a Ibor curve using the same recovery rate and the
@@ -138,7 +139,8 @@ class CDSCurve:
         self.interp_method = interp_method
         self.dc_type = dc_type
         self.built_ok = False
-
+        self.ticker = ticker
+        
         self.cds_model = cds_model
         self.settle_dt = settle_dt
         self.pay_accrued_on_default = pay_accrued_on_default
@@ -427,12 +429,19 @@ class CDSCurve:
 
     def __repr__(self):
         """Print out the details of the survival probability curve."""
+
         s = label_to_string("OBJECT TYPE", type(self).__name__)
+
+        if self.ticker:
+            s += label_to_string("TICKER", self.ticker)
+
         header = "TIME,SURVIVAL_PROBABILITY"
 
         value_table = [self._times, self._qs]
         precision = "10.7f"
+
         s += table_to_string(header, value_table, precision)
+
         return s
 
     ###########################################################################
