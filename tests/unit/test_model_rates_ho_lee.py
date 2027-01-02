@@ -1,5 +1,7 @@
 # Copyright (C) 2018, 2019, 2020 Dominic O'Kane
 
+import warnings
+
 import numpy as np
 import pytest
 
@@ -9,6 +11,7 @@ from financepy.market.curves.interpolator import InterpTypes
 from financepy.models.rates_ho_lee import ModelRatesHoLee
 from financepy.utils.date import Date
 from financepy.utils.day_count import DayCountTypes
+from financepy.utils.error import FinError
 from financepy.utils.frequency import FrequencyTypes
 from financepy.utils.helpers import times_from_dates
 from financepy.utils.math import normcdf
@@ -148,3 +151,145 @@ def test_option_on_zcb_parity_and_closed_form():
     h = np.log(face * p_mat / (strike * p_exp)) / sigma_p + 0.5 * sigma_p
     call = face * p_mat * normcdf(h) - strike * p_exp * normcdf(h - sigma_p)
     assert values["call"] == pytest.approx(call, rel=1e-12)
+
+
+########################################################################################
+
+
+def test_option_on_zcb_zero_and_boundary_vol_limits():
+    """Zero sigma, zero expiry, expiry == maturity, and zero strike give exact intrinsic."""
+    df_times = np.linspace(0.0, 5.0, 11)
+    df_values = np.exp(-FLAT_RATE * df_times)
+    p_exp = np.exp(-FLAT_RATE * 1.0)
+    p_mat = np.exp(-FLAT_RATE * 3.0)
+    atm_strike = p_mat / p_exp
+
+    cases = [
+        (0.0, 1.0, 3.0),
+        (SIGMA, 0.0, 3.0),
+        (SIGMA, 3.0, 3.0),
+    ]
+
+    for sigma, t_exp, t_mat in cases:
+        model = ModelRatesHoLee(sigma)
+        pe = np.exp(-FLAT_RATE * t_exp)
+        pm = np.exp(-FLAT_RATE * t_mat)
+        k_atm = pm / pe
+
+        for strike in (0.0, 0.8 * k_atm, k_atm, 1.2 * k_atm):
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always")
+                res = model.option_on_zcb(t_exp, t_mat, strike, 1.0, df_times, df_values)
+            assert len(caught) == 0
+            expected_call = max(pm - strike * pe, 0.0)
+            expected_put = max(strike * pe - pm, 0.0)
+            assert res["call"] == pytest.approx(expected_call, abs=1e-14)
+            assert res["put"] == pytest.approx(expected_put, abs=1e-14)
+
+    # Zero strike with positive volatility equals discounted bond face for a call
+    res_zero_k = ModelRatesHoLee(SIGMA).option_on_zcb(1.0, 3.0, 0.0, 2.5, df_times, df_values)
+    assert res_zero_k["call"] == pytest.approx(2.5 * p_mat, abs=1e-14)
+    assert res_zero_k["put"] == 0.0
+
+
+def test_option_on_zcb_small_vol_accuracy_and_parity():
+    """Small volatilities preserve full float64 precision via erf and OTM parity."""
+    t_exp, t_mat, face = 1.0, 3.0, 1.0
+    df_times = np.linspace(0.0, 5.0, 11)
+    df_values = np.exp(-FLAT_RATE * df_times)
+    p_exp = np.exp(-FLAT_RATE * t_exp)
+    p_mat = np.exp(-FLAT_RATE * t_mat)
+    spot = face * p_mat
+    k_atm = p_mat / p_exp
+
+    # Exact ATM small-vol limit: spot * sigma_p / sqrt(2 * pi)
+    for sigma in (1e-6, 1e-9, 1e-12):
+        sigma_p = sigma * (t_mat - t_exp) * np.sqrt(t_exp)
+        res = ModelRatesHoLee(sigma).option_on_zcb(
+            t_exp, t_mat, k_atm, face, df_times, df_values
+        )
+        expected_atm = spot * sigma_p / np.sqrt(2.0 * np.pi)
+        assert res["call"] == pytest.approx(expected_atm, rel=1e-12)
+        assert res["put"] == pytest.approx(expected_atm, rel=1e-12)
+        assert res["call"] - res["put"] == pytest.approx(0.0, abs=1e-15)
+
+    # Near-ATM small-vol continuity and exact put-call parity without x=0 jump
+    sigma = 1e-7
+    sigma_p = sigma * (t_mat - t_exp) * np.sqrt(t_exp)
+    expected_atm = spot * sigma_p / np.sqrt(2.0 * np.pi)
+    for delta_k in (-1e-8, 0.0, 1e-8):
+        strike = k_atm + delta_k
+        cash = strike * p_exp
+        res = ModelRatesHoLee(sigma).option_on_zcb(
+            t_exp, t_mat, strike, face, df_times, df_values
+        )
+        assert res["call"] >= 0.0
+        assert res["put"] >= 0.0
+        assert res["call"] - res["put"] == pytest.approx(spot - cash, abs=1e-15)
+        assert res["call"] == pytest.approx(expected_atm, rel=0.1)
+        assert res["put"] == pytest.approx(expected_atm, rel=0.1)
+
+    # Convergence to intrinsic as sigma -> 0 for ITM and OTM strikes
+    for strike in (0.85 * k_atm, 1.15 * k_atm):
+        cash = strike * p_exp
+        res_tiny = ModelRatesHoLee(1e-12).option_on_zcb(
+            t_exp, t_mat, strike, face, df_times, df_values
+        )
+        res_zero = ModelRatesHoLee(0.0).option_on_zcb(
+            t_exp, t_mat, strike, face, df_times, df_values
+        )
+        assert res_tiny["call"] == pytest.approx(res_zero["call"], abs=1e-10)
+        assert res_tiny["put"] == pytest.approx(res_zero["put"], abs=1e-10)
+        assert res_tiny["call"] - res_tiny["put"] == pytest.approx(spot - cash, abs=1e-15)
+
+
+def test_zcb_equal_times_and_input_validation():
+    """zcb returns 1.0 when t1 == t2 and rejects invalid times, rates, and sigma."""
+    curve = flat_curve()
+
+    # Zero remaining tenor always pays par 1.0 regardless of short rate or sigma
+    for sigma in (0.0, SIGMA):
+        for t in (0.0, 1.0, 5.0):
+            val = ModelRatesHoLee(sigma).zcb(0.08, t, t, curve)
+            assert val == 1.0
+
+    # Invalid volatility in constructor
+    for bad_sigma in (-1e-4, float("nan"), float("inf"), float("-inf")):
+        with pytest.raises(FinError):
+            ModelRatesHoLee(bad_sigma)
+
+    # Invalid zcb arguments
+    model = ModelRatesHoLee(SIGMA)
+    with pytest.raises(FinError):
+        model.zcb(FLAT_RATE, -0.1, 1.0, curve)
+    with pytest.raises(FinError):
+        model.zcb(FLAT_RATE, 3.0, 1.0, curve)
+    with pytest.raises(FinError):
+        model.zcb(float("nan"), 1.0, 2.0, curve)
+    with pytest.raises(FinError):
+        model.zcb(FLAT_RATE, 1.0, float("inf"), curve)
+
+    # Invalid option_on_zcb arguments
+    df_times = np.linspace(0.0, 5.0, 11)
+    df_values = np.exp(-FLAT_RATE * df_times)
+    with pytest.raises(FinError):
+        model.option_on_zcb(3.1, 3.0, 0.9, 1.0, df_times, df_values)
+    with pytest.raises(FinError):
+        model.option_on_zcb(-0.1, 3.0, 0.9, 1.0, df_times, df_values)
+    with pytest.raises(FinError):
+        model.option_on_zcb(1.0, 3.0, -0.1, 1.0, df_times, df_values)
+    with pytest.raises(FinError):
+        model.option_on_zcb(1.0, 3.0, 0.9, 0.0, df_times, df_values)
+    with pytest.raises(FinError):
+        model.option_on_zcb(1.0, 3.0, 0.9, -1.0, df_times, df_values)
+    with pytest.raises(FinError):
+        model.option_on_zcb(float("nan"), 3.0, 0.9, 1.0, df_times, df_values)
+    with pytest.raises(FinError):
+        model.option_on_zcb(1.0, 3.0, 0.9, 1.0, np.array([]), np.array([]))
+    with pytest.raises(FinError):
+        model.option_on_zcb(1.0, 3.0, 0.9, 1.0, df_times, df_values[:-1])
+    bad_dfs = df_values.copy()
+    bad_dfs[2] = -0.5
+    with pytest.raises(FinError):
+        model.option_on_zcb(1.0, 3.0, 0.9, 1.0, df_times, bad_dfs)
+
